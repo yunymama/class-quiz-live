@@ -56,6 +56,8 @@ button.x2on{background:var(--red);border-color:var(--red);color:#fff}
 .mk{display:grid;grid-template-columns:minmax(150px,260px) minmax(0,1fr);gap:18px 26px;align-items:start}.mk .me1{display:grid;gap:10px;justify-items:center;text-align:center}.mk .me1 .av{max-width:240px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tabs button{border-radius:22px;padding:6px 14px}.tabs [aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.pk button{border-color:transparent;background:#f3f1fb;padding:6px;font-size:13px;line-height:1.25;display:grid;gap:4px;justify-items:center;align-content:start}.pk [aria-pressed=true]{border-color:var(--blue);background:#dfe8ff}
+.avb{position:relative;display:block;padding:0;border:0;background:none;min-height:0;border-radius:25%}.avb>i{position:absolute;right:-10px;bottom:-8px;font:400 15px/1 Jua,sans-serif;font-style:normal;background:var(--blue);color:#fff;border:3px solid #fff;border-radius:16px;padding:6px 11px;white-space:nowrap}.a1 .avb>i{font-size:11px;padding:3px 6px;border-width:2px;right:-8px;bottom:-6px}
+#avd{width:min(900px,96vw);max-height:94vh;overflow:auto;padding:16px}
 .pop{animation:pop .35s}@keyframes pop{40%{transform:scale(1.08) rotate(-3deg)}}.hop{animation:hop .5s 3}@keyframes hop{50%{transform:translateY(-14px)}}
 @media (prefers-reduced-motion:reduce){.pop,.hop{animation:none}}
 @media(max-width:600px){.mk{grid-template-columns:minmax(0,1fr)}.mk .me1{grid-template-columns:120px minmax(0,1fr);justify-items:start;text-align:left;align-items:center}.pk{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs button{padding:6px 11px;font-size:14px}}
@@ -379,17 +381,22 @@ function imp(t,own){let o;try{o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf(
 
 /* ---------- 학생 ---------- */
 let myAv=(()=>{try{const n=JSON.parse(localStorage.getItem('sjq-av'));if(Number.isInteger(n)&&n>=0&&n<16**7)return n}catch{}return avRand()})(),avTab=0,avT=0;
+const avBtn=n=>`<button type="button" class="avb" data-a="avo" aria-label="캐릭터 꾸미기"><span data-av>${avatar(n)}</span><i>꾸미기</i></button>`;
+const avClose=()=>$('avd')?.close();
+function avOpen(){if($('avd'))return;const d=document.createElement('dialog');d.id='avd';d.innerHTML='<div class="row sp" style="margin-bottom:12px"><h2>내 캐릭터 꾸미기</h2><button class="go" data-a="avx">다 했어요</button></div><p class="err" id="am" role="alert"></p><div class="mk" id="mk"></div>';
+  d.onclick=tap;d.onclose=()=>d.remove();document.body.append(d);d.showModal();maker()}
 function maker(){
   const a=avDec(myAv),[t,o]=AV[avTab];
-  $('mk').innerHTML=`<div class="me1"><div class="pop" style="width:100%">${avatar(a)}</div><div><p class="j" style="font-size:24px;margin:0">${E(G.players[user.uid]?.name)}</p><button data-a="avr">아무거나 뽑기</button></div></div>
+  $('mk').innerHTML=`<div class="me1"><div class="pop" style="width:100%">${avatar(a)}</div><div><p class="j" style="font-size:24px;margin:0">${E(G.players[user?.uid]?.name||'')}</p><button type="button" data-a="avr">아무거나 뽑기</button></div></div>
   <div><div class="tabs" role="tablist" aria-label="꾸미기">${AV.map((g,i)=>`<button role="tab" id="at${i}" aria-selected="${i===avTab}" data-a="avt" data-j="${i}">${g[0]}</button>`).join('')}</div>
   <div class="pk" role="group" aria-label="${t}">${o.map((l,j)=>`<button id="ap${j}" data-a="avp" data-j="${j}" aria-pressed="${a[avTab]===j}">${avatar(a.map((x,i)=>i===avTab?j:x))}${l}</button>`).join('')}</div></div>`;
 }
-function setAv(n,f){myAv=n;try{localStorage.setItem('sjq-av',n)}catch{}maker();if(f)$(f)?.focus({preventScroll:true});clearTimeout(avT);
-  avT=setTimeout(()=>{const p=G.players[user.uid];if(p&&G.pub&&G.pub.state!=='end')B.up({[gp('players/'+user.uid)]:{name:p.name,at:myAv}}).then(()=>{if($('am'))$('am').textContent=''},()=>{if($('am'))$('am').textContent='아바타가 저장되지 않았어요. 한 번 더 골라 주세요.'})},500)}
+function setAv(n,f){myAv=n;try{localStorage.setItem('sjq-av',n)}catch{}maker();document.querySelectorAll('[data-av]').forEach(e=>e.innerHTML=avatar(n));if(f)$(f)?.focus({preventScroll:true});clearTimeout(avT);
+  avT=setTimeout(()=>{const p=G.code&&G.players[user?.uid];if(p&&G.pub&&G.pub.state!=='end')B.up({[gp('players/'+user.uid)]:{name:p.name,at:myAv}}).then(()=>{if($('am'))$('am').textContent=''},()=>{if($('am'))$('am').textContent='아바타가 저장되지 않았어요. 한 번 더 골라 주세요.'})},500)}
 let mine,sig='',form={code:(par.get('code')||'').replace(/\D/g,'').slice(0,6),name:''};
-function joinForm(){sig='';page('',`<form class="box" id="jf"><div style="width:130px;margin:auto">${avatar(myAv)}</div><h1>수업 퀴즈</h1><label>수업 코드<input id="code" inputmode="numeric" maxlength="4" autocomplete="off" value="${E(form.code)}"></label><label>이름 또는 별명<input id="name" maxlength="12" autocomplete="off" value="${E(form.name)}"></label><button class="go" id="jb">참여하기</button><p class="err" role="alert">${E(msg)}</p></form><button class="txt" data-a="tohost" style="align-self:center">선생님이신가요?</button>`)}
+function joinForm(){sig='';page('',`<form class="box" id="jf"><div style="width:140px;margin:0 auto 6px">${avBtn(myAv)}</div><h1>수업 퀴즈</h1><label>수업 코드<input id="code" inputmode="numeric" maxlength="4" autocomplete="off" value="${E(form.code)}"></label><label>이름 또는 별명<input id="name" maxlength="12" autocomplete="off" value="${E(form.name)}"></label><button class="go" id="jb">참여하기</button><p class="err" role="alert">${E(msg)}</p></form><button class="txt" data-a="tohost" style="align-self:center">선생님이신가요?</button>`)}
 async function join(){
+  avClose();
   form={code:$('code').value.replace(/\D/g,''),name:$('name').value.trim().slice(0,12)};msg='';
   if(!/^(\d{4}|\d{6})$/.test(form.code))msg='코드 네 자리를 넣어 주세요.';else if(!form.name)msg='이름을 넣어 주세요.';if(msg)return joinForm();
   $('jb').disabled=true;
@@ -407,8 +414,8 @@ function attachMe(c){drop();sessionStorage.setItem('sjq-code',c);G={code:c,pub:n
 function kicked(m){drop();sessionStorage.removeItem('sjq-code');G.code='';msg=m;joinForm()}
 function me(){
   const p=G.pub,my=G.players[user.uid];if(!p||!my)return;const st=p.state,q=p.q,L=ranks(),r=L.find(x=>x.u===user.uid),over=left()===0;
-  const s=JSON.stringify([st,p.qk,mine?.v,G.score[user.uid],over,st==='rank'||st==='end'?L:0,p.rev&&1]);if(s===sig)return;sig=s;
-  const face=m=>avatar(my.at,user.uid,m),top=`<span class="who"><span class="a1">${face()}</span><b class="j" style="font-size:22px">${E(my.name)}</b></span><b class="j" style="font-size:22px">${r.s}점</b>`,tag=p.x2?'<span class="x2">점수 2배</span>':'';
+  const s=JSON.stringify([st,p.qk,mine?.v,G.score[user.uid],over,st==='rank'||st==='end'?L:0,p.rev&&1]);if(s===sig)return;sig=s;if(st==='open'&&!mine||st==='end')avClose();
+  const face=m=>avatar(my.at,user.uid,m),top=`<span class="who"><span class="a1">${st==='end'||st==='open'&&!mine&&!over?face():avBtn(my.at)}</span><b class="j" style="font-size:22px">${E(my.name)}</b></span><b class="j" style="font-size:22px">${r.s}점</b>`,tag=p.x2?'<span class="x2">점수 2배</span>':'';
   if(st==='lobby'){page('',`<div class="row sp"><h1 class="wait" style="font-size:32px">들어왔어요!</h1><p class="sub">선생님이 시작할 때까지 내 아바타를 꾸며 보세요.</p></div><p class="err" id="am" role="alert"></p><div class="mk" id="mk"></div>`);return maker()}
   if(st==='video')return page(top,`<div class="mid"><h1>영상을 봐요!</h1><p>선생님 화면을 봐 주세요. 곧 문제가 나와요.</p></div>`);
   const pic=q?.img&&IMG.test(q.img)?`<div class="wi"><img src="${q.img}" alt="문제 그림">`:'';
@@ -437,8 +444,9 @@ const act={
  x2(d){run(()=>B.up({[tp(`quizzes/${editId}/qs/${d.n}/x2`)]:!T.quizzes[editId].qs[d.n].x2}))},create,step,finish(){twice('fin',finish)},close(){run(()=>B.up({[tp('live')]:null}))},
  kick(d){twice(d.i,()=>run(()=>B.up({[gp('kick/'+d.i)]:true,[gp('players/'+d.i)]:null,[gp('score/'+d.i)]:null})))},csv(){csv(T.results[resId])},
  full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})},
- ans(d){answer(+d.j)},avt(d){avTab=+d.j;maker();$('at'+d.j).focus({preventScroll:true})},avp(d){const a=avDec(myAv);a[avTab]=+d.j;setAv(avEnc(a),'ap'+d.j)},avr(){setAv(avRand())},again(){drop();G.code='';msg='';form.code='';joinForm()}};
-app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset)});
+ ans(d){answer(+d.j)},avt(d){avTab=+d.j;maker();$('at'+d.j).focus({preventScroll:true})},avp(d){const a=avDec(myAv);a[avTab]=+d.j;setAv(avEnc(a),'ap'+d.j)},avr(){setAv(avRand())},avo:avOpen,avx:avClose,again(){drop();G.code='';msg='';form.code='';joinForm()}};
+function tap(e){const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset)}
+app.addEventListener('click',tap);
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='jf')join();else{const v=$('sa').value.trim();if(v)answer(v)}});
 addEventListener('keydown',e=>{if(mode==='host'&&G.pub&&!document.querySelector('dialog')&&(e.key==='ArrowRight'||e.key==='PageDown')&&!e.repeat){e.preventDefault();step()}});
 addEventListener('hashchange',()=>location.reload());
