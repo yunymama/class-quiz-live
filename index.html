@@ -44,6 +44,7 @@ button.x2on{background:var(--red);border-color:var(--red);color:#fff}
 #ed>li{border-top:2px solid var(--si);padding-block:16px;display:grid;gap:10px}#ed,#ed ul{list-style:none;margin:0;padding:0}#ed textarea{resize:vertical;field-sizing:content}#ed .qq{font-size:18px;font-weight:600}
 .op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.op>div{display:flex;gap:8px;align-items:center}.op input[type=radio]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--ok)}.op>div:has(:checked) input[type=text]{border-color:var(--ok);background:#e9f7ee}
 .sec{display:flex;align-items:center;gap:6px}.sec input{width:76px;padding:4px 8px}
+.ts{width:auto;min-height:40px;padding:4px 8px;font-weight:600}.hint{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 0;background:#fff4cc;border-radius:10px;padding:8px 12px;font-size:15px}
 .med{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}.med img{height:72px;max-width:140px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}.med .pic{position:relative;display:inline-flex;align-items:center;min-height:44px;border:2px solid var(--si);border-radius:12px;padding:6px 14px;font-weight:600;cursor:pointer;background:#fff}.med .pic:focus-within{outline:3px solid var(--blue);outline-offset:3px}.med .pic input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.med .vid{flex:1 1 260px;display:flex;align-items:center;gap:8px}.med .vid span{flex:none}.med .err{flex-basis:100%}
 .wi{display:grid;gap:14px;margin-block:auto;align-items:center}.wi>img{display:block;max-width:100%;max-height:38vh;margin:auto;object-fit:contain;border-radius:10px}@media(max-width:899px){.wi>img{max-height:25vh}.wi .ans button{min-height:56px;font-size:20px}.wi .ans.ox button{min-height:110px;font-size:70px}}@media(min-width:900px){.wi{grid-template-columns:repeat(2,minmax(0,1fr))}.wi>img{max-height:56vh}.wi .ans:not(.ox){grid-template-columns:minmax(0,1fr)}.wi .ans button{min-height:clamp(56px,10vh,100px)}.wi .short{font-size:clamp(36px,5vw,72px)}}
 .vf{flex:1;width:100%;min-height:min(56vw,62vh);border:0;border-radius:10px;background:#000}dialog{width:min(1100px,94vw);border:8px solid var(--si);border-radius:0;padding:14px;background:#fff}dialog::backdrop{background:#1d1b3acc}
@@ -210,6 +211,18 @@ function drawTm(){const t=$('tm'),n=left();if(t&&n!==null){t.textContent=n||'시
 const options=q=>`<div class="ans ${E(q.type)}">${q.opts.map((t,j)=>`<button disabled style="--c:var(${q.type==='ox'?['--blue','--red'][j]:COL[j%4]})">${q.type==='ox'?E(t):`<i>${j+1}</i><span>${E(t)}</span>`}</button>`).join('')}</div>`;
 
 /* ---------- 퀴즈 만들기·고치기 ---------- */
+/* 유형 바꾸기: 앞 유형의 보기와 정답은 기억해 두었다가 되돌아오면 살린다 */
+const ALT=new WeakMap(),HINT=new WeakMap();
+function conv(x,k){
+  if(!KIND[k]||k===x.type)return;const m=ALT.get(x)||{};ALT.set(x,m);m[x.type]={q:x.q,why:x.why,opts:x.opts?[...x.opts]:[],a:x.a,ai:m.ai};
+  const ans=x.type==='short'?String(x.a).split(',')[0].trim():x.type==='choice'?x.opts[x.a]:'',old=m[k];x.type=k;HINT.delete(x);
+  if(old){x.opts=[...old.opts];x.a=old.a;if(m.ai){x.q=old.q;x.why=old.why;m.ai=0}return}
+  if(k==='short'){x.opts=[];x.a=String(ans||'').slice(0,30);HINT.set(x,ans?'정답이 짧은 낱말인지 확인해 주세요.':'정답을 써 주세요.')}
+  else if(k==='ox'){x.opts=['O','X'];x.a=0;HINT.set(x,'맞으면 O, 틀리면 X로 답할 수 있는 문장으로 고치고 정답을 골라 주세요.')}
+  else{x.opts=[ans||'','','',''];x.a=0;HINT.set(x,ans?'오답 보기 3개를 채워 주세요.':'보기 4개를 채우고 정답을 골라 주세요.')}
+}
+const typeSel=(x,i)=>`<select id="k${i}" class="ts" data-f="type" data-n="${i}" aria-label="${i+1}번 문제 유형">${Object.keys(KIND).map(k=>`<option value="${k}"${x.type===k?' selected':''}>${KIND[k]}</option>`).join('')}</select>`;
+
 const MAKER='https://claude.ai/artifact/FTfbyMdeJeVJ9iwvRAmfZb',ss={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}},set(k,v){try{v?sessionStorage.setItem(k,JSON.stringify(v)):sessionStorage.removeItem(k)}catch{}}};
 let D=ss.get('sjq-draft');const keepD=()=>ss.set('sjq-draft',D);
 const blank=t=>({type:t,q:'',why:'',x2:false,...(t==='short'?{a:''}:{opts:t==='ox'?['O','X']:['','','',''],a:0})});
@@ -225,15 +238,17 @@ function editor(){
   page('<button data-a="edx">'+(arm==='edx'?'저장하지 않고 나갈까요?':'목록으로')+'</button><button class="go" data-a="save">저장하고 수업 준비</button>',`${D.got?'<p class="why">만들기 웹앱에서 퀴즈를 가져왔어요. 확인하고 저장해 주세요.</p>':''}<p class="err" id="em" role="alert">${E(msg)}</p>
   <label>퀴즈 제목<input id="et" maxlength="80" value="${E(D.title)}" style="font:400 26px/1.2 Jua,sans-serif"></label>
   <p class="sub">시간을 비워 두면 수업 준비에서 고른 제한시간을 따르고, 0이면 제한이 없어요.</p>
-  <ol id="ed">${D.qs.map((x,i)=>`<li><div class="row sp"><b class="j" style="font-size:24px;color:var(--blue)">${i+1}. ${KIND[x.type]}</b><span class="row"><button data-a="eup" data-n="${i}" aria-label="${i+1}번 위로"${i?'':' disabled'}>위로</button><button data-a="edn" data-n="${i}" aria-label="${i+1}번 아래로"${i<D.qs.length-1?'':' disabled'}>아래로</button><button data-a="ex2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button>${secIn(x,i,'data-f="t"')}<button data-a="erm" data-n="${i}">빼기</button></span></div>
+  <ol id="ed">${D.qs.map((x,i)=>`<li><div class="row sp"><span class="row"><b class="j" style="font-size:24px;color:var(--blue)">${i+1}.</b>${typeSel(x,i)}</span><span class="row"><button data-a="eup" data-n="${i}" aria-label="${i+1}번 위로"${i?'':' disabled'}>위로</button><button data-a="edn" data-n="${i}" aria-label="${i+1}번 아래로"${i<D.qs.length-1?'':' disabled'}>아래로</button><button data-a="ex2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button>${secIn(x,i,'data-f="t"')}<button data-a="erm" data-n="${i}">빼기</button></span></div>
    <textarea class="qq" id="q${i}" rows="1" maxlength="500" data-f="q" data-n="${i}" aria-label="${i+1}번 문제" placeholder="문제를 써 주세요">${E(x.q)}</textarea>
+   ${HINT.has(x)?`<p class="hint" style="margin:0">${HINT.get(x)}</p>`:''}
    ${med(x,i,isrc(x))}
    ${x.type==='short'?`<label>정답<input type="text" maxlength="30" data-f="a" data-n="${i}" value="${E(x.a)}" placeholder="여러 개면 쉼표로 나눠 주세요"></label>`:`<div class="op" role="radiogroup" aria-label="${i+1}번 정답 고르기">${x.opts.map((t,j)=>`<div><input type="radio" name="r${i}" id="r${i}-${j}" data-f="r" data-n="${i}" data-j="${j}" aria-label="보기 ${j+1} 정답"${x.a===j?' checked':''}>${x.type==='ox'?`<label for="r${i}-${j}" class="j" style="font-size:26px">${E(t)}</label>`:`<input type="text" maxlength="200" data-f="o" data-n="${i}" data-j="${j}" aria-label="보기 ${j+1}" placeholder="보기 ${j+1}" value="${E(t)}">`}</div>`).join('')}</div>`}
    <label>해설 (안 써도 돼요)<textarea rows="1" maxlength="800" data-f="why" data-n="${i}" style="font-weight:400">${E(x.why)}</textarea></label></li>`).join('')}</ol>
   <div class="row" style="border-top:2px solid var(--si);padding-top:16px"><b>문제 추가</b>${keys(KIND).map(k=>`<button data-a="eadd" data-k="${k}">${KIND[k]}</button>`).join('')}</div>`);fillM();
 }
-app.addEventListener('input',e=>{if(!D||!$('ed'))return;const t=e.target,d=t.dataset;if(d.f==='img'||d.f==='vid')return;if(t.id==='et')D.title=t.value;else{const x=D.qs[d.n];if(!x)return;if(d.f==='t')x.t=sec(t.value);else if(d.f==='r')x.a=+d.j;else if(d.f==='o')x.opts[d.j]=t.value;else if(d.f)x[d.f]=t.value}keepD()});
+app.addEventListener('input',e=>{if(!D||!$('ed'))return;const t=e.target,d=t.dataset;if(d.f==='img'||d.f==='vid'||d.f==='type')return;if(t.id==='et')D.title=t.value;else{const x=D.qs[d.n];if(!x)return;if(d.f==='t')x.t=sec(t.value);else if(d.f==='r')x.a=+d.j;else if(d.f==='o')x.opts[d.j]=t.value;else if(d.f)x[d.f]=t.value}keepD()});
 app.addEventListener('change',e=>{const d=e.target.dataset;if(D&&d.f==='vid'){const v=yt(e.target.value);D.qs[d.n].vid=v;keepD();merr(e.target,e.target.value.trim()&&!v?'유튜브 영상 주소가 아니에요. 주소를 다시 확인해 주세요.':'');if(v)e.target.value=ytUrl(v);return}
+  if(D&&d.f==='type'){const n=d.n;conv(D.qs[n],e.target.value);keepD();editor();$('k'+n).focus({preventScroll:true});return}
   if(D&&d.f==='img'){const t=e.target,x=D.qs[d.n],me=D;merr(t,'그림을 넣는 중이에요.');shrink(t.files[0]).then(u=>{x.img=u;if(D===me){keepD();editor()}},m=>t.isConnected&&merr(t,typeof m==='string'?m:'그림을 넣지 못했어요. 다시 해 주세요.'));return}
   if(d.f==='t'&&D)e.target.value=D.qs[d.n].t??'';else if(d.s==='t'){const v=sec(e.target.value);e.target.value=v??'';T.quizzes[editId].qs[d.n].t=v;quiet=true;setTimeout(()=>quiet=false,500);B.up({[tp(`quizzes/${editId}/qs/${d.n}/t`)]:v}).catch(x=>{msg=why(x);host()})}});
 function save(){
