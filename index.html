@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수업 퀴즈 참여</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+:root{--wall:#ffcf33;--wall2:#f5b912;--si:#1d1b3a;--sub:#5a5775;--line:#cfcbe0;--red:#d9362b;--blue:#2456d6;--teal:#0b7a72;--pur:#8a35b5;--ok:#0b7a3e}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--si);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,.j,button.go{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.2;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:2px solid var(--si);background:#fff;border-radius:12px;padding:8px 16px;font-weight:600}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-size:21px;padding:12px 26px}
+button.txt{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:4px}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+input,select,textarea{font-size:16px;min-height:44px;width:100%;border:2px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px}
+label{display:block;font-size:14px;font-weight:600}
+#app{min-height:100%;display:flex;flex-direction:column;gap:10px;padding:12px 14px 16px;max-width:1400px;margin:auto}
+.scr{flex:1;background:#fff;border:10px solid var(--si);box-shadow:0 8px 0 var(--wall2);padding:clamp(16px,2.6vw,40px);display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+.err{color:var(--red);font-weight:600;margin:0}.sub{color:var(--sub);margin:0}
+.box{width:100%;max-width:420px;margin:auto;display:grid;gap:14px;text-align:left}
+.box h1{font-size:40px;text-align:center}.box input{min-height:60px;font-size:24px;text-align:center}
+.box input#code{font:400 40px/1 Jua,sans-serif;letter-spacing:.16em}
+.lst{list-style:none;margin:0;padding:0}.lst li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding-block:12px}.lst li>div{flex:1 1 260px}.lst strong{display:block;font-size:17px}
+.x2{display:inline-block;background:var(--red);color:#fff;font:400 18px/1 Jua,sans-serif;border-radius:20px;padding:7px 14px}
+button.x2on{background:var(--red);border-color:var(--red);color:#fff}
+.lob{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}.code{font:400 clamp(70px,15vw,200px)/1 Jua,sans-serif;letter-spacing:.06em;color:var(--blue);white-space:nowrap}
+#qr img,#qr svg{display:block;width:min(24vw,260px);height:auto}
+.names{display:flex;flex-wrap:wrap;gap:8px}.names button{background:#eef3ff;border-color:var(--blue);font:400 20px/1 Jua,sans-serif}
+.q{font-size:clamp(24px,4vw,54px)}.tm{font:400 clamp(28px,4vw,50px)/1 Jua,sans-serif;color:var(--blue)}.tm.low{color:var(--red)}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:auto}
+.ans button{display:flex;align-items:center;gap:.6em;text-align:left;color:#fff;border:0;border-radius:18px;min-height:clamp(64px,13vh,130px);padding:10px 18px;font:400 clamp(20px,2.7vw,36px)/1.2 Jua,sans-serif;background:var(--c)}
+.ans button:disabled{opacity:1}.ans i{font-style:normal;flex:none;width:1.6em;height:1.6em;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center}.ans em{margin-left:auto;font-style:normal;white-space:nowrap}
+.ans button.no{opacity:.3}.ans button.yes{box-shadow:0 0 0 4px #fff,0 0 0 10px var(--ok)}
+.ans.ox button{justify-content:center;font-size:clamp(70px,12vw,150px);line-height:1}.ans.ox em{margin:0;font-size:24px}
+.short{margin-block:auto;text-align:center;font:400 clamp(40px,8vw,110px)/1.1 Jua,sans-serif}
+.why{border-radius:14px;background:#e9f7ee;padding:14px 18px;font-size:clamp(16px,1.7vw,22px);margin:0}
+.rank{display:grid;gap:8px;list-style:none;margin:0;padding:0}.rank li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;background:#eef3ff;border-radius:12px;padding:10px 16px;font:400 clamp(18px,2.2vw,28px)/1.2 Jua,sans-serif}.rank li.me{outline:4px solid var(--blue)}.rank li.t1{background:var(--wall)}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;text-align:center;font-family:Jua,sans-serif;font-size:clamp(18px,2.6vw,34px);line-height:1.2}.pod i{display:block;font-style:normal;color:#fff;font-size:clamp(34px,6vw,76px);padding-top:10px;margin-top:8px;border-radius:12px 12px 0 0}
+.mid{margin:auto;text-align:center;display:grid;gap:12px;justify-items:center}.mid h1{font-size:clamp(34px,7vw,72px)}
+@media(max-width:600px){.lob{grid-template-columns:minmax(0,1fr)}#qr{display:none}.ans:not(.ox){grid-template-columns:minmax(0,1fr)}.scr{border-width:7px}}
+</style></head><body><div id="app"><section class="scr"><p class="mid">불러오는 중이에요.</p></section></div>
+<script src="firebase-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const app=document.getElementById('app'),$=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const par=new URLSearchParams(location.search),DEMO=par.has('demo'),TS={'.sv':'timestamp'};
+const KIND={choice:'객관식',ox:'OX',short:'단답형'},COL=['--red','--blue','--teal','--pur'],BASE=100,BONUS=100;
+const uid6=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const num=x=>+x||0, vals=o=>Object.values(o||{}), keys=o=>Object.keys(o||{});
+const norm=s=>String(s).toLowerCase().replace(/[\s.!?~'"·-]/g,'');
+const cho=s=>[...s].map(c=>{const n=c.charCodeAt(0)-0xac00;return n>=0&&n<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[n/588|0]:c===' '?' ':'○'}).join('');
+
+/* ---------- 저장소: Firebase 또는 연습 모드(같은 브라우저의 탭끼리만 연결) ---------- */
+let B;
+function localB(){
+  const K='sjq-demo',L=new Set(),read=()=>JSON.parse(localStorage.getItem(K)||'{}');
+  const at=(o,p)=>p.split('/').reduce((a,k)=>a?.[k],o)??null,fire=()=>{const d=read();L.forEach(f=>f(d))};
+  addEventListener('storage',e=>e.key===K&&fire());
+  const put=(o,p,v)=>{const k=p.split('/'),l=k.pop();for(const x of k)o=o[x]??={};if(v===null)delete o[l];else o[l]=JSON.parse(JSON.stringify(v),(a,b)=>b&&b['.sv']?Date.now():b)};
+  let u=null,cb;const who=t=>{let id=sessionStorage.getItem('demo-'+t);if(!id)sessionStorage.setItem('demo-'+t,id=t+uid6());u={uid:id,teacher:t==='t'};cb?.(u);return u};
+  return{now:Date.now,onUser(f){cb=f;setTimeout(()=>f(null),0)},teacher:async()=>who('t'),student:async()=>who('s'),out:async()=>cb(u=null),
+    on(p,f){let last;const g=d=>{const v=at(d,p),s=JSON.stringify(v);if(s!==last){last=s;f(v)}};L.add(g);setTimeout(()=>L.has(g)&&g(read()),0);return()=>L.delete(g)},
+    get:async p=>at(read(),p),up:async m=>{const d=read();for(const p in m)put(d,p,m[p]);localStorage.setItem(K,JSON.stringify(d));setTimeout(fire,0)}};
+}
+const script=s=>new Promise((y,n)=>{const e=document.createElement('script');e.src=s;e.onload=y;e.onerror=n;document.head.append(e)});
+async function fireB(c){
+  const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await script(V+'app-compat.js');await Promise.all([script(V+'auth-compat.js'),script(V+'database-compat.js')]);
+  firebase.initializeApp(c);const a=firebase.auth(),d=firebase.database(),W=u=>u&&{uid:u.uid,teacher:!u.isAnonymous,name:u.displayName};let off=0;
+  if(window.FIREBASE_EMU){a.useEmulator('http://127.0.0.1:9099');d.useEmulator('127.0.0.1',9000)}
+  d.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);
+  return{now:()=>Date.now()+off,onUser:f=>a.onAuthStateChanged(u=>f(W(u))),out:()=>a.signOut(),
+    teacher:async()=>W((await a.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user),
+    student:async()=>W(a.currentUser||(await a.signInAnonymously()).user),
+    on(p,f,bad){const r=d.ref(p),g=r.on('value',s=>f(s.val()),bad||(()=>{}));return()=>r.off('value',g)},
+    get:async p=>(await d.ref(p).get()).val(),up:m=>d.ref().update(m)};
+}
+const WHY={'auth/unauthorized-domain':'Firebase 콘솔 > Authentication > 설정 > 승인된 도메인에 이 사이트 주소를 추가해 주세요.','auth/operation-not-allowed':'Firebase 콘솔 > Authentication에서 Google과 익명 로그인을 켜 주세요.','auth/admin-restricted-operation':'Firebase 콘솔 > Authentication에서 익명 로그인을 켜 주세요.','auth/popup-blocked':'팝업이 막혔어요. 이 사이트의 팝업을 허용해 주세요.','auth/popup-closed-by-user':'로그인 창이 닫혔어요. 다시 눌러 주세요.'};
+const why=e=>WHY[e?.code]||(/permission/i.test(e?.code+' '+e?.message)?'저장 권한이 없어요. 데이터베이스 규칙을 붙여 넣고 게시했는지 확인해 주세요.':'연결이 잘 안 됐어요. 인터넷을 확인하고 다시 눌러 주세요.');
+
+/* ---------- 공통 ---------- */
+let user=null,mode=location.hash==='#teacher'?'host':'join',arm='',msg='',G={code:'',pub:null,players:{},score:{}},offs=[],tick=0;
+const drop=()=>{offs.forEach(f=>f());offs=[];clearInterval(tick)};
+const ranks=()=>{const l=keys(G.players).map(u=>({u,name:G.players[u].name,s:num(G.score?.[u]?.s),ok:num(G.score?.[u]?.ok)})).sort((a,b)=>b.s-a.s||String(a.name).localeCompare(b.name));l.forEach((x,i)=>x.r=i&&l[i-1].s===x.s?l[i-1].r:i+1);return l};
+const rankLi=(l,me)=>`<ol class="rank">${l.map(x=>`<li class="${x.r===1&&x.s?'t1':''} ${x.u===me?'me':''}"><span>${x.r}위</span><span>${E(x.name)}</span><span>${num(x.s)}점</span></li>`).join('')}</ol>`;
+const podium=l=>{const t=l.slice(0,3),h=[190,130,90],c=['--red','--blue','--teal'];return`<div class="pod">${[1,0,2].map(i=>t[i]?`<div>${E(t[i].name)}<br>${num(t[i].s)}점<i style="height:${h[i]}px;background:var(${c[i]})">${t[i].r}</i></div>`:'<div></div>').join('')}</div>`};
+const page=(top,body)=>{app.innerHTML=(top?`<div class="row sp">${top}</div>`:'')+`<section class="scr">${body}</section>`};
+const left=()=>G.pub?.time?Math.max(0,Math.ceil(G.pub.time-(B.now()-num(G.pub.startAt))/1000)):null;
+function drawTm(){const t=$('tm'),n=left();if(t&&n!==null){t.textContent=n||'시간 끝';t.classList.toggle('low',n<=5)}return n}
+const options=q=>`<div class="ans ${E(q.type)}">${q.opts.map((t,j)=>`<button disabled style="--c:var(${q.type==='ox'?['--blue','--red'][j]:COL[j%4]})">${q.type==='ox'?E(t):`<i>${j+1}</i><span>${E(t)}</span>`}</button>`).join('')}</div>`;
+
+/* ---------- 선생님 ---------- */
+let T=null,editId='',resId='',ansN=0,working=false,offAns=null,offT=null;
+const tp=p=>'teachers/'+user.uid+'/'+p,gp=p=>'games/'+G.code+'/'+p;
+const live=()=>T?.live, liveQ=()=>live().quiz.qs;
+function hostIn(){
+  offT?.();offT=B.on('teachers/'+user.uid,async v=>{
+    const first=!T;T=v||{};
+    if(first)for(const c of keys(T.games))if(c!==T.live?.code&&Date.now()-num(T.games[c])>864e5)B.up({['games/'+c]:null,[tp('games/'+c)]:null}).catch(()=>{});
+    if(T.live&&G.code!==T.live.code)attachHost(T.live.code);else if(!T.live&&G.code)leaveHost();else if(!T.live)host();
+  },e=>{msg=why(e);T={};host()});
+}
+function leaveHost(){drop();offAns?.();offAns=null;G={code:'',pub:null,players:{},score:{}};host()}
+function attachHost(c){
+  drop();G={code:c,pub:null,players:{},score:{}};
+  offs=[B.on(gp('pub'),v=>{const o=G.pub;G.pub=v;if(!v){B.up({[tp('live')]:null});return}
+      if(v.state==='open'&&(o?.qk!==v.qk||o?.state!=='open'))watch(v.qk);
+      if(v.state==='close'&&!working)reveal();host();clock()}),
+    B.on(gp('players'),v=>{G.players=v||{};G.pub?.state==='open'?count():host()}),B.on(gp('score'),v=>{G.score=v||{};if(G.pub?.state!=='open')host()})];
+}
+function watch(qk){offAns?.();ansN=0;offAns=B.on(gp('ans/'+qk),v=>{ansN=keys(v).filter(u=>G.players[u]).length;count()})}
+function count(){const n=keys(G.players).length,e=$('cnt');if(e)e.textContent=`${ansN} / ${n}명 제출`;if(n&&ansN>=n&&G.pub?.state==='open')setTimeout(()=>G.pub?.state==='open'&&ansN>=keys(G.players).length&&reveal(),600)}
+function clock(){clearInterval(tick);if(G.pub?.state==='open'&&G.pub.time){const f=()=>{if(drawTm()===0&&mode==='host'&&B.now()-num(G.pub.startAt)>G.pub.time*1000+1200){clearInterval(tick);reveal()}};f();tick=setInterval(f,250)}}
+async function run(f){if(working)return;working=true;msg='';try{await f()}catch(e){msg=why(e)}working=false;host()}
+const create=()=>run(async()=>{
+  const q=T.quizzes[editId],opt={time:num($('o-time').value),bonus:$('o-bonus').value==='1'};let c;
+  do c=String(1e5+Math.random()*9e5|0);while(await B.get('games/'+c+'/pub'));
+  await B.up({['games/'+c+'/pub']:{host:user.uid,title:q.title,state:'lobby',n:q.qs.length,time:opt.time,at:TS}});
+  await B.up({[tp('live')]:{code:c,quiz:q,opt},[tp('games/'+c)]:TS});editId='';
+});
+const ask=i=>run(async()=>{const q=liveQ()[i],s={type:q.type,q:q.q};if(q.type!=='short')s.opts=q.opts;else{s.len=[...q.a.split(',')[0]].length;s.hint=cho(q.a.split(',')[0])}
+  await B.up({[gp('pub/state')]:'open',[gp('pub/i')]:i,[gp('pub/qk')]:'q'+i,[gp('pub/q')]:s,[gp('pub/x2')]:!!q.x2,[gp('pub/rev')]:null,[gp('pub/startAt')]:TS})});
+const reveal=()=>run(async()=>{
+  const i=num(G.pub.i),qk='q'+i,q=liveQ()[i],o=live().opt;if(!['open','close'].includes(G.pub.state))return;
+  if(G.pub.state==='open')await B.up({[gp('pub/state')]:'close'});
+  const a=await B.get(gp('ans/'+qk))||{},cnt=q.type==='short'?[0,0]:q.opts.map(()=>0),m={};
+  const start=num((await B.get(gp('pub/startAt'))));
+  for(const u of keys(G.players)){
+    const x=a[u];let ok=false;if(x){ok=q.type==='short'?q.a.split(',').some(t=>norm(t)&&norm(t)===norm(x.v)):x.v===q.a;if(q.type==='short')cnt[ok?0:1]++;else if(x.v in cnt)cnt[x.v]++}
+    let p=ok?BASE:0;if(ok&&o.bonus&&o.time)p+=Math.round(BONUS*Math.max(0,1-(x.t-start)/(o.time*1000)));if(q.x2)p*=2;
+    const old={...(G.score[u]?.p||{}),[qk]:p};m[gp('score/'+u)]={p:old,s:vals(old).reduce((x,y)=>x+num(y),0),ok:vals(old).filter(y=>y>0).length};
+  }
+  await B.up({...m,[gp('pub/state')]:'rev',[gp('pub/rev')]:{a:q.a,why:q.why||'',cnt,no:keys(G.players).length-keys(a).filter(u=>G.players[u]).length}});
+});
+const finish=()=>run(async()=>{
+  const done=G.pub.state==='lobby'?0:G.pub.state==='open'||G.pub.state==='close'?num(G.pub.i):num(G.pub.i)+1;
+  if(!done||!keys(G.players).length){await B.up({['games/'+G.code]:null,[tp('live')]:null,[tp('games/'+G.code)]:null});return}
+  const qs=liveQ().slice(0,done),l=ranks();
+  await B.up({[tp('results/'+G.code+'-'+num(G.pub.at))]:{title:live().quiz.title,code:G.code,at:TS,qs:qs.map(q=>({q:q.q,x2:!!q.x2})),players:l.map(x=>({name:x.name,s:x.s,ok:x.ok,r:x.r,p:qs.map((_,i)=>num(G.score[x.u]?.p?.['q'+i]))}))},[gp('pub/state')]:'end',[gp('pub/n')]:done});
+});
+const step=()=>{const p=G.pub;if(!p||working)return;const last=num(p.i)>=liveQ().length-1;
+  if(p.state==='lobby'){if(keys(G.players).length)ask(0)}else if(p.state==='open'||p.state==='close')reveal();else if(p.state==='rev')last?finish():run(()=>B.up({[gp('pub/state')]:'rank'}));else if(p.state==='rank')ask(num(p.i)+1)};
+const joinUrl=()=>location.origin==='null'||location.protocol==='file:'?location.href.split(/[?#]/)[0]:location.origin+location.pathname;
+function host(){
+  const e='<p class="err" role="alert">'+E(msg)+'</p>',dm=DEMO?'<span class="sub">연습 모드: 이 브라우저의 다른 탭에서만 참여돼요</span>':'';
+  if(!user?.teacher)return page('<button data-a="tojoin">학생 화면으로</button>',`<div class="box"><h1>선생님 로그인</h1><button class="go" data-a="login">${DEMO?'연습 모드로 시작':'Google로 로그인'}</button>${e}</div>`);
+  if(!T)return page('','<p class="mid">불러오는 중이에요.</p>');
+  if(T.live)return G.pub?game(e,dm):page('','<p class="mid">수업을 여는 중이에요.</p>');
+  if(editId&&T.quizzes?.[editId])return setup(T.quizzes[editId],e);
+  if(resId&&T.results?.[resId])return result(T.results[resId]);
+  const by=(o,k)=>Object.entries(o||{}).sort((a,b)=>num(b[1][k])-num(a[1][k]));
+  const keep=$('paste')?.value||'';
+  page(`<h1 style="font-size:30px">선생님 화면</h1><span class="row">${dm}<button data-a="out">로그아웃</button></span>`,`<div><h2>퀴즈 가져오기</h2><p class="sub">‘수업 정리 퀴즈’ 웹앱에서 [학생 참여용으로 복사]를 누른 다음 여기에 붙여 넣으세요.</p></div>
+  <textarea id="paste" rows="3" aria-label="복사한 퀴즈">${E(keep)}</textarea><div class="row"><button class="go" data-a="imp">퀴즈 추가</button>${e}</div>
+  <div><h2>내 퀴즈</h2><ul class="lst">${by(T.quizzes,'at').map(([k,q])=>`<li><div><strong>${E(q.title)}</strong><span class="sub">${vals(q.qs).length}문제 · 2배 문제 ${vals(q.qs).filter(x=>x.x2).length}개</span></div><button data-a="edit" data-i="${E(k)}">수업 준비</button><button class="txt" data-a="delq" data-i="${E(k)}">${arm===k?'정말 삭제할까요?':'삭제'}</button></li>`).join('')||'<li class="sub">아직 가져온 퀴즈가 없어요.</li>'}</ul></div>
+  <div><h2>지난 점수</h2><ul class="lst">${by(T.results,'at').map(([k,r])=>`<li><div><strong>${E(r.title)}</strong><span class="sub">${new Date(num(r.at)).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})} · ${vals(r.players).length}명</span></div><button data-a="res" data-i="${E(k)}">점수 보기</button><button class="txt" data-a="delr" data-i="${E(k)}">${arm===k?'정말 삭제할까요?':'삭제'}</button></li>`).join('')||'<li class="sub">퀴즈를 끝내면 학생 점수가 여기에 저장돼요.</li>'}</ul></div>`);
+}
+function setup(q,e){
+  const t=$('o-time')?.value??'20',b=$('o-bonus')?.value??'1';
+  page('<button data-a="back">목록으로</button>',`<h1 style="font-size:34px">${E(q.title)}</h1><div class="row" style="align-items:end"><label>제한시간<select id="o-time">${[['0','없음'],['10','10초'],['20','20초'],['30','30초'],['60','60초'],['90','90초']].map(([v,l])=>`<option value="${v}"${v===t?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label>점수 방식<select id="o-bonus"><option value="1"${b==='1'?' selected':''}>정답 100점 + 빠르면 최대 100점</option><option value="0"${b==='0'?' selected':''}>정답 100점만</option></select></label><button class="go" data-a="create">수업 코드 만들기</button></div>${e}
+  <p class="sub">2배로 정한 문제는 받은 점수가 모두 두 배가 돼요. 제한시간이 없으면 빠르기 점수는 없어요.</p>
+  <ul class="lst">${q.qs.map((x,i)=>`<li><div><strong>${i+1}. ${E(x.q)}</strong><span class="sub">${KIND[x.type]} · 정답 ${E(x.type==='short'?x.a:x.opts[x.a])}</span></div><button data-a="x2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button></li>`).join('')}</ul>`);
+}
+function game(e,dm){
+  const p=G.pub,n=keys(G.players).length,i=num(p.i),q=p.q,st=p.state;
+  const top=`<b class="j" style="font-size:26px">${st==='lobby'||st==='end'?E(p.title):`${i+1} / ${num(p.n)}`}</b><span class="row">${dm}<span>코드 <b class="j" style="font-size:24px">${E(G.code)}</b></span><button data-a="full">전체 화면</button>${st==='end'?'<button data-a="close">목록으로</button>':`<button data-a="finish">${arm==='fin'?'정말 끝낼까요?':'끝내기'}</button>`}</span>`;
+  if(st==='lobby'){page(top,`<div class="lob"><div><p style="margin:0;font-size:clamp(17px,2vw,26px)">${E(joinUrl().replace(/^https?:\/\//,''))} 에 들어가서 코드를 넣으세요</p><div class="code">${E(G.code)}</div></div><div id="qr"></div></div>
+    <div class="row sp"><h2>${n}명 참여</h2><button class="go" data-a="step"${n?'':' disabled'}>퀴즈 시작</button></div><p class="sub">이름을 누르면 내보낼 수 있어요.</p>${e}<div class="names">${keys(G.players).map(u=>`<button data-a="kick" data-i="${E(u)}">${E(G.players[u].name)}${arm===u?' 내보낼까요?':''}</button>`).join('')}</div>`);
+    try{const r=qrcode(0,'M');r.addData(joinUrl()+'?'+(DEMO?'demo&':'')+'code='+G.code);r.make();$('qr').innerHTML=r.createSvgTag({cellSize:6,margin:2,scalable:true})}catch{}return}
+  const tag=p.x2?'<span class="x2">점수 2배</span>':'',L=ranks();
+  if(st==='open'||st==='close'){page(top,`<div class="row sp"><span class="row">${KIND[q.type]||''} ${tag}</span><span id="tm" class="tm"></span></div><h2 class="q">${E(q.q)}</h2>${q.type==='short'?`<div class="short" style="color:var(--sub)">${E(q.hint)}</div>`:options(q)}${e}<div class="row sp"><b id="cnt" class="j" style="font-size:28px"></b><button class="go" data-a="step"${working?' disabled':''}>정답 공개</button></div>`);count();return drawTm()}
+  if(st==='rev'){const r=p.rev||{},c=r.cnt||[];page(top,`<div class="row sp"><span>${KIND[q.type]||''}</span>${tag}</div><h2 class="q">${E(q.q)}</h2>${q.type==='short'?`<div class="short" style="color:var(--ok)">${E(r.a)}<div style="font-size:26px;color:var(--si);margin-top:14px">맞힌 학생 ${num(c[0])}명</div></div>`:`<div class="ans ${E(q.type)}">${q.opts.map((t,j)=>`<button disabled class="${j===r.a?'yes':'no'}" style="--c:var(${q.type==='ox'?['--blue','--red'][j]:COL[j%4]})">${q.type==='ox'?E(t):`<i>${j+1}</i><span>${E(t)}</span>`}<em>${num(c[j])}명</em></button>`).join('')}</div>`}${r.why?`<p class="why">${E(r.why)}</p>`:''}${e}<div class="row sp"><span class="sub">${num(r.no)?num(r.no)+'명은 답을 내지 못했어요.':''}</span><button class="go" data-a="step">${i>=liveQ().length-1?'최종 랭킹':'랭킹 보기'}</button></div>`);return}
+  if(st==='rank'){page(top,`<h1 style="font-size:40px">지금 랭킹</h1>${rankLi(L.slice(0,5))}${e}<div class="row sp" style="margin-top:auto"><span></span><button class="go" data-a="step">${liveQ()[i+1]?.x2?'다음은 점수 2배 문제':'다음 문제'}</button></div>`);return}
+  page(top,`<h1 style="font-size:42px;text-align:center">최종 랭킹</h1>${podium(L)}${rankLi(L)}<p class="sub">점수를 저장했어요. 목록의 ‘지난 점수’에서 다시 볼 수 있어요.</p>`);
+}
+function result(r){const ps=vals(r.players),qs=vals(r.qs);
+  page('<button data-a="back">목록으로</button>',`<div class="row sp"><h1 style="font-size:34px">${E(r.title)}</h1><button data-a="csv">엑셀용 파일(CSV) 받기</button></div>${rankLi(ps.map(x=>({...x,u:''})))}<div><h2>문제별 정답률</h2><ul class="lst">${qs.map((q,i)=>`<li><div>${i+1}. ${E(q.q)}${q.x2?' (점수 2배)':''}</div><b>${ps.length?Math.round(ps.filter(p=>num(p.p?.[i])>0).length/ps.length*100):0}%</b></li>`).join('')}</ul></div>`)}
+function csv(r){const c=v=>{v=String(v);if(/^[=+\-@\t]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},qs=vals(r.qs);
+  const t=[['순위','이름','점수','맞힌 문제',...qs.map((q,i)=>`${i+1}. ${q.q}`)],...vals(r.players).map(p=>[p.r,p.name,p.s,p.ok,...qs.map((_,i)=>num(p.p?.[i]))])].map(l=>l.map(c).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='퀴즈 점수 '+new Date(num(r.at)).toLocaleDateString('sv')+'.csv';a.click()}
+function imp(t){let o;try{o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch{}
+  const s=(x,n)=>String(x??'').trim().slice(0,n);
+  const qs=(Array.isArray(o?.qs)?o.qs:[]).map(x=>{const b={type:x.type,q:s(x.q,500),why:s(x.why,800),x2:!!x.x2};if(!b.q)return null;
+    if(x.type==='short'){b.a=s(x.a,30);return b.a?b:null}
+    if(!['choice','ox'].includes(x.type)||!Array.isArray(x.opts)||x.opts.length<2||x.opts.length>4||!(x.a>=0&&x.a<x.opts.length))return null;return{...b,opts:x.opts.map(y=>s(y,200)),a:+x.a}}).filter(Boolean).slice(0,50);
+  return qs.length?{title:s(o.title,80)||'제목 없는 퀴즈',qs,at:TS}:null}
+
+/* ---------- 학생 ---------- */
+let mine,sig='',form={code:(par.get('code')||'').replace(/\D/g,'').slice(0,6),name:''};
+function joinForm(){sig='';page('',`<form class="box" id="jf"><h1>수업 퀴즈</h1><label>수업 코드<input id="code" inputmode="numeric" maxlength="6" autocomplete="off" value="${E(form.code)}"></label><label>이름 또는 별명<input id="name" maxlength="12" autocomplete="off" value="${E(form.name)}"></label><button class="go" id="jb">참여하기</button><p class="err" role="alert">${E(msg)}</p></form><button class="txt" data-a="tohost" style="align-self:center">선생님이신가요?</button>`)}
+async function join(){
+  form={code:$('code').value.replace(/\D/g,''),name:$('name').value.trim().slice(0,12)};msg='';
+  if(form.code.length!==6)msg='코드 여섯 자리를 넣어 주세요.';else if(!form.name)msg='이름을 넣어 주세요.';if(msg)return joinForm();
+  $('jb').disabled=true;
+  try{user=await B.student();const p='games/'+form.code+'/',g=await B.get(p+'pub');
+    if(!g)msg='그런 수업이 없어요. 코드를 다시 확인해 주세요.';else if(g.state==='end')msg='이미 끝난 퀴즈예요.';
+    else{const l=await B.get(p+'players')||{};
+      if(keys(l).some(u=>u!==user.uid&&l[u].name===form.name))msg='같은 이름이 있어요. 다른 이름을 써 주세요.';
+      else if(await B.get(p+'kick/'+user.uid))msg='이 수업에는 다시 들어갈 수 없어요. 선생님께 말씀드려 주세요.';
+      else{await B.up({[p+'players/'+user.uid]:{name:form.name,at:TS}});return attachMe(form.code)}}
+  }catch(e){msg=why(e)}joinForm();
+}
+function attachMe(c){drop();sessionStorage.setItem('sjq-code',c);G={code:c,pub:null,players:{},score:{}};mine=undefined;let offA=null,qk='',seen=false;
+  offs=[()=>offA?.(),B.on(gp('pub'),v=>{G.pub=v;if(!v){if(seen)kicked('수업이 끝났어요.');return}seen=true;if(v.qk&&v.qk!==qk){qk=v.qk;mine=undefined;offA?.();offA=B.on(gp('ans/'+qk+'/'+user.uid),a=>{mine=a;me()})}me();clearInterval(tick);if(v.state==='open'&&v.time)tick=setInterval(()=>{if(drawTm()===0)me()},250)}),
+    B.on(gp('players'),v=>{G.players=v||{};if(v&&!v[user.uid])return kicked('선생님이 내보냈어요.');me()}),B.on(gp('score'),v=>{G.score=v||{};me()})]}
+function kicked(m){drop();sessionStorage.removeItem('sjq-code');G.code='';msg=m;joinForm()}
+function me(){
+  const p=G.pub,my=G.players[user.uid];if(!p||!my)return;const st=p.state,q=p.q,L=ranks(),r=L.find(x=>x.u===user.uid),over=left()===0;
+  const s=JSON.stringify([st,p.qk,mine?.v,G.score[user.uid],over,st==='rank'||st==='end'?L:0,p.rev&&1]);if(s===sig)return;sig=s;
+  const top=`<b class="j" style="font-size:22px">${E(my.name)}</b><b class="j" style="font-size:22px">${r.s}점</b>`,tag=p.x2?'<span class="x2">점수 2배</span>':'';
+  if(st==='lobby')return page(top,`<div class="mid"><h1>들어왔어요!</h1><p>선생님이 시작할 때까지 기다려 주세요.</p></div>`);
+  if(st==='open'&&!mine&&!over){page(top,`<div class="row sp"><span class="row">${num(p.i)+1}번 ${tag}</span><span id="tm" class="tm"></span></div><h2 class="q" style="font-size:clamp(22px,4vw,40px)">${E(q.q)}</h2>${q.type==='short'?`<form id="sf" style="margin-block:auto;display:grid;gap:12px"><p class="sub" style="text-align:center;font-size:18px">초성 힌트 <b class="j" style="font-size:30px">${E(q.hint)}</b></p><input id="sa" maxlength="30" autocomplete="off" aria-label="답 쓰기" style="font-size:28px;min-height:64px;text-align:center"><button class="go">제출하기</button></form>`:`<div class="ans ${E(q.type)}">${q.opts.map((t,j)=>`<button data-a="ans" data-j="${j}" style="--c:var(${q.type==='ox'?['--blue','--red'][j]:COL[j%4]})">${q.type==='ox'?E(t):`<i>${j+1}</i><span>${E(t)}</span>`}</button>`).join('')}</div>`}<p class="err" id="ae" role="alert"></p>`);drawTm();return}
+  if(st==='open'||st==='close')return page(top,`<div class="mid"><h1>${mine?'제출했어요!':'시간이 끝났어요'}</h1><p>선생님 화면에서 정답을 확인해요.</p></div>`);
+  if(st==='rev'){const pt=num(G.score[user.uid]?.p?.[p.qk]),a=p.rev||{};return page(top,`<div class="mid"><h1 style="color:var(${pt?'--ok':'--red'})">${pt?'정답이에요!':mine?'아쉬워요!':'답을 내지 못했어요'}</h1><p class="j" style="font-size:40px;margin:0">+${pt}점</p>${tag}<p style="font-size:20px;margin:0">정답은 <b>${E(q.type==='short'?a.a:q.opts[a.a])}</b></p>${a.why?`<p class="why">${E(a.why)}</p>`:''}</div>`)}
+  if(st==='rank')return page(top,`<div style="text-align:center"><p class="sub">지금 내 순위</p><h1 style="font-size:64px">${r.r}위</h1></div>${rankLi(L.slice(0,5),user.uid)}`);
+  sessionStorage.removeItem('sjq-code');page(top,`<div style="text-align:center"><h1 style="font-size:56px">${r.r}위!</h1><p class="sub">${num(p.n)}문제 중 ${r.ok}문제를 맞혔어요.</p></div>${rankLi(L,user.uid)}<button data-a="again" style="align-self:center">다른 코드로 참여하기</button>`);
+}
+async function answer(v){document.querySelectorAll('.ans button,#sf button').forEach(b=>b.disabled=true);
+  try{await B.up({[gp('ans/'+G.pub.qk+'/'+user.uid)]:{v,t:TS}})}catch{if($('ae'))$('ae').textContent='답이 전송되지 않았어요. 시간이 남았으면 다시 눌러 주세요.';document.querySelectorAll('.ans button,#sf button').forEach(b=>b.disabled=false)}}
+
+/* ---------- 버튼 ---------- */
+const twice=(k,f)=>{if(arm!==k){arm=k;host();setTimeout(()=>{if(arm===k){arm='';if(mode==='host'&&user?.teacher&&G.pub?.state!=='open')host()}},4000)}else{arm='';f()}};
+const act={tohost(){location.hash='teacher'},tojoin(){location.hash=''},
+ async login(){msg='';try{user=await B.teacher();T=null;hostIn()}catch(e){msg=why(e)}host()},async out(){offT?.();T=null;leaveHost();await B.out();user=null;host()},
+ imp(){const q=imp($('paste').value);if(!q){msg='퀴즈를 찾지 못했어요. 복사한 내용을 빠짐없이 붙여 넣어 주세요.';return host()}$('paste').value='';const id=uid6();run(async()=>{await B.up({[tp('quizzes/'+id)]:q});editId=id})},
+ edit(d){editId=d.i;msg='';host()},back(){editId=resId='';host()},res(d){resId=d.i;host()},delq(d){twice(d.i,()=>run(()=>B.up({[tp('quizzes/'+d.i)]:null})))},delr(d){twice(d.i,()=>run(()=>B.up({[tp('results/'+d.i)]:null})))},
+ x2(d){run(()=>B.up({[tp(`quizzes/${editId}/qs/${d.n}/x2`)]:!T.quizzes[editId].qs[d.n].x2}))},create,step,finish(){twice('fin',finish)},close(){run(()=>B.up({[tp('live')]:null}))},
+ kick(d){twice(d.i,()=>run(()=>B.up({[gp('kick/'+d.i)]:true,[gp('players/'+d.i)]:null,[gp('score/'+d.i)]:null})))},csv(){csv(T.results[resId])},
+ full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})},
+ ans(d){answer(+d.j)},again(){drop();G.code='';msg='';form.code='';joinForm()}};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset)});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='jf')join();else{const v=$('sa').value.trim();if(v)answer(v)}});
+addEventListener('keydown',e=>{if(mode==='host'&&G.pub&&(e.key==='ArrowRight'||e.key==='PageDown')&&!e.repeat){e.preventDefault();step()}});
+addEventListener('hashchange',()=>location.reload());
+async function boot(){
+  const c=window.FIREBASE_CONFIG;
+  if(!DEMO&&!(c?.apiKey&&c?.databaseURL))return page('',`<div class="mid"><h1>Firebase 연결이 필요해요</h1><p>firebase-config.js 파일에 설정값을 붙여 넣어 주세요.<br>자세한 순서는 함께 받은 설치 안내에 있어요.</p><a href="?demo#teacher">연결 없이 연습 모드로 보기</a></div>`);
+  try{B=DEMO?localB():await fireB(c)}catch{return page('','<p class="mid">연결 도구를 불러오지 못했어요. 인터넷을 확인하고 새로 고침해 주세요.</p>')}
+  let first=true;B.onUser(async u=>{if(!first)return;first=false;user=u;
+    if(mode==='host'){if(DEMO&&sessionStorage.getItem('demo-t'))user=await B.teacher();if(user?.teacher)hostIn();return host()}
+    const s=sessionStorage.getItem('sjq-code');if(s&&(!form.code||form.code===s))try{user=await B.student();if(await B.get('games/'+s+'/pub')&&await B.get('games/'+s+'/players/'+user.uid))return attachMe(s)}catch{}
+    joinForm()});
+}
+boot();
+}
+</script></body></html>

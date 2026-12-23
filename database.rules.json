@@ -1,0 +1,43 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "games": {
+      "$c": {
+        ".write": "auth != null && auth.provider != 'anonymous' && ((!data.exists() && newData.child('pub/host').val() == auth.uid) || data.child('pub/host').val() == auth.uid)",
+        "pub": { ".read": "auth != null" },
+        "score": { ".read": "auth != null" },
+        "kick": { "$u": { ".read": "auth != null && auth.uid == $u" } },
+        "players": {
+          ".read": "auth != null",
+          "$u": {
+            ".write": "auth != null && auth.uid == $u && newData.exists() && root.child('games/' + $c + '/pub/host').exists() && root.child('games/' + $c + '/pub/state').val() != 'end' && !root.child('games/' + $c + '/kick/' + $u).exists()",
+            ".validate": "newData.hasChildren(['name', 'at'])",
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "ans": {
+          ".read": "auth != null && root.child('games/' + $c + '/pub/host').val() == auth.uid",
+          "$q": {
+            "$u": {
+              ".read": "auth != null && auth.uid == $u",
+              ".write": "auth != null && auth.uid == $u && !data.exists() && newData.exists() && root.child('games/' + $c + '/pub/state').val() == 'open' && root.child('games/' + $c + '/pub/qk').val() == $q && root.child('games/' + $c + '/players/' + $u).exists() && (root.child('games/' + $c + '/pub/time').val() == 0 || now < root.child('games/' + $c + '/pub/startAt').val() + root.child('games/' + $c + '/pub/time').val() * 1000 + 1500)",
+              ".validate": "newData.hasChildren(['v', 't'])",
+              "v": { ".validate": "newData.isNumber() || (newData.isString() && newData.val().length <= 30)" },
+              "t": { ".validate": "newData.val() == now" },
+              "$other": { ".validate": false }
+            }
+          }
+        }
+      }
+    },
+    "teachers": {
+      "$u": {
+        ".read": "auth != null && auth.uid == $u && auth.provider != 'anonymous'",
+        ".write": "auth != null && auth.uid == $u && auth.provider != 'anonymous'"
+      }
+    }
+  }
+}
