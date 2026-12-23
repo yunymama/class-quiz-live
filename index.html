@@ -44,6 +44,9 @@ button.x2on{background:var(--red);border-color:var(--red);color:#fff}
 #ed>li{border-top:2px solid var(--si);padding-block:16px;display:grid;gap:10px}#ed,#ed ul{list-style:none;margin:0;padding:0}#ed textarea{resize:vertical;field-sizing:content}#ed .qq{font-size:18px;font-weight:600}
 .op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.op>div{display:flex;gap:8px;align-items:center}.op input[type=radio]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--ok)}.op>div:has(:checked) input[type=text]{border-color:var(--ok);background:#e9f7ee}
 .sec{display:flex;align-items:center;gap:6px}.sec input{width:76px;padding:4px 8px}
+.med{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}.med img{height:72px;max-width:140px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}.med .pic{position:relative;display:inline-flex;align-items:center;min-height:44px;border:2px solid var(--si);border-radius:12px;padding:6px 14px;font-weight:600;cursor:pointer;background:#fff}.med .pic:focus-within{outline:3px solid var(--blue);outline-offset:3px}.med .pic input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.med .vid{flex:1 1 260px;display:flex;align-items:center;gap:8px}.med .vid span{flex:none}.med .err{flex-basis:100%}
+.wi{display:grid;gap:14px;margin-block:auto;align-items:center}.wi>img{display:block;max-width:100%;max-height:38vh;margin:auto;object-fit:contain;border-radius:10px}@media(max-width:899px){.wi>img{max-height:25vh}.wi .ans button{min-height:56px;font-size:20px}.wi .ans.ox button{min-height:110px;font-size:70px}}@media(min-width:900px){.wi{grid-template-columns:repeat(2,minmax(0,1fr))}.wi>img{max-height:56vh}.wi .ans:not(.ox){grid-template-columns:minmax(0,1fr)}.wi .ans button{min-height:clamp(56px,10vh,100px)}.wi .short{font-size:clamp(36px,5vw,72px)}}
+.vf{flex:1;width:100%;min-height:min(56vw,62vh);border:0;border-radius:10px;background:#000}dialog{width:min(1100px,94vw);border:8px solid var(--si);border-radius:0;padding:14px;background:#fff}dialog::backdrop{background:#1d1b3acc}
 .make{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.make>*{display:grid;gap:4px;align-content:center;min-height:110px;border-radius:16px;padding:16px 20px;text-align:left;color:#fff;text-decoration:none;border:0;background:var(--blue);font-weight:400}.make b{font:400 26px/1.2 Jua,sans-serif}.make button{background:var(--teal)}details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:600px){.op,.make{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><div id="app"><section class="scr"><p class="mid">불러오는 중이에요.</p></section></div>
@@ -56,6 +59,17 @@ const par=new URLSearchParams(location.search),DEMO=par.has('demo'),TS={'.sv':'t
 const KIND={choice:'객관식',ox:'OX',short:'단답형'},COL=['--red','--blue','--teal','--pur'],BASE=100,BONUS=100;
 const uid6=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const num=x=>+x||0, vals=o=>Object.values(o||{}), keys=o=>Object.keys(o||{});
+const IMG=/^data:image\/(jpeg|png|webp);base64,[\w+\/=]+$/;
+const yt=v=>{v=String(v??'').trim();const m=/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})(?![\w-])/.exec(v)||/^([\w-]{11})(?::\d+)?$/.exec(v);if(!m)return'';const t=/[?&](?:t|start)=(\d+)/.exec(v)||/^[\w-]{11}:(\d+)$/.exec(v);return m[1]+(t&&+t[1]?':'+ +t[1]:'')};
+const ytUrl=v=>{const[a,t]=String(v).split(':');return'https://youtu.be/'+a+(t?'?t='+t:'')};
+async function shrink(f){
+  if(!f||!/^image\//.test(f.type))throw'그림 파일만 넣을 수 있어요.';
+  let b;try{b=await createImageBitmap(f)}catch{throw'이 그림은 열 수 없어요. JPG나 PNG 파일로 넣어 주세요.'}
+  for(let m=1000,q=.82;;m*=.8,q-=.06){const k=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,b.width*k|0);c.height=Math.max(1,b.height*k|0);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',q);if(u.length<2e5||q<.5)return u}
+}
+const med=(x,i,src)=>`<div class="med">${x.img?`<img ${src} alt="${i+1}번 문제 그림">`:''}<label class="pic"><input type="file" accept="image/*" data-f="img" data-n="${i}" aria-label="${i+1}번 그림 고르기">${x.img?'그림 바꾸기':'그림 넣기'}</label>${x.img?`<button data-a="noimg" data-n="${i}">그림 빼기</button>`:''}<label class="vid"><span>참고 영상</span><input type="url" data-f="vid" data-n="${i}" placeholder="유튜브 주소 (없어도 돼요)" value="${x.vid?E(ytUrl(x.vid)):''}"></label><span class="err" role="alert" hidden></span></div>`;
+const merr=(t,m)=>{const e=t.closest('.med').querySelector('.err');e.textContent=m;e.hidden=!m};
 const sec=v=>{if(v===''||v==null)return null;const n=Math.round(+v);return Number.isFinite(n)?n<=0?0:Math.min(600,Math.max(5,n)):null};
 const secIn=(x,i,f)=>`<label class="sec">시간 <input type="number" min="0" max="600" inputmode="numeric" placeholder="기본" aria-label="${i+1}번 제한시간(초)" ${f} data-n="${i}" value="${E(x.t??'')}"> 초</label>`;
 const norm=s=>String(s).toLowerCase().replace(/[\s.!?~'"·-]/g,'');
@@ -105,7 +119,11 @@ let D=ss.get('sjq-draft');const keepD=()=>ss.set('sjq-draft',D);
 const blank=t=>({type:t,q:'',why:'',x2:false,...(t==='short'?{a:''}:{opts:t==='ox'?['O','X']:['','','',''],a:0})});
 async function unpack(t){let b=Uint8Array.from(atob(t.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   if(t[0]==='z')b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());return new TextDecoder().decode(b)}
-async function fromLink(){const m=/^#teacher&q=([\w-]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search+'#teacher');
+let wantP=ss.get('sjq-paste');
+function take(t){const q=imp(t);if(!q){msg='퀴즈를 찾지 못했어요. 만들기 웹앱에서 다시 복사해 주세요.';return host()}wantP=null;ss.set('sjq-paste',null);msg='';D={id:'',title:q.title,qs:q.qs,got:true};keepD();editor();scrollTo(0,0)}
+document.addEventListener('paste',e=>{if(mode!=='host'||!user?.teacher||!T||T.live||D)return;const t=e.clipboardData?.getData('text')||'';if(t.includes('"qs"')){e.preventDefault();take(t)}});
+async function fromLink(){if(location.hash==='#teacher&paste'){history.replaceState(null,'',location.pathname+location.search+'#teacher');wantP=1;ss.set('sjq-paste',1);D=null;keepD();return}
+  const m=/^#teacher&q=([\w-]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search+'#teacher');
   try{const q=imp(await unpack(m[1]));if(!q)throw 0;D={id:'',title:q.title,qs:q.qs,got:true};keepD()}catch{msg='보낸 퀴즈를 읽지 못했어요. 만들기 웹앱에서 복사해 붙여 넣어 주세요.'}}
 function editor(){
   page('<button data-a="edx">'+(arm==='edx'?'저장하지 않고 나갈까요?':'목록으로')+'</button><button class="go" data-a="save">저장하고 수업 준비</button>',`${D.got?'<p class="why">만들기 웹앱에서 퀴즈를 가져왔어요. 확인하고 저장해 주세요.</p>':''}<p class="err" id="em" role="alert">${E(msg)}</p>
@@ -113,30 +131,44 @@ function editor(){
   <p class="sub">시간을 비워 두면 수업 준비에서 고른 제한시간을 따르고, 0이면 제한이 없어요.</p>
   <ol id="ed">${D.qs.map((x,i)=>`<li><div class="row sp"><b class="j" style="font-size:24px;color:var(--blue)">${i+1}. ${KIND[x.type]}</b><span class="row"><button data-a="eup" data-n="${i}" aria-label="${i+1}번 위로"${i?'':' disabled'}>위로</button><button data-a="edn" data-n="${i}" aria-label="${i+1}번 아래로"${i<D.qs.length-1?'':' disabled'}>아래로</button><button data-a="ex2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button>${secIn(x,i,'data-f="t"')}<button data-a="erm" data-n="${i}">빼기</button></span></div>
    <textarea class="qq" id="q${i}" rows="1" maxlength="500" data-f="q" data-n="${i}" aria-label="${i+1}번 문제" placeholder="문제를 써 주세요">${E(x.q)}</textarea>
+   ${med(x,i,isrc(x))}
    ${x.type==='short'?`<label>정답<input type="text" maxlength="30" data-f="a" data-n="${i}" value="${E(x.a)}" placeholder="여러 개면 쉼표로 나눠 주세요"></label>`:`<div class="op" role="radiogroup" aria-label="${i+1}번 정답 고르기">${x.opts.map((t,j)=>`<div><input type="radio" name="r${i}" id="r${i}-${j}" data-f="r" data-n="${i}" data-j="${j}" aria-label="보기 ${j+1} 정답"${x.a===j?' checked':''}>${x.type==='ox'?`<label for="r${i}-${j}" class="j" style="font-size:26px">${E(t)}</label>`:`<input type="text" maxlength="200" data-f="o" data-n="${i}" data-j="${j}" aria-label="보기 ${j+1}" placeholder="보기 ${j+1}" value="${E(t)}">`}</div>`).join('')}</div>`}
    <label>해설 (안 써도 돼요)<textarea rows="1" maxlength="800" data-f="why" data-n="${i}" style="font-weight:400">${E(x.why)}</textarea></label></li>`).join('')}</ol>
-  <div class="row" style="border-top:2px solid var(--si);padding-top:16px"><b>문제 추가</b>${keys(KIND).map(k=>`<button data-a="eadd" data-k="${k}">${KIND[k]}</button>`).join('')}</div>`);
+  <div class="row" style="border-top:2px solid var(--si);padding-top:16px"><b>문제 추가</b>${keys(KIND).map(k=>`<button data-a="eadd" data-k="${k}">${KIND[k]}</button>`).join('')}</div>`);fillM();
 }
-app.addEventListener('input',e=>{if(!D||!$('ed'))return;const t=e.target,d=t.dataset;if(t.id==='et')D.title=t.value;else{const x=D.qs[d.n];if(!x)return;if(d.f==='t')x.t=sec(t.value);else if(d.f==='r')x.a=+d.j;else if(d.f==='o')x.opts[d.j]=t.value;else if(d.f)x[d.f]=t.value}keepD()});
-app.addEventListener('change',e=>{const d=e.target.dataset;if(d.f==='t'&&D)e.target.value=D.qs[d.n].t??'';else if(d.s==='t'){const v=sec(e.target.value);e.target.value=v??'';T.quizzes[editId].qs[d.n].t=v;quiet=true;setTimeout(()=>quiet=false,500);B.up({[tp(`quizzes/${editId}/qs/${d.n}/t`)]:v}).catch(x=>{msg=why(x);host()})}});
+app.addEventListener('input',e=>{if(!D||!$('ed'))return;const t=e.target,d=t.dataset;if(d.f==='img'||d.f==='vid')return;if(t.id==='et')D.title=t.value;else{const x=D.qs[d.n];if(!x)return;if(d.f==='t')x.t=sec(t.value);else if(d.f==='r')x.a=+d.j;else if(d.f==='o')x.opts[d.j]=t.value;else if(d.f)x[d.f]=t.value}keepD()});
+app.addEventListener('change',e=>{const d=e.target.dataset;if(D&&d.f==='vid'){const v=yt(e.target.value);D.qs[d.n].vid=v;keepD();merr(e.target,e.target.value.trim()&&!v?'유튜브 영상 주소가 아니에요. 주소를 다시 확인해 주세요.':'');if(v)e.target.value=ytUrl(v);return}
+  if(D&&d.f==='img'){const t=e.target,x=D.qs[d.n],me=D;merr(t,'그림을 넣는 중이에요.');shrink(t.files[0]).then(u=>{x.img=u;if(D===me){keepD();editor()}},m=>t.isConnected&&merr(t,typeof m==='string'?m:'그림을 넣지 못했어요. 다시 해 주세요.'));return}
+  if(d.f==='t'&&D)e.target.value=D.qs[d.n].t??'';else if(d.s==='t'){const v=sec(e.target.value);e.target.value=v??'';T.quizzes[editId].qs[d.n].t=v;quiet=true;setTimeout(()=>quiet=false,500);B.up({[tp(`quizzes/${editId}/qs/${d.n}/t`)]:v}).catch(x=>{msg=why(x);host()})}});
 function save(){
   if(!D.qs.length)return $('em').textContent='문제를 하나 이상 넣어 주세요.';
   const b=D.qs.findIndex(x=>!x.q.trim()||(x.type==='short'?!x.a.trim():x.opts.some(o=>!o.trim())));
   if(b>=0){$('em').textContent=`${b+1}번 문제에 빈칸이 있어요.`;$('q'+b).focus();return}
-  const q=imp(JSON.stringify({title:D.title,qs:D.qs})),id=D.id||uid6();
-  run(async()=>{await B.up({[tp('quizzes/'+id)]:q});D=null;keepD();editId=id});
+  const q=imp(JSON.stringify({title:D.title,qs:D.qs}),true),id=D.id||uid6();
+  run(async()=>{
+    for(const x of q.qs)if(IMG.test(x.img)){const m=uid6()+uid6(),d=x.img;await B.up({[tp('media/'+m)]:d});M[m]=d;const o=D.qs.find(y=>y.img===d);if(o)o.img=m;x.img=m}
+    const use=q.qs.map(x=>x.img),up={[tp('quizzes/'+id)]:q};for(const x of T.quizzes?.[id]?.qs||[])if(x.img&&!use.includes(x.img))up[tp('media/'+x.img)]=null;
+    await B.up(up);D=null;keepD();editId=id});
 }
 
 /* ---------- 선생님 ---------- */
 let T=null,editId='',resId='',ansN=0,working=false,quiet=false,offAns=null,offT=null;
 const tp=p=>'teachers/'+user.uid+'/'+p,gp=p=>'games/'+G.code+'/'+p;
+const M={},getImg=async id=>{if(IMG.test(id))return id;const d=M[id]??=await B.get(tp('media/'+id));return IMG.test(d)?d:null};
+const fillM=()=>app.querySelectorAll('img[data-m]').forEach(async e=>{const d=await getImg(e.dataset.m).catch(()=>null);if(d)e.src=d;else e.remove()});
+const isrc=x=>!x.img?'':IMG.test(x.img)?`src="${x.img}"`:`data-m="${E(x.img)}"`;
+const frame=v=>{const[a,t]=String(v).split(':');return`<iframe class="vf" id="vf" src="https://www.youtube-nocookie.com/embed/${E(a)}?rel=0${t?'&start='+num(t):''}" title="참고 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`};
+const outside=v=>`<a href="${E(ytUrl(v))}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">유튜브에서 열기</a>`;
+function showVid(v){const d=document.createElement('dialog');d.innerHTML=`<div class="row sp" style="margin-bottom:10px">${outside(v)}<button>닫기</button></div><div style="display:flex">${frame(v)}</div>`;d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
 const live=()=>T?.live, liveQ=()=>live().quiz.qs;
 function hostIn(){
-  offT?.();offT=B.on('teachers/'+user.uid,async v=>{
-    const first=!T;T=v||{};
+  offT?.();const K=['quizzes','results','games','live'],V={};
+  const got=(k,v)=>{V[k]=v;if(!K.every(x=>x in V))return;
+    const first=!T;T={...V};
     if(first)for(const c of keys(T.games))if(c!==T.live?.code&&Date.now()-num(T.games[c])>864e5)B.up({['games/'+c]:null,[tp('games/'+c)]:null}).catch(()=>{});
     if(T.live&&G.code!==T.live.code)attachHost(T.live.code);else if(!T.live&&G.code)leaveHost();else if(!T.live&&!quiet)host();
-  },e=>{msg=why(e);T={};host()});
+  };
+  const l=K.map(k=>B.on(tp(k),v=>got(k,v),e=>{if(!T){msg=why(e);T={}}host()}));offT=()=>l.forEach(f=>f());
 }
 function leaveHost(){drop();offAns?.();offAns=null;G={code:'',pub:null,players:{},score:{}};host()}
 function attachHost(c){
@@ -157,7 +189,9 @@ const create=()=>run(async()=>{
   await B.up({[tp('live')]:{code:c,quiz:q,opt},[tp('games/'+c)]:TS});editId='';
 });
 const ask=i=>run(async()=>{const q=liveQ()[i],s={type:q.type,q:q.q};if(q.type!=='short')s.opts=q.opts;else{s.len=[...q.a.split(',')[0]].length;s.hint=cho(q.a.split(',')[0])}
+  if(q.img){const d=await getImg(q.img).catch(()=>null);if(d)s.img=d}
   await B.up({[gp('pub/state')]:'open',[gp('pub/i')]:i,[gp('pub/qk')]:'q'+i,[gp('pub/q')]:s,[gp('pub/x2')]:!!q.x2,[gp('pub/time')]:q.t??live().opt.time,[gp('pub/rev')]:null,[gp('pub/startAt')]:TS})});
+const goQ=i=>liveQ()[i].vid?run(()=>B.up({[gp('pub/state')]:'video',[gp('pub/i')]:i})):ask(i);
 const reveal=()=>run(async()=>{
   const i=num(G.pub.i),qk='q'+i,q=liveQ()[i],o=live().opt;if(!['open','close'].includes(G.pub.state))return;
   if(G.pub.state==='open')await B.up({[gp('pub/state')]:'close'});
@@ -171,17 +205,17 @@ const reveal=()=>run(async()=>{
   await B.up({...m,[gp('pub/state')]:'rev',[gp('pub/rev')]:{a:q.a,why:q.why||'',cnt,no:keys(G.players).length-keys(a).filter(u=>G.players[u]).length}});
 });
 const finish=()=>run(async()=>{
-  const done=G.pub.state==='lobby'?0:G.pub.state==='open'||G.pub.state==='close'?num(G.pub.i):num(G.pub.i)+1;
+  const done=G.pub.state==='lobby'?0:['open','close','video'].includes(G.pub.state)?num(G.pub.i):num(G.pub.i)+1;
   if(!done||!keys(G.players).length){await B.up({['games/'+G.code]:null,[tp('live')]:null,[tp('games/'+G.code)]:null});return}
   const qs=liveQ().slice(0,done),l=ranks();
   await B.up({[tp('results/'+G.code+'-'+num(G.pub.at))]:{title:live().quiz.title,code:G.code,at:TS,qs:qs.map(q=>({q:q.q,x2:!!q.x2})),players:l.map(x=>({name:x.name,s:x.s,ok:x.ok,r:x.r,p:qs.map((_,i)=>num(G.score[x.u]?.p?.['q'+i]))}))},[gp('pub/state')]:'end',[gp('pub/n')]:done});
 });
 const step=()=>{const p=G.pub;if(!p||working)return;const last=num(p.i)>=liveQ().length-1;
-  if(p.state==='lobby'){if(keys(G.players).length)ask(0)}else if(p.state==='open'||p.state==='close')reveal();else if(p.state==='rev')last?finish():run(()=>B.up({[gp('pub/state')]:'rank'}));else if(p.state==='rank')ask(num(p.i)+1)};
+  if(p.state==='lobby'){if(keys(G.players).length)goQ(0)}else if(p.state==='video')ask(num(p.i));else if(p.state==='open'||p.state==='close')reveal();else if(p.state==='rev')last?finish():run(()=>B.up({[gp('pub/state')]:'rank'}));else if(p.state==='rank')goQ(num(p.i)+1)};
 const joinUrl=()=>location.origin==='null'||location.protocol==='file:'?location.href.split(/[?#]/)[0]:location.origin+location.pathname;
 function host(){
   const e='<p class="err" role="alert">'+E(msg)+'</p>',dm=DEMO?'<span class="sub">연습 모드: 이 브라우저의 다른 탭에서만 참여돼요</span>':'';
-  if(!user?.teacher)return page('<button data-a="tojoin">학생 화면으로</button>',`<div class="box"><h1>선생님 로그인</h1>${D?.got?'<p class="why">퀴즈가 도착했어요. 로그인하면 이어서 저장할 수 있어요.</p>':'<p class="sub" style="text-align:center">로그인하면 퀴즈를 만들고 수업을 열 수 있어요.</p>'}<button class="go" data-a="login">${DEMO?'연습 모드로 시작':'Google로 로그인'}</button>${e}</div>`);
+  if(!user?.teacher)return page('<button data-a="tojoin">학생 화면으로</button>',`<div class="box"><h1>선생님 로그인</h1>${wantP?'<p class="why">로그인한 다음 Ctrl+V를 누르면 퀴즈가 들어와요.</p>':D?.got?'<p class="why">퀴즈가 도착했어요. 로그인하면 이어서 저장할 수 있어요.</p>':'<p class="sub" style="text-align:center">로그인하면 퀴즈를 만들고 수업을 열 수 있어요.</p>'}<button class="go" data-a="login">${DEMO?'연습 모드로 시작':'Google로 로그인'}</button>${e}</div>`);
   if(!T)return page('','<p class="mid">불러오는 중이에요.</p>');
   if(T.live)return G.pub?game(e,dm):page('','<p class="mid">수업을 여는 중이에요.</p>');
   if(D){if(!$('ed')||msg)editor();return}
@@ -189,7 +223,7 @@ function host(){
   if(resId&&T.results?.[resId])return result(T.results[resId]);
   const by=(o,k)=>Object.entries(o||{}).sort((a,b)=>num(b[1][k])-num(a[1][k]));
   const keep=$('paste')?.value||'';
-  page(`<h1 style="font-size:30px">선생님 화면</h1><span class="row">${dm}<button data-a="out">로그아웃</button></span>`,`<div><h2 style="margin-bottom:10px">퀴즈 만들기</h2><div class="make"><a href="${MAKER}" target="_blank" rel="noopener"><b>PPT로 만들기</b><span>수업 교안을 넣으면 문제를 만들어 줘요. 다 만들고 ‘참여 사이트로 보내기’를 누르면 여기로 와요.</span></a><button data-a="enew"><b>직접 만들기</b><span>문제와 정답을 하나씩 써서 만들어요.</span></button></div>
+  page(`<h1 style="font-size:30px">선생님 화면</h1><span class="row">${dm}<button data-a="out">로그아웃</button></span>`,`${wantP?'<div class="why row sp"><span>그림이 든 퀴즈를 복사해 왔어요. <b>Ctrl+V</b>를 누르거나 버튼을 눌러 주세요.</span><button data-a="pst">붙여넣기</button></div>':''}<div><h2 style="margin-bottom:10px">퀴즈 만들기</h2><div class="make"><a href="${MAKER}" target="_blank" rel="noopener"><b>PPT로 만들기</b><span>수업 교안을 넣으면 문제를 만들어 줘요. 다 만들고 ‘참여 사이트로 보내기’를 누르면 여기로 와요.</span></a><button data-a="enew"><b>직접 만들기</b><span>문제와 정답을 하나씩 써서 만들어요.</span></button></div>
   <details${keep?' open':''}><summary>복사한 퀴즈 붙여 넣기</summary><textarea id="paste" rows="3" aria-label="복사한 퀴즈">${E(keep)}</textarea><button data-a="imp" style="margin-top:8px">퀴즈 추가</button></details>${e}</div>
   <div><h2>내 퀴즈</h2><ul class="lst">${by(T.quizzes,'at').map(([k,q])=>`<li><div><strong>${E(q.title)}</strong><span class="sub">${vals(q.qs).length}문제 · 2배 문제 ${vals(q.qs).filter(x=>x.x2).length}개</span></div><button data-a="edit" data-i="${E(k)}">수업 준비</button><button data-a="fix" data-i="${E(k)}">고치기</button><button class="txt" data-a="delq" data-i="${E(k)}">${arm===k?'정말 삭제할까요?':'삭제'}</button></li>`).join('')||'<li class="sub">아직 가져온 퀴즈가 없어요.</li>'}</ul></div>
   <div><h2>지난 점수</h2><ul class="lst">${by(T.results,'at').map(([k,r])=>`<li><div><strong>${E(r.title)}</strong><span class="sub">${new Date(num(r.at)).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})} · ${vals(r.players).length}명</span></div><button data-a="res" data-i="${E(k)}">점수 보기</button><button class="txt" data-a="delr" data-i="${E(k)}">${arm===k?'정말 삭제할까요?':'삭제'}</button></li>`).join('')||'<li class="sub">퀴즈를 끝내면 학생 점수가 여기에 저장돼요.</li>'}</ul></div>`);
@@ -199,7 +233,7 @@ function setup(q,e){
   page('<button data-a="back">목록으로</button>',`<h1 style="font-size:34px">${E(q.title)}</h1><div class="row" style="align-items:end"><label>제한시간<select id="o-time">${[['0','없음'],['10','10초'],['20','20초'],['30','30초'],['60','60초'],['90','90초']].map(([v,l])=>`<option value="${v}"${v===t?' selected':''}>${l}</option>`).join('')}</select></label>
   <label>점수 방식<select id="o-bonus"><option value="1"${b==='1'?' selected':''}>정답 100점 + 빠르면 최대 100점</option><option value="0"${b==='0'?' selected':''}>정답 100점만</option></select></label><button class="go" data-a="create">수업 코드 만들기</button></div>${e}
   <p class="sub">2배로 정한 문제는 받은 점수가 모두 두 배가 돼요. 제한시간이 없으면 빠르기 점수는 없어요.<br>문제마다 시간을 다르게 하려면 ‘시간’에 초를 쓰세요. 비워 두면 위의 제한시간을 따르고, 0이면 제한이 없어요.</p>
-  <ul class="lst">${q.qs.map((x,i)=>`<li><div><strong>${i+1}. ${E(x.q)}</strong><span class="sub">${KIND[x.type]} · 정답 ${E(x.type==='short'?x.a:x.opts[x.a])}</span></div>${secIn(x,i,'data-s="t"')}<button data-a="x2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button></li>`).join('')}</ul>`);
+  <ul class="lst">${q.qs.map((x,i)=>`<li><div><strong>${i+1}. ${E(x.q)}</strong><span class="sub">${KIND[x.type]} · 정답 ${E(x.type==='short'?x.a:x.opts[x.a])}${x.img?' · 그림':''}${x.vid?' · 영상':''}</span></div>${secIn(x,i,'data-s="t"')}<button data-a="x2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button></li>`).join('')}</ul>`);
 }
 function game(e,dm){
   const p=G.pub,n=keys(G.players).length,i=num(p.i),q=p.q,st=p.state;
@@ -207,9 +241,12 @@ function game(e,dm){
   if(st==='lobby'){page(top,`<div class="lob"><div><p style="margin:0;font-size:clamp(17px,2vw,26px)">${E(joinUrl().replace(/^https?:\/\//,''))} 에 들어가서 코드를 넣으세요</p><div class="code">${E(G.code)}</div></div><div id="qr"></div></div>
     <div class="row sp"><h2>${n}명 참여</h2><button class="go" data-a="step"${n?'':' disabled'}>퀴즈 시작</button></div><p class="sub">이름을 누르면 내보낼 수 있어요.</p>${e}<div class="names">${keys(G.players).map(u=>`<button data-a="kick" data-i="${E(u)}">${E(G.players[u].name)}${arm===u?' 내보낼까요?':''}</button>`).join('')}</div>`);
     try{const r=qrcode(0,'M');r.addData(joinUrl()+'?'+(DEMO?'demo&':'')+'code='+G.code);r.make();$('qr').innerHTML=r.createSvgTag({cellSize:6,margin:2,scalable:true})}catch{}return}
-  const tag=p.x2?'<span class="x2">점수 2배</span>':'',L=ranks();
-  if(st==='open'||st==='close'){page(top,`<div class="row sp"><span class="row">${KIND[q.type]||''} ${tag}</span><span id="tm" class="tm"></span></div><h2 class="q">${E(q.q)}</h2>${q.type==='short'?`<div class="short" style="color:var(--sub)">${E(q.hint)}</div>`:options(q)}${e}<div class="row sp"><b id="cnt" class="j" style="font-size:28px"></b><button class="go" data-a="step"${working?' disabled':''}>정답 공개</button></div>`);count();return drawTm()}
-  if(st==='rev'){const r=p.rev||{},c=r.cnt||[];page(top,`<div class="row sp"><span>${KIND[q.type]||''}</span>${tag}</div><h2 class="q">${E(q.q)}</h2>${q.type==='short'?`<div class="short" style="color:var(--ok)">${E(r.a)}<div style="font-size:26px;color:var(--si);margin-top:14px">맞힌 학생 ${num(c[0])}명</div></div>`:`<div class="ans ${E(q.type)}">${q.opts.map((t,j)=>`<button disabled class="${j===r.a?'yes':'no'}" style="--c:var(${q.type==='ox'?['--blue','--red'][j]:COL[j%4]})">${q.type==='ox'?E(t):`<i>${j+1}</i><span>${E(t)}</span>`}<em>${num(c[j])}명</em></button>`).join('')}</div>`}${r.why?`<p class="why">${E(r.why)}</p>`:''}${e}<div class="row sp"><span class="sub">${num(r.no)?num(r.no)+'명은 답을 내지 못했어요.':''}</span><button class="go" data-a="step">${i>=liveQ().length-1?'최종 랭킹':'랭킹 보기'}</button></div>`);return}
+  const cur=liveQ()[i];
+  if(st==='video'){if($('vf')?.dataset.i===String(i)&&!msg){const f=app.querySelector('[data-a=finish]');if(f)f.textContent=arm==='fin'?'정말 끝낼까요?':'끝내기';return}
+    page(top,`<div class="row sp"><h2>영상을 함께 봐요</h2>${outside(cur.vid)}</div>${frame(cur.vid)}${e}<div class="row sp"><span class="sub">문제를 시작하면 그때부터 시간이 흘러요.</span><button class="go" data-a="step">문제 시작</button></div>`);$('vf').dataset.i=i;return}
+  const tag=p.x2?'<span class="x2">점수 2배</span>':'',L=ranks(),vb=cur?.vid?'<button data-a="vid">참고 영상</button>':'',pic=q?.img&&IMG.test(q.img)?`<div class="wi"><img src="${q.img}" alt="문제 그림">`:'',pend=pic?'</div>':'';
+  if(st==='open'||st==='close'){page(top,`<div class="row sp"><span class="row">${KIND[q.type]||''} ${tag} ${vb}</span><span id="tm" class="tm"></span></div><h2 class="q">${E(q.q)}</h2>${pic}${q.type==='short'?`<div class="short" style="color:var(--sub)">${E(q.hint)}</div>`:options(q)}${pend}${e}<div class="row sp"><b id="cnt" class="j" style="font-size:28px"></b><button class="go" data-a="step"${working?' disabled':''}>정답 공개</button></div>`);count();return drawTm()}
+  if(st==='rev'){const r=p.rev||{},c=r.cnt||[];page(top,`<div class="row sp"><span class="row">${KIND[q.type]||''} ${vb}</span>${tag}</div><h2 class="q">${E(q.q)}</h2>${pic}${q.type==='short'?`<div class="short" style="color:var(--ok)">${E(r.a)}<div style="font-size:26px;color:var(--si);margin-top:14px">맞힌 학생 ${num(c[0])}명</div></div>`:`<div class="ans ${E(q.type)}">${q.opts.map((t,j)=>`<button disabled class="${j===r.a?'yes':'no'}" style="--c:var(${q.type==='ox'?['--blue','--red'][j]:COL[j%4]})">${q.type==='ox'?E(t):`<i>${j+1}</i><span>${E(t)}</span>`}<em>${num(c[j])}명</em></button>`).join('')}</div>`}${pend}${r.why?`<p class="why">${E(r.why)}</p>`:''}${e}<div class="row sp"><span class="sub">${num(r.no)?num(r.no)+'명은 답을 내지 못했어요.':''}</span><button class="go" data-a="step">${i>=liveQ().length-1?'최종 랭킹':'랭킹 보기'}</button></div>`);return}
   if(st==='rank'){page(top,`<h1 style="font-size:40px">지금 랭킹</h1>${rankLi(L.slice(0,5))}${e}<div class="row sp" style="margin-top:auto"><span></span><button class="go" data-a="step">${liveQ()[i+1]?.x2?'다음은 점수 2배 문제':'다음 문제'}</button></div>`);return}
   page(top,`<h1 style="font-size:42px;text-align:center">최종 랭킹</h1>${podium(L)}${rankLi(L)}<p class="sub">점수를 저장했어요. 목록의 ‘지난 점수’에서 다시 볼 수 있어요.</p>`);
 }
@@ -218,9 +255,9 @@ function result(r){const ps=vals(r.players),qs=vals(r.qs);
 function csv(r){const c=v=>{v=String(v);if(/^[=+\-@\t]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},qs=vals(r.qs);
   const t=[['순위','이름','점수','맞힌 문제',...qs.map((q,i)=>`${i+1}. ${q.q}`)],...vals(r.players).map(p=>[p.r,p.name,p.s,p.ok,...qs.map((_,i)=>num(p.p?.[i]))])].map(l=>l.map(c).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='퀴즈 점수 '+new Date(num(r.at)).toLocaleDateString('sv')+'.csv';a.click()}
-function imp(t){let o;try{o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch{}
+function imp(t,own){let o;try{o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch{}
   const s=(x,n)=>String(x??'').trim().slice(0,n);
-  const qs=(Array.isArray(o?.qs)?o.qs:[]).map(x=>{const b={type:x.type,q:s(x.q,500),why:s(x.why,800),x2:!!x.x2},t=sec(x.t);if(t!==null)b.t=t;if(!b.q)return null;
+  const qs=(Array.isArray(o?.qs)?o.qs:[]).map(x=>{const b={type:x.type,q:s(x.q,500),why:s(x.why,800),x2:!!x.x2},t=sec(x.t);if(t!==null)b.t=t;const v=yt(x.vid);if(v)b.vid=v;if(typeof x.img==='string'&&(/^[a-z0-9]{8,40}$/.test(x.img)&&own||x.img.length<6e5&&IMG.test(x.img)))b.img=x.img;if(!b.q)return null;
     if(x.type==='short'){b.a=s(x.a,30);return b.a?b:null}
     if(!['choice','ox'].includes(x.type)||!Array.isArray(x.opts)||x.opts.length<2||x.opts.length>4||!(x.a>=0&&x.a<x.opts.length))return null;return{...b,opts:x.opts.map(y=>s(y,200)),a:+x.a}}).filter(Boolean).slice(0,50);
   return qs.length?{title:s(o.title,80)||'제목 없는 퀴즈',qs,at:TS}:null}
@@ -249,7 +286,9 @@ function me(){
   const s=JSON.stringify([st,p.qk,mine?.v,G.score[user.uid],over,st==='rank'||st==='end'?L:0,p.rev&&1]);if(s===sig)return;sig=s;
   const top=`<b class="j" style="font-size:22px">${E(my.name)}</b><b class="j" style="font-size:22px">${r.s}점</b>`,tag=p.x2?'<span class="x2">점수 2배</span>':'';
   if(st==='lobby')return page(top,`<div class="mid"><h1>들어왔어요!</h1><p>선생님이 시작할 때까지 기다려 주세요.</p></div>`);
-  if(st==='open'&&!mine&&!over){page(top,`<div class="row sp"><span class="row">${num(p.i)+1}번 ${tag}</span><span id="tm" class="tm"></span></div><h2 class="q" style="font-size:clamp(22px,4vw,40px)">${E(q.q)}</h2>${q.type==='short'?`<form id="sf" style="margin-block:auto;display:grid;gap:12px"><p class="sub" style="text-align:center;font-size:18px">초성 힌트 <b class="j" style="font-size:30px">${E(q.hint)}</b></p><input id="sa" maxlength="30" autocomplete="off" aria-label="답 쓰기" style="font-size:28px;min-height:64px;text-align:center"><button class="go">제출하기</button></form>`:`<div class="ans ${E(q.type)}">${q.opts.map((t,j)=>`<button data-a="ans" data-j="${j}" style="--c:var(${q.type==='ox'?['--blue','--red'][j]:COL[j%4]})">${q.type==='ox'?E(t):`<i>${j+1}</i><span>${E(t)}</span>`}</button>`).join('')}</div>`}<p class="err" id="ae" role="alert"></p>`);drawTm();return}
+  if(st==='video')return page(top,`<div class="mid"><h1>영상을 봐요!</h1><p>선생님 화면을 봐 주세요. 곧 문제가 나와요.</p></div>`);
+  const pic=q?.img&&IMG.test(q.img)?`<div class="wi"><img src="${q.img}" alt="문제 그림">`:'';
+  if(st==='open'&&!mine&&!over){page(top,`<div class="row sp"><span class="row">${num(p.i)+1}번 ${tag}</span><span id="tm" class="tm"></span></div><h2 class="q" style="font-size:clamp(22px,4vw,40px)">${E(q.q)}</h2>${pic}${q.type==='short'?`<form id="sf" style="margin-block:auto;display:grid;gap:12px"><p class="sub" style="text-align:center;font-size:18px">초성 힌트 <b class="j" style="font-size:30px">${E(q.hint)}</b></p><input id="sa" maxlength="30" autocomplete="off" aria-label="답 쓰기" style="font-size:28px;min-height:64px;text-align:center"><button class="go">제출하기</button></form>`:`<div class="ans ${E(q.type)}">${q.opts.map((t,j)=>`<button data-a="ans" data-j="${j}" style="--c:var(${q.type==='ox'?['--blue','--red'][j]:COL[j%4]})">${q.type==='ox'?E(t):`<i>${j+1}</i><span>${E(t)}</span>`}</button>`).join('')}</div>`}${pic?'</div>':''}<p class="err" id="ae" role="alert"></p>`);drawTm();return}
   if(st==='open'||st==='close')return page(top,`<div class="mid"><h1>${mine?'제출했어요!':'시간이 끝났어요'}</h1><p>선생님 화면에서 정답을 확인해요.</p></div>`);
   if(st==='rev'){const pt=num(G.score[user.uid]?.p?.[p.qk]),a=p.rev||{};return page(top,`<div class="mid"><h1 style="color:var(${pt?'--ok':'--red'})">${pt?'정답이에요!':mine?'아쉬워요!':'답을 내지 못했어요'}</h1><p class="j" style="font-size:40px;margin:0">+${pt}점</p>${tag}<p style="font-size:20px;margin:0">정답은 <b>${E(q.type==='short'?a.a:q.opts[a.a])}</b></p>${a.why?`<p class="why">${E(a.why)}</p>`:''}</div>`)}
   if(st==='rank')return page(top,`<div style="text-align:center"><p class="sub">지금 내 순위</p><h1 style="font-size:64px">${r.r}위</h1></div>${rankLi(L.slice(0,5),user.uid)}`);
@@ -261,6 +300,7 @@ async function answer(v){document.querySelectorAll('.ans button,#sf button').for
 /* ---------- 버튼 ---------- */
 const twice=(k,f)=>{if(arm!==k){arm=k;host();setTimeout(()=>{if(arm===k){arm='';if(mode==='host'&&user?.teacher&&G.pub?.state!=='open')host()}},4000)}else{arm='';f()}};
 const act={
+ noimg(d){delete D.qs[d.n].img;keepD();editor()},vid(){showVid(liveQ()[num(G.pub.i)].vid)},async pst(){try{take(await navigator.clipboard.readText())}catch{msg='붙여넣기가 막혔어요. 키보드로 Ctrl+V를 눌러 주세요.';host()}},
  enew(){D={id:'',title:'',qs:[blank('choice')]};msg='';keepD();editor();scrollTo(0,0);$('et').focus()},
  fix(d){const q=T.quizzes[d.i];D={id:d.i,title:q.title,qs:JSON.parse(JSON.stringify(q.qs)).map(x=>({why:'',...x}))};msg='';keepD();editor();scrollTo(0,0)},
  edx(){if(arm!=='edx'){arm='edx';editor();setTimeout(()=>{if(arm==='edx'){arm='';const b=app.querySelector('[data-a=edx]');if(b)b.textContent='목록으로'}},4000);return}arm='';D=null;keepD();msg='';host()},save,
@@ -268,15 +308,15 @@ const act={
  eup(d){const n=+d.n,a=D.qs;[a[n],a[n-1]]=[a[n-1],a[n]];keepD();editor()},edn(d){const n=+d.n,a=D.qs;[a[n],a[n+1]]=[a[n+1],a[n]];keepD();editor()},
  tohost(){location.hash='teacher'},tojoin(){location.hash=''},
  async login(){msg='';try{user=await B.teacher();T=null;hostIn()}catch(e){msg=why(e)}host()},async out(){offT?.();T=null;leaveHost();await B.out();user=null;host()},
- imp(){const q=imp($('paste').value);if(!q){msg='퀴즈를 찾지 못했어요. 복사한 내용을 빠짐없이 붙여 넣어 주세요.';return host()}$('paste').value='';const id=uid6();run(async()=>{await B.up({[tp('quizzes/'+id)]:q});editId=id})},
- edit(d){editId=d.i;msg='';host()},back(){editId=resId='';host()},res(d){resId=d.i;host()},delq(d){twice(d.i,()=>run(()=>B.up({[tp('quizzes/'+d.i)]:null})))},delr(d){twice(d.i,()=>run(()=>B.up({[tp('results/'+d.i)]:null})))},
+ imp(){take($('paste').value)},
+ edit(d){editId=d.i;msg='';host()},back(){editId=resId='';host()},res(d){resId=d.i;host()},delq(d){twice(d.i,()=>run(()=>{const m={[tp('quizzes/'+d.i)]:null};for(const x of T.quizzes?.[d.i]?.qs||[])if(x.img)m[tp('media/'+x.img)]=null;return B.up(m)}))},delr(d){twice(d.i,()=>run(()=>B.up({[tp('results/'+d.i)]:null})))},
  x2(d){run(()=>B.up({[tp(`quizzes/${editId}/qs/${d.n}/x2`)]:!T.quizzes[editId].qs[d.n].x2}))},create,step,finish(){twice('fin',finish)},close(){run(()=>B.up({[tp('live')]:null}))},
  kick(d){twice(d.i,()=>run(()=>B.up({[gp('kick/'+d.i)]:true,[gp('players/'+d.i)]:null,[gp('score/'+d.i)]:null})))},csv(){csv(T.results[resId])},
  full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})},
  ans(d){answer(+d.j)},again(){drop();G.code='';msg='';form.code='';joinForm()}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset)});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='jf')join();else{const v=$('sa').value.trim();if(v)answer(v)}});
-addEventListener('keydown',e=>{if(mode==='host'&&G.pub&&(e.key==='ArrowRight'||e.key==='PageDown')&&!e.repeat){e.preventDefault();step()}});
+addEventListener('keydown',e=>{if(mode==='host'&&G.pub&&!document.querySelector('dialog')&&(e.key==='ArrowRight'||e.key==='PageDown')&&!e.repeat){e.preventDefault();step()}});
 addEventListener('hashchange',()=>location.reload());
 async function boot(){
   if(mode==='host')await fromLink();
