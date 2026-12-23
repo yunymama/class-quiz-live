@@ -280,7 +280,7 @@ function clock(){clearInterval(tick);if(G.pub?.state==='open'&&G.pub.time){const
 async function run(f){if(working)return;working=true;msg='';try{await f()}catch(e){msg=why(e)}working=false;host()}
 const create=()=>run(async()=>{
   const q=T.quizzes[editId],opt={time:num($('o-time').value),bonus:$('o-bonus').value==='1'};let c;
-  do c=String(1e5+Math.random()*9e5|0);while(await B.get('games/'+c+'/pub'));
+  do c=String(1000+Math.random()*9000|0);while(await B.get('games/'+c+'/pub'));
   await B.up({['games/'+c+'/pub']:{host:user.uid,title:q.title,state:'lobby',n:q.qs.length,time:opt.time,at:TS}});
   await B.up({[tp('live')]:{code:c,quiz:q,opt},[tp('games/'+c)]:TS});editId='';
 });
@@ -373,10 +373,10 @@ function maker(){
 function setAv(n,f){myAv=n;try{localStorage.setItem('sjq-av',n)}catch{}maker();if(f)$(f)?.focus({preventScroll:true});clearTimeout(avT);
   avT=setTimeout(()=>{const p=G.players[user.uid];if(p&&G.pub&&G.pub.state!=='end')B.up({[gp('players/'+user.uid)]:{name:p.name,at:myAv}}).then(()=>{if($('am'))$('am').textContent=''},()=>{if($('am'))$('am').textContent='아바타가 저장되지 않았어요. 한 번 더 골라 주세요.'})},500)}
 let mine,sig='',form={code:(par.get('code')||'').replace(/\D/g,'').slice(0,6),name:''};
-function joinForm(){sig='';page('',`<form class="box" id="jf"><div style="width:130px;margin:auto">${avatar(myAv)}</div><h1>수업 퀴즈</h1><label>수업 코드<input id="code" inputmode="numeric" maxlength="6" autocomplete="off" value="${E(form.code)}"></label><label>이름 또는 별명<input id="name" maxlength="12" autocomplete="off" value="${E(form.name)}"></label><button class="go" id="jb">참여하기</button><p class="err" role="alert">${E(msg)}</p></form><button class="txt" data-a="tohost" style="align-self:center">선생님이신가요?</button>`)}
+function joinForm(){sig='';page('',`<form class="box" id="jf"><div style="width:130px;margin:auto">${avatar(myAv)}</div><h1>수업 퀴즈</h1><label>수업 코드<input id="code" inputmode="numeric" maxlength="4" autocomplete="off" value="${E(form.code)}"></label><label>이름 또는 별명<input id="name" maxlength="12" autocomplete="off" value="${E(form.name)}"></label><button class="go" id="jb">참여하기</button><p class="err" role="alert">${E(msg)}</p></form><button class="txt" data-a="tohost" style="align-self:center">선생님이신가요?</button>`)}
 async function join(){
   form={code:$('code').value.replace(/\D/g,''),name:$('name').value.trim().slice(0,12)};msg='';
-  if(form.code.length!==6)msg='코드 여섯 자리를 넣어 주세요.';else if(!form.name)msg='이름을 넣어 주세요.';if(msg)return joinForm();
+  if(!/^(\d{4}|\d{6})$/.test(form.code))msg='코드 네 자리를 넣어 주세요.';else if(!form.name)msg='이름을 넣어 주세요.';if(msg)return joinForm();
   $('jb').disabled=true;
   try{user=await B.student();const p='games/'+form.code+'/',g=await B.get(p+'pub');
     if(!g)msg='그런 수업이 없어요. 코드를 다시 확인해 주세요.';else if(g.state==='end')msg='이미 끝난 퀴즈예요.';
