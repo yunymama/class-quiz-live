@@ -40,6 +40,11 @@ button.x2on{background:var(--red);border-color:var(--red);color:#fff}
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;text-align:center;font-family:Jua,sans-serif;font-size:clamp(18px,2.6vw,34px);line-height:1.2}.pod i{display:block;font-style:normal;color:#fff;font-size:clamp(34px,6vw,76px);padding-top:10px;margin-top:8px;border-radius:12px 12px 0 0}
 .mid{margin:auto;text-align:center;display:grid;gap:12px;justify-items:center}.mid h1{font-size:clamp(34px,7vw,72px)}
 @media(max-width:600px){.lob{grid-template-columns:minmax(0,1fr)}#qr{display:none}.ans:not(.ox){grid-template-columns:minmax(0,1fr)}.scr{border-width:7px}}
+
+#ed>li{border-top:2px solid var(--si);padding-block:16px;display:grid;gap:10px}#ed,#ed ul{list-style:none;margin:0;padding:0}#ed textarea{resize:vertical;field-sizing:content}#ed .qq{font-size:18px;font-weight:600}
+.op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.op>div{display:flex;gap:8px;align-items:center}.op input[type=radio]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--ok)}.op>div:has(:checked) input[type=text]{border-color:var(--ok);background:#e9f7ee}
+.make{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.make>*{display:grid;gap:4px;align-content:center;min-height:110px;border-radius:16px;padding:16px 20px;text-align:left;color:#fff;text-decoration:none;border:0;background:var(--blue);font-weight:400}.make b{font:400 26px/1.2 Jua,sans-serif}.make button{background:var(--teal)}details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){.op,.make{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><div id="app"><section class="scr"><p class="mid">불러오는 중이에요.</p></section></div>
 <script src="firebase-config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -81,7 +86,7 @@ const WHY={'auth/unauthorized-domain':'Firebase 콘솔 > Authentication > 설정
 const why=e=>WHY[e?.code]||(/permission/i.test(e?.code+' '+e?.message)?'저장 권한이 없어요. 데이터베이스 규칙을 붙여 넣고 게시했는지 확인해 주세요.':'연결이 잘 안 됐어요. 인터넷을 확인하고 다시 눌러 주세요.');
 
 /* ---------- 공통 ---------- */
-let user=null,mode=location.hash==='#teacher'?'host':'join',arm='',msg='',G={code:'',pub:null,players:{},score:{}},offs=[],tick=0;
+let user=null,mode=/^#teacher/.test(location.hash)?'host':'join',arm='',msg='',G={code:'',pub:null,players:{},score:{}},offs=[],tick=0;
 const drop=()=>{offs.forEach(f=>f());offs=[];clearInterval(tick)};
 const ranks=()=>{const l=keys(G.players).map(u=>({u,name:G.players[u].name,s:num(G.score?.[u]?.s),ok:num(G.score?.[u]?.ok)})).sort((a,b)=>b.s-a.s||String(a.name).localeCompare(b.name));l.forEach((x,i)=>x.r=i&&l[i-1].s===x.s?l[i-1].r:i+1);return l};
 const rankLi=(l,me)=>`<ol class="rank">${l.map(x=>`<li class="${x.r===1&&x.s?'t1':''} ${x.u===me?'me':''}"><span>${x.r}위</span><span>${E(x.name)}</span><span>${num(x.s)}점</span></li>`).join('')}</ol>`;
@@ -90,6 +95,32 @@ const page=(top,body)=>{app.innerHTML=(top?`<div class="row sp">${top}</div>`:''
 const left=()=>G.pub?.time?Math.max(0,Math.ceil(G.pub.time-(B.now()-num(G.pub.startAt))/1000)):null;
 function drawTm(){const t=$('tm'),n=left();if(t&&n!==null){t.textContent=n||'시간 끝';t.classList.toggle('low',n<=5)}return n}
 const options=q=>`<div class="ans ${E(q.type)}">${q.opts.map((t,j)=>`<button disabled style="--c:var(${q.type==='ox'?['--blue','--red'][j]:COL[j%4]})">${q.type==='ox'?E(t):`<i>${j+1}</i><span>${E(t)}</span>`}</button>`).join('')}</div>`;
+
+/* ---------- 퀴즈 만들기·고치기 ---------- */
+const MAKER='https://claude.ai/artifact/FTfbyMdeJeVJ9iwvRAmfZb',ss={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}},set(k,v){try{v?sessionStorage.setItem(k,JSON.stringify(v)):sessionStorage.removeItem(k)}catch{}}};
+let D=ss.get('sjq-draft');const keepD=()=>ss.set('sjq-draft',D);
+const blank=t=>({type:t,q:'',why:'',x2:false,...(t==='short'?{a:''}:{opts:t==='ox'?['O','X']:['','','',''],a:0})});
+async function unpack(t){let b=Uint8Array.from(atob(t.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  if(t[0]==='z')b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());return new TextDecoder().decode(b)}
+async function fromLink(){const m=/^#teacher&q=([\w-]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search+'#teacher');
+  try{const q=imp(await unpack(m[1]));if(!q)throw 0;D={id:'',title:q.title,qs:q.qs,got:true};keepD()}catch{msg='보낸 퀴즈를 읽지 못했어요. 만들기 웹앱에서 복사해 붙여 넣어 주세요.'}}
+function editor(){
+  page('<button data-a="edx">'+(arm==='edx'?'저장하지 않고 나갈까요?':'목록으로')+'</button><button class="go" data-a="save">저장하고 수업 준비</button>',`${D.got?'<p class="why">만들기 웹앱에서 퀴즈를 가져왔어요. 확인하고 저장해 주세요.</p>':''}<p class="err" id="em" role="alert">${E(msg)}</p>
+  <label>퀴즈 제목<input id="et" maxlength="80" value="${E(D.title)}" style="font:400 26px/1.2 Jua,sans-serif"></label>
+  <ol id="ed">${D.qs.map((x,i)=>`<li><div class="row sp"><b class="j" style="font-size:24px;color:var(--blue)">${i+1}. ${KIND[x.type]}</b><span class="row"><button data-a="eup" data-n="${i}" aria-label="${i+1}번 위로"${i?'':' disabled'}>위로</button><button data-a="edn" data-n="${i}" aria-label="${i+1}번 아래로"${i<D.qs.length-1?'':' disabled'}>아래로</button><button data-a="ex2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button><button data-a="erm" data-n="${i}">빼기</button></span></div>
+   <textarea class="qq" id="q${i}" rows="1" maxlength="500" data-f="q" data-n="${i}" aria-label="${i+1}번 문제" placeholder="문제를 써 주세요">${E(x.q)}</textarea>
+   ${x.type==='short'?`<label>정답<input type="text" maxlength="30" data-f="a" data-n="${i}" value="${E(x.a)}" placeholder="여러 개면 쉼표로 나눠 주세요"></label>`:`<div class="op" role="radiogroup" aria-label="${i+1}번 정답 고르기">${x.opts.map((t,j)=>`<div><input type="radio" name="r${i}" id="r${i}-${j}" data-f="r" data-n="${i}" data-j="${j}" aria-label="보기 ${j+1} 정답"${x.a===j?' checked':''}>${x.type==='ox'?`<label for="r${i}-${j}" class="j" style="font-size:26px">${E(t)}</label>`:`<input type="text" maxlength="200" data-f="o" data-n="${i}" data-j="${j}" aria-label="보기 ${j+1}" placeholder="보기 ${j+1}" value="${E(t)}">`}</div>`).join('')}</div>`}
+   <label>해설 (안 써도 돼요)<textarea rows="1" maxlength="800" data-f="why" data-n="${i}" style="font-weight:400">${E(x.why)}</textarea></label></li>`).join('')}</ol>
+  <div class="row" style="border-top:2px solid var(--si);padding-top:16px"><b>문제 추가</b>${keys(KIND).map(k=>`<button data-a="eadd" data-k="${k}">${KIND[k]}</button>`).join('')}</div>`);
+}
+app.addEventListener('input',e=>{if(!D||!$('ed'))return;const t=e.target,d=t.dataset;if(t.id==='et')D.title=t.value;else{const x=D.qs[d.n];if(!x)return;if(d.f==='r')x.a=+d.j;else if(d.f==='o')x.opts[d.j]=t.value;else if(d.f)x[d.f]=t.value}keepD()});
+function save(){
+  if(!D.qs.length)return $('em').textContent='문제를 하나 이상 넣어 주세요.';
+  const b=D.qs.findIndex(x=>!x.q.trim()||(x.type==='short'?!x.a.trim():x.opts.some(o=>!o.trim())));
+  if(b>=0){$('em').textContent=`${b+1}번 문제에 빈칸이 있어요.`;$('q'+b).focus();return}
+  const q=imp(JSON.stringify({title:D.title,qs:D.qs})),id=D.id||uid6();
+  run(async()=>{await B.up({[tp('quizzes/'+id)]:q});D=null;keepD();editId=id});
+}
 
 /* ---------- 선생님 ---------- */
 let T=null,editId='',resId='',ansN=0,working=false,offAns=null,offT=null;
@@ -145,16 +176,17 @@ const step=()=>{const p=G.pub;if(!p||working)return;const last=num(p.i)>=liveQ()
 const joinUrl=()=>location.origin==='null'||location.protocol==='file:'?location.href.split(/[?#]/)[0]:location.origin+location.pathname;
 function host(){
   const e='<p class="err" role="alert">'+E(msg)+'</p>',dm=DEMO?'<span class="sub">연습 모드: 이 브라우저의 다른 탭에서만 참여돼요</span>':'';
-  if(!user?.teacher)return page('<button data-a="tojoin">학생 화면으로</button>',`<div class="box"><h1>선생님 로그인</h1><button class="go" data-a="login">${DEMO?'연습 모드로 시작':'Google로 로그인'}</button>${e}</div>`);
+  if(!user?.teacher)return page('<button data-a="tojoin">학생 화면으로</button>',`<div class="box"><h1>선생님 로그인</h1>${D?.got?'<p class="why">퀴즈가 도착했어요. 로그인하면 이어서 저장할 수 있어요.</p>':'<p class="sub" style="text-align:center">로그인하면 퀴즈를 만들고 수업을 열 수 있어요.</p>'}<button class="go" data-a="login">${DEMO?'연습 모드로 시작':'Google로 로그인'}</button>${e}</div>`);
   if(!T)return page('','<p class="mid">불러오는 중이에요.</p>');
   if(T.live)return G.pub?game(e,dm):page('','<p class="mid">수업을 여는 중이에요.</p>');
+  if(D){if(!$('ed')||msg)editor();return}
   if(editId&&T.quizzes?.[editId])return setup(T.quizzes[editId],e);
   if(resId&&T.results?.[resId])return result(T.results[resId]);
   const by=(o,k)=>Object.entries(o||{}).sort((a,b)=>num(b[1][k])-num(a[1][k]));
   const keep=$('paste')?.value||'';
-  page(`<h1 style="font-size:30px">선생님 화면</h1><span class="row">${dm}<button data-a="out">로그아웃</button></span>`,`<div><h2>퀴즈 가져오기</h2><p class="sub">‘수업 정리 퀴즈’ 웹앱에서 [학생 참여용으로 복사]를 누른 다음 여기에 붙여 넣으세요.</p></div>
-  <textarea id="paste" rows="3" aria-label="복사한 퀴즈">${E(keep)}</textarea><div class="row"><button class="go" data-a="imp">퀴즈 추가</button>${e}</div>
-  <div><h2>내 퀴즈</h2><ul class="lst">${by(T.quizzes,'at').map(([k,q])=>`<li><div><strong>${E(q.title)}</strong><span class="sub">${vals(q.qs).length}문제 · 2배 문제 ${vals(q.qs).filter(x=>x.x2).length}개</span></div><button data-a="edit" data-i="${E(k)}">수업 준비</button><button class="txt" data-a="delq" data-i="${E(k)}">${arm===k?'정말 삭제할까요?':'삭제'}</button></li>`).join('')||'<li class="sub">아직 가져온 퀴즈가 없어요.</li>'}</ul></div>
+  page(`<h1 style="font-size:30px">선생님 화면</h1><span class="row">${dm}<button data-a="out">로그아웃</button></span>`,`<div><h2 style="margin-bottom:10px">퀴즈 만들기</h2><div class="make"><a href="${MAKER}" target="_blank" rel="noopener"><b>PPT로 만들기</b><span>수업 교안을 넣으면 문제를 만들어 줘요. 다 만들고 ‘참여 사이트로 보내기’를 누르면 여기로 와요.</span></a><button data-a="enew"><b>직접 만들기</b><span>문제와 정답을 하나씩 써서 만들어요.</span></button></div>
+  <details${keep?' open':''}><summary>복사한 퀴즈 붙여 넣기</summary><textarea id="paste" rows="3" aria-label="복사한 퀴즈">${E(keep)}</textarea><button data-a="imp" style="margin-top:8px">퀴즈 추가</button></details>${e}</div>
+  <div><h2>내 퀴즈</h2><ul class="lst">${by(T.quizzes,'at').map(([k,q])=>`<li><div><strong>${E(q.title)}</strong><span class="sub">${vals(q.qs).length}문제 · 2배 문제 ${vals(q.qs).filter(x=>x.x2).length}개</span></div><button data-a="edit" data-i="${E(k)}">수업 준비</button><button data-a="fix" data-i="${E(k)}">고치기</button><button class="txt" data-a="delq" data-i="${E(k)}">${arm===k?'정말 삭제할까요?':'삭제'}</button></li>`).join('')||'<li class="sub">아직 가져온 퀴즈가 없어요.</li>'}</ul></div>
   <div><h2>지난 점수</h2><ul class="lst">${by(T.results,'at').map(([k,r])=>`<li><div><strong>${E(r.title)}</strong><span class="sub">${new Date(num(r.at)).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})} · ${vals(r.players).length}명</span></div><button data-a="res" data-i="${E(k)}">점수 보기</button><button class="txt" data-a="delr" data-i="${E(k)}">${arm===k?'정말 삭제할까요?':'삭제'}</button></li>`).join('')||'<li class="sub">퀴즈를 끝내면 학생 점수가 여기에 저장돼요.</li>'}</ul></div>`);
 }
 function setup(q,e){
@@ -223,7 +255,13 @@ async function answer(v){document.querySelectorAll('.ans button,#sf button').for
 
 /* ---------- 버튼 ---------- */
 const twice=(k,f)=>{if(arm!==k){arm=k;host();setTimeout(()=>{if(arm===k){arm='';if(mode==='host'&&user?.teacher&&G.pub?.state!=='open')host()}},4000)}else{arm='';f()}};
-const act={tohost(){location.hash='teacher'},tojoin(){location.hash=''},
+const act={
+ enew(){D={id:'',title:'',qs:[blank('choice')]};msg='';keepD();editor();scrollTo(0,0);$('et').focus()},
+ fix(d){const q=T.quizzes[d.i];D={id:d.i,title:q.title,qs:JSON.parse(JSON.stringify(q.qs)).map(x=>({why:'',...x}))};msg='';keepD();editor();scrollTo(0,0)},
+ edx(){if(arm!=='edx'){arm='edx';editor();setTimeout(()=>{if(arm==='edx'){arm='';const b=app.querySelector('[data-a=edx]');if(b)b.textContent='목록으로'}},4000);return}arm='';D=null;keepD();msg='';host()},save,
+ eadd(d){D.qs.push(blank(d.k));keepD();editor();$('q'+(D.qs.length-1)).focus()},erm(d){D.qs.splice(d.n,1);keepD();editor()},ex2(d){const x=D.qs[d.n];x.x2=!x.x2;keepD();editor()},
+ eup(d){const n=+d.n,a=D.qs;[a[n],a[n-1]]=[a[n-1],a[n]];keepD();editor()},edn(d){const n=+d.n,a=D.qs;[a[n],a[n+1]]=[a[n+1],a[n]];keepD();editor()},
+ tohost(){location.hash='teacher'},tojoin(){location.hash=''},
  async login(){msg='';try{user=await B.teacher();T=null;hostIn()}catch(e){msg=why(e)}host()},async out(){offT?.();T=null;leaveHost();await B.out();user=null;host()},
  imp(){const q=imp($('paste').value);if(!q){msg='퀴즈를 찾지 못했어요. 복사한 내용을 빠짐없이 붙여 넣어 주세요.';return host()}$('paste').value='';const id=uid6();run(async()=>{await B.up({[tp('quizzes/'+id)]:q});editId=id})},
  edit(d){editId=d.i;msg='';host()},back(){editId=resId='';host()},res(d){resId=d.i;host()},delq(d){twice(d.i,()=>run(()=>B.up({[tp('quizzes/'+d.i)]:null})))},delr(d){twice(d.i,()=>run(()=>B.up({[tp('results/'+d.i)]:null})))},
@@ -236,6 +274,7 @@ app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='jf')join(
 addEventListener('keydown',e=>{if(mode==='host'&&G.pub&&(e.key==='ArrowRight'||e.key==='PageDown')&&!e.repeat){e.preventDefault();step()}});
 addEventListener('hashchange',()=>location.reload());
 async function boot(){
+  if(mode==='host')await fromLink();
   const c=window.FIREBASE_CONFIG;
   if(!DEMO&&!(c?.apiKey&&c?.databaseURL))return page('',`<div class="mid"><h1>Firebase 연결이 필요해요</h1><p>firebase-config.js 파일에 설정값을 붙여 넣어 주세요.<br>자세한 순서는 함께 받은 설치 안내에 있어요.</p><a href="?demo#teacher">연결 없이 연습 모드로 보기</a></div>`);
   try{B=DEMO?localB():await fireB(c)}catch{return page('','<p class="mid">연결 도구를 불러오지 못했어요. 인터넷을 확인하고 새로 고침해 주세요.</p>')}
