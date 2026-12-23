@@ -49,6 +49,15 @@ button.x2on{background:var(--red);border-color:var(--red);color:#fff}
 .vf{flex:1;width:100%;min-height:min(56vw,62vh);border:0;border-radius:10px;background:#000}dialog{width:min(1100px,94vw);border:8px solid var(--si);border-radius:0;padding:14px;background:#fff}dialog::backdrop{background:#1d1b3acc}
 .make{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.make>*{display:grid;gap:4px;align-content:center;min-height:110px;border-radius:16px;padding:16px 20px;text-align:left;color:#fff;text-decoration:none;border:0;background:var(--blue);font-weight:400}.make b{font:400 26px/1.2 Jua,sans-serif}.make button{background:var(--teal)}details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:600px){.op,.make{grid-template-columns:minmax(0,1fr)}}
+.av{display:block;width:100%;height:auto;border-radius:25%}.a1{width:46px;flex:none}.who{display:flex;align-items:center;gap:10px}
+.names button{display:grid;justify-items:center;gap:6px;width:104px;padding:10px 6px;font-size:18px}.names .av{width:76px}
+.rank .who .av{width:clamp(38px,4vw,54px);flex:none}.pod .av{width:clamp(64px,10vw,130px);margin:0 auto 6px}
+.mk{display:grid;grid-template-columns:minmax(150px,260px) minmax(0,1fr);gap:18px 26px;align-items:start}.mk .me1{display:grid;gap:10px;justify-items:center;text-align:center}.mk .me1 .av{max-width:240px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tabs button{border-radius:22px;padding:6px 14px}.tabs [aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.pk button{border-color:transparent;background:#f3f1fb;padding:6px;font-size:13px;line-height:1.25;display:grid;gap:4px;justify-items:center;align-content:start}.pk [aria-pressed=true]{border-color:var(--blue);background:#dfe8ff}
+.pop{animation:pop .35s}@keyframes pop{40%{transform:scale(1.08) rotate(-3deg)}}.hop{animation:hop .5s 3}@keyframes hop{50%{transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.pop,.hop{animation:none}}
+@media(max-width:600px){.mk{grid-template-columns:minmax(0,1fr)}.mk .me1{grid-template-columns:120px minmax(0,1fr);justify-items:start;text-align:left;align-items:center}.pk{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs button{padding:6px 11px;font-size:14px}}
 </style></head><body><div id="app"><section class="scr"><p class="mid">불러오는 중이에요.</p></section></div>
 <script src="firebase-config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -102,12 +111,99 @@ async function fireB(c){
 const WHY={'auth/unauthorized-domain':'Firebase 콘솔 > Authentication > 설정 > 승인된 도메인에 이 사이트 주소를 추가해 주세요.','auth/operation-not-allowed':'Firebase 콘솔 > Authentication에서 Google과 익명 로그인을 켜 주세요.','auth/admin-restricted-operation':'Firebase 콘솔 > Authentication에서 익명 로그인을 켜 주세요.','auth/popup-blocked':'팝업이 막혔어요. 이 사이트의 팝업을 허용해 주세요.','auth/popup-closed-by-user':'로그인 창이 닫혔어요. 다시 눌러 주세요.'};
 const why=e=>WHY[e?.code]||(/permission/i.test(e?.code+' '+e?.message)?'저장 권한이 없어요. 데이터베이스 규칙을 붙여 넣고 게시했는지 확인해 주세요.':'연결이 잘 안 됐어요. 인터넷을 확인하고 다시 눌러 주세요.');
 
+/* ---------- 아바타: 부품 번호 7개를 숫자 하나로 묶어 players/<id>/at 에 저장 ---------- */
+const AV=[
+ ['캐릭터',['토끼','고양이','곰','강아지','병아리','펭귄','개구리','판다','여우','아기 공룡','햄스터','꼬마 외계인']],
+ ['색깔',['크림','분홍','하늘','민트','보라','노랑','살구','회색','초코','하양']],
+ ['눈',['반짝 눈','웃는 눈','윙크','하트 눈','졸린 눈','왕눈이']],
+ ['입',['미소','고양이 입','활짝','메롱','오!']],
+ ['모자',['없음','리본','왕관','산타 모자','꽃','털모자','고깔','새싹','헤드폰','마법사 모자']],
+ ['소품',['없음','안경','선글라스','목도리','나비넥타이','별 스티커','망토','하트']],
+ ['배경',['하늘','분홍','레몬','민트','보라','살구','밤하늘','하양']]];
+const PAL=[['#ffe8c7','#f2c48d'],['#ffc4d6','#f78fb0'],['#bfe2ff','#82b9ee'],['#bff0d8','#77cfa8'],['#dccdff','#a98be8'],['#ffe27d','#f3b73b'],['#ffcda6','#f29a62'],['#dcdfe9','#a3a9bd'],['#cfa283','#96694a'],['#ffffff','#d5d3e2']];
+const BGC=['#a9dcff','#ffb3cb','#fff0a0','#a8ecc9','#cdb9ff','#ffc79e','#2b2a5e','#f4f2fb'];
+const avEnc=a=>a.reduce((n,x)=>n*16+x,0),avRand=()=>avEnc(AV.map((g,i)=>i===0||Math.random()<.75?Math.random()*g[1].length|0:0));
+function avDec(n,id){if(!Number.isInteger(n)||n<0||n>=16**7){let h=7;for(const c of String(id||''))h=(h*31+c.charCodeAt(0))>>>0;return[h%12,(h>>>4)%10,(h>>>8)%6,(h>>>12)%5,0,0,(h>>>16)%6]}
+  const a=[];for(let i=0;i<7;i++){a.unshift(n%16);n=n/16|0}return a.map((x,i)=>x%AV[i][1].length)}
+/* mood: 'yes' 맞힘, 'no' 틀림 */
+function avatar(n,id,mood){
+  const a=Array.isArray(n)?n:avDec(n,id),[k,ci,,,hat,acc,bg]=a,[c,d]=PAL[ci],L='#4b3650',S=`stroke="${L}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`,N=`fill="none" ${S}`,W='#fffdf8',P='#ff9db5',O='#ffab3d';
+  const eye=mood==='yes'?1:mood==='no'?6:a[2],mou=mood==='yes'?2:mood==='no'?5:a[3];
+  const two=f=>f(-1)+f(1),X=(s,x)=>60+s*x,frog=k===6,ex=frog?21:16,ey=frog?35:62;
+  const ears=[
+   ()=>two(s=>`<g transform="rotate(${s*10} ${X(s,16)} 40)"><ellipse cx="${X(s,16)}" cy="22" rx="9.5" ry="23" fill="${c}" ${S}/><ellipse cx="${X(s,16)}" cy="24" rx="4.5" ry="15" fill="${ci===1?'#ff8fb0':P}"/></g>`),
+   ()=>two(s=>`<path d="M${X(s,35)} 52Q${X(s,40)} 27 ${X(s,33)} 23Q${X(s,20)} 25 ${X(s,9)} 36Z" fill="${c}" ${S}/><path d="M${X(s,31)} 42Q${X(s,33)} 33 ${X(s,30.5)} 31Q${X(s,25)} 32 ${X(s,20)} 37Z" fill="${P}"/>`),
+   ()=>two(s=>`<circle cx="${X(s,28)}" cy="36" r="12.5" fill="${c}" ${S}/><circle cx="${X(s,28)}" cy="36.5" r="6.5" fill="${d}"/>`),
+   ()=>'',
+   ()=>`<path d="M60 34Q50 24 53 16Q58 20 60 25Q61 14 68 12Q70 22 63 34Z" fill="${c}" ${S}/>`,
+   ()=>'',
+   ()=>two(s=>`<circle cx="${X(s,21)}" cy="35" r="14" fill="${c}" ${S}/>`),
+   ()=>two(s=>`<circle cx="${X(s,28)}" cy="35" r="12.5" fill="${ci===9?'#5b5570':d}" ${S}/>`),
+   ()=>two(s=>`<path d="M${X(s,36)} 54Q${X(s,45)} 22 ${X(s,38)} 15Q${X(s,20)} 20 ${X(s,8)} 36Z" fill="${c}" ${S}/><path d="M${X(s,38.5)} 27Q${X(s,40)} 19 ${X(s,37)} 17.5Q${X(s,30)} 20 ${X(s,25.5)} 24Z" fill="${L}"/>`),
+   ()=>`<path d="M36 40Q30 25 38 24Q45 26 47 33Q46 17 54 15Q61 18 62 29Q66 17 74 19Q79 24 77 34Q84 28 89 32Q91 38 85 46Z" fill="${d}" ${S}/>`,
+   ()=>two(s=>`<circle cx="${X(s,27)}" cy="35" r="9.5" fill="${c}" ${S}/><circle cx="${X(s,27)}" cy="35.5" r="4.6" fill="${P}"/>`),
+   ()=>two(s=>`<path d="M${X(s,14)} 36Q${X(s,16)} 22 ${X(s,25)} 18" ${N}/><circle cx="${X(s,27)}" cy="16" r="6.5" fill="${d}" ${S}/><circle cx="${X(s,25)}" cy="14" r="1.8" fill="#fff"/>`)][k]();
+  const hc=k===7?W:c;
+  const mark=[
+   ()=>'',
+   ()=>`<path d="M60 31v9M52 32.500l1.500 7M68 32.500l-1.500 7" fill="none" stroke="${d}" stroke-width="3.400" stroke-linecap="round"/>`+two(s=>`<path d="M${X(s,31)} 71l${s*13}-2M${X(s,31)} 76l${s*12} 3" fill="none" stroke="${L}" stroke-width="1.700" stroke-linecap="round"/>`),
+   ()=>`<ellipse cx="60" cy="75" rx="14" ry="10.500" fill="${W}"/>`,
+   ()=>`<ellipse cx="76" cy="60" rx="12.500" ry="14" fill="${d}" opacity=".55"/><ellipse cx="60" cy="76" rx="14" ry="10" fill="${W}"/>`+two(s=>`<path d="M${X(s,24)} 35Q${X(s,45)} 34 ${X(s,46)} 60Q${X(s,45)} 74 ${X(s,37)} 72Q${X(s,31)} 60 ${X(s,24)} 35Z" fill="${d}" ${S}/>`),
+   ()=>'',
+   ()=>`<path d="M60 48Q51 37 39 45Q28 56 35 74Q43 90 60 90Q77 90 85 74Q92 56 81 45Q69 37 60 48Z" fill="${W}"/>`,
+   ()=>`<ellipse cx="60" cy="80" rx="24" ry="11" fill="#fff" opacity=".5"/>`+two(s=>`<circle cx="${X(s,21)}" cy="35" r="9.500" fill="#fff"/>`),
+   ()=>two(s=>`<ellipse cx="${X(s,17)}" cy="62" rx="11" ry="12.500" transform="rotate(${s*28} ${X(s,17)} 62)" fill="${ci===9?'#5b5570':d}"/>`),
+   ()=>two(s=>`<path d="M60 82Q${X(s,10)} 68 ${X(s,34)} 64Q${X(s,40)} 76 ${X(s,22)} 88Q${X(s,10)} 93 60 93Z" fill="${W}"/>`),
+   ()=>`<ellipse cx="60" cy="79" rx="22" ry="12" fill="#fff" opacity=".55"/>`,
+   ()=>two(s=>`<ellipse cx="${X(s,20)}" cy="77" rx="17" ry="13" fill="${W}"/>`)+`<path d="M60 31Q55 40 60 49Q65 40 60 31Z" fill="${d}"/>`,
+   ()=>`<circle cx="45" cy="42" r="3" fill="${d}" opacity=".6"/><circle cx="53" cy="38" r="2" fill="${d}" opacity=".6"/><circle cx="78" cy="45" r="2.500" fill="${d}" opacity=".6"/>`][k]();
+  const nose=k===4||k===5?`<path d="M54.500 68.500Q60 64.500 65.500 68.500Q63 74 60 74Q57 74 54.500 68.500Z" fill="${O}" ${S} style="stroke-width:2"/>`:k===6||k===9?`<circle cx="57" cy="68" r="1.300" fill="${L}"/><circle cx="63" cy="68" r="1.300" fill="${L}"/>`:k===11?'':k===2||k===3||k===7||k===8?`<ellipse cx="60" cy="69.500" rx="4.200" ry="3" fill="${L}"/><ellipse cx="58.800" cy="68.700" rx="1.200" ry=".8" fill="#fff"/>`:`<path d="M57 68.500h6L60 71.800Z" fill="#ff7d9c" stroke="#ff7d9c" stroke-width="1.600" stroke-linejoin="round"/>`;
+  const E1=(s,big)=>{const x=X(s,ex),r=big?7.6:5.4;return`<ellipse cx="${x}" cy="${ey}" rx="${r}" ry="${r*1.15}" fill="${L}"/><circle cx="${x-r*.32}" cy="${ey-r*.42}" r="${r*.42}" fill="#fff"/><circle cx="${x+r*.35}" cy="${ey+r*.45}" r="${r*.2}" fill="#fff"/>`+(big?`<path d="M${x-4} ${ey+5}Q${x} ${ey+8} ${x+4} ${ey+5}" fill="none" stroke="#9fd0ff" stroke-width="1.800" stroke-linecap="round"/>`:'')};
+  const up=s=>`<path d="M${X(s,ex)-6} ${ey+2}Q${X(s,ex)} ${ey-7} ${X(s,ex)+6} ${ey+2}" ${N}/>`,dn=s=>`<path d="M${X(s,ex)-6} ${ey-1}Q${X(s,ex)} ${ey+6} ${X(s,ex)+6} ${ey-1}" ${N}/>`;
+  const dark=k===7&&[1,2,4,6].includes(eye);
+  let eyes=[()=>two(s=>E1(s)),()=>two(up),()=>E1(-1)+up(1),()=>two(s=>{const x=X(s,ex);return`<path d="M${x} ${ey+7}C${x-13} ${ey-1} ${x-7} ${ey-9} ${x} ${ey-3}C${x+7} ${ey-9} ${x+13} ${ey-1} ${x} ${ey+7}Z" fill="#ff5c86" stroke="#d9365f" stroke-width="1.600"/><circle cx="${x-3.500}" cy="${ey-3}" r="1.500" fill="#fff"/>`}),()=>two(dn),()=>two(s=>E1(s,1)),
+   ()=>two(dn)+`<path d="M${60+ex+5} ${ey+6}q5 7 0 9q-5-2 0-9Z" fill="#6fc0ff" stroke="#3d8fd6" stroke-width="1.200"/>`][eye]();
+  if(dark)eyes=eyes.replaceAll(`stroke="${L}"`,'stroke="#fff"');
+  const my=k===4||k===5?77:75,mouth=[
+   `<path d="M54.500 ${my}Q60 ${my+6.500} 65.500 ${my}" ${N}/>`,
+   `<path d="M52 ${my}Q56 ${my+5.500} 60 ${my}Q64 ${my+5.500} 68 ${my}" ${N}/>`,
+   `<path d="M53 ${my-.5}Q60 ${my+1} 67 ${my-.5}Q66.500 ${my+10} 60 ${my+10}Q53.500 ${my+10} 53 ${my-.5}Z" fill="#b8324f" ${S} style="stroke-width:2.200"/><path d="M56 ${my+7}Q60 ${my+3.500} 64 ${my+7}Q62 ${my+9} 60 ${my+9}Q58 ${my+9} 56 ${my+7}Z" fill="#ff8fa6"/>`,
+   `<path d="M57 ${my+2}v4.500a3.800 3.800 0 0 0 7.600 0v-4.500Z" fill="#ff7f9c" ${S} style="stroke-width:2"/><path d="M54 ${my}Q60 ${my+5} 67 ${my}" ${N}/>`,
+   `<ellipse cx="60" cy="${my+3}" rx="3.400" ry="4.200" fill="#b8324f" ${S} style="stroke-width:2"/>`,
+   `<path d="M54.500 ${my+5}Q60 ${my-1.500} 65.500 ${my+5}" ${N}/>`][mou];
+  const blush=two(s=>`<ellipse cx="${X(s,27)}" cy="73" rx="6" ry="3.600" fill="#ff7fa0" opacity=".5"/>`);
+  const ty=frog?-4:0,hats=['',
+   `<g transform="translate(24 -1)"><path d="M60 34L45 25Q42 34 45 43Z" fill="#ff5f8a" ${S}/><path d="M60 34L75 25Q78 34 75 43Z" fill="#ff5f8a" ${S}/><circle cx="60" cy="34" r="5" fill="#ff8fb0" ${S}/></g>`,
+   `<path d="M42 34L39 13L51 23L60 9L69 23L81 13L78 34Q60 39 42 34Z" fill="#ffd23f" ${S}/><circle cx="60" cy="28" r="3.200" fill="#ff5f8a"/><circle cx="49" cy="29" r="2.200" fill="#58b7ff"/><circle cx="71" cy="29" r="2.200" fill="#58b7ff"/>`,
+   `<path d="M33 36Q38 6 66 8Q88 11 93 34Q87 27 80 27L86 37Z" fill="#e8413c" ${S}/><circle cx="93" cy="36" r="6.500" fill="#fff" ${S}/><rect x="28" y="31" width="62" height="12" rx="6" fill="#fff" ${S}/>`,
+   `<g transform="translate(83 33)">${[0,72,144,216,288].map(r=>`<circle cx="0" cy="-8" r="6.200" fill="#fff" ${S} style="stroke-width:2" transform="rotate(${r})"/>`).join('')}<circle r="5.200" fill="#ffc933" ${S} style="stroke-width:2"/></g>`,
+   `<circle cx="60" cy="9" r="7" fill="#fff" ${S}/><path d="M31 38Q31 13 60 13Q89 13 89 38Z" fill="#5a9cf0" ${S}/><path d="M46 17Q42 26 42 36M60 14V36M74 17Q78 26 78 36" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="27" y="33" width="66" height="11" rx="5.500" fill="#fff" ${S}/>`,
+   `<path d="M60 3L79 35Q60 42 41 35Z" fill="#8f6bf0" ${S}/><path d="M53 16L69 20M47 27L75 30" stroke="#ffe066" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="5" r="5" fill="#ff7fa5" ${S}/>`,
+   `<path d="M60 34Q59 24 60 19" fill="none" stroke="#3f9e5b" stroke-width="3.400" stroke-linecap="round"/><path d="M60 21Q46 23 42 11Q57 7 60 21Z" fill="#7bd88f" ${S}/><path d="M60 21Q74 23 78 11Q63 7 60 21Z" fill="#7bd88f" ${S}/>`,
+   `<path d="M24 60Q22 23 60 23Q98 23 96 60" fill="none" stroke="${L}" stroke-width="9"/><path d="M24 60Q22 23 60 23Q98 23 96 60" fill="none" stroke="#ff6f91" stroke-width="4.500"/><rect x="15" y="52" width="14" height="24" rx="7" fill="#ff6f91" ${S}/><rect x="91" y="52" width="14" height="24" rx="7" fill="#ff6f91" ${S}/>`,
+   `<path d="M37 35Q48 24 52 4Q60 -2 74 6Q68 8 68 12Q72 26 83 35Z" fill="#5b4bb8" ${S}/><ellipse cx="60" cy="36" rx="39" ry="7.500" fill="#5b4bb8" ${S}/><path d="M60 14l2 4.200 4.600.6-3.400 3.200.9 4.600-4.100-2.200-4.100 2.200.9-4.600-3.400-3.200 4.600-.6Z" fill="#ffe066"/>`][hat];
+  const gy=ey,ac=['',
+   two(s=>`<circle cx="${X(s,ex)}" cy="${gy}" r="11.500" fill="#fff" fill-opacity=".22" ${S}/>`)+`<path d="M${60-ex+11.5} ${gy}Q60 ${gy-4} ${60+ex-11.5} ${gy}" ${N}/>`,
+   `<path d="M${60-ex-13} ${gy-8}H${60+ex+13}Q${60+ex+13} ${gy+9} ${60+ex} ${gy+9}Q${60+5} ${gy+9} ${60+3} ${gy-2}H57Q${60-5} ${gy+9} ${60-ex} ${gy+9}Q${60-ex-13} ${gy+9} ${60-ex-13} ${gy-8}Z" fill="#2c2540" ${S}/><path d="M${60-ex-7} ${gy-4}l7 0M${60+ex-7} ${gy-4}l7 0" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".8"/>`,
+   `<path d="M34 90Q60 102 86 90L88 98Q60 111 32 98Z" fill="#ff6b6b" ${S}/><path d="M72 99L70 117H82L83 97Z" fill="#ff6b6b" ${S}/><path d="M71 109h12" stroke="#fff" stroke-width="3"/>`,
+   `<path d="M60 99L46 91V107Z" fill="#4f8df5" ${S}/><path d="M60 99L74 91V107Z" fill="#4f8df5" ${S}/><circle cx="60" cy="99" r="4" fill="#ffd23f" ${S}/>`,
+   `<path d="M88 78l2.700 5.400 6 .9-4.300 4.200 1 6-5.400-2.800-5.400 2.800 1-6-4.300-4.200 6-.9Z" transform="rotate(12 88 84)" fill="#ffd93b" ${S} style="stroke-width:2.200"/>`,
+   `<circle cx="60" cy="96" r="4.600" fill="#ffd23f" ${S}/>`,
+   `<path d="M60 116C42 106 46 93 55 95Q59 96 60 100Q61 96 65 95C74 93 78 106 60 116Z" fill="#ff5c86" ${S}/>`][acc];
+  const cape=acc===6?`<path d="M38 92Q18 110 16 126H104Q102 110 82 92Z" fill="#ef4c5f" ${S}/>`:'';
+  const belly=k===5||k===2||k===7||k===8||k===10?W:'#ffffff80',bc=k===7?(ci===9?'#5b5570':d):c;
+  const front=frog&&[2,3,5,8,9].includes(hat),hatG=hat?`<g transform="translate(0 ${ty})">${hats}</g>`:'';
+  return`<svg class="av" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="${BGC[bg]}"/>${bg===6?'<g fill="#ffe9a3"><circle cx="16" cy="24" r="2"/><circle cx="104" cy="18" r="2.400"/><circle cx="12" cy="66" r="1.600"/><circle cx="108" cy="74" r="1.800"/><circle cx="30" cy="10" r="1.500"/></g>':''}<g transform="translate(4.2 8.4) scale(.93)">${cape}
+  <path d="M36 122Q34 90 60 90Q86 90 84 122Z" fill="${bc}" ${S}/><ellipse cx="60" cy="116" rx="13" ry="16" fill="${belly}"/>${two(s=>`<ellipse cx="${X(s,25)}" cy="106" rx="6.500" ry="9" transform="rotate(${s*-22} ${X(s,25)} 106)" fill="${bc}" ${S}/>`)}
+  ${front?'':ears}<path d="M60 31C84 31 98 45 98 64C98 84 82 94 60 94C38 94 22 84 22 64C22 45 36 31 60 31Z" fill="${hc}" ${S}/>${front?hatG+ears:''}${mark}${blush}${nose}${mouth}${eyes}${acc?ac:''}${front?'':hatG}</g></svg>`;
+}
+
 /* ---------- 공통 ---------- */
 let user=null,mode=/^#teacher/.test(location.hash)?'host':'join',arm='',msg='',G={code:'',pub:null,players:{},score:{}},offs=[],tick=0;
 const drop=()=>{offs.forEach(f=>f());offs=[];clearInterval(tick)};
-const ranks=()=>{const l=keys(G.players).map(u=>({u,name:G.players[u].name,s:num(G.score?.[u]?.s),ok:num(G.score?.[u]?.ok)})).sort((a,b)=>b.s-a.s||String(a.name).localeCompare(b.name));l.forEach((x,i)=>x.r=i&&l[i-1].s===x.s?l[i-1].r:i+1);return l};
-const rankLi=(l,me)=>`<ol class="rank">${l.map(x=>`<li class="${x.r===1&&x.s?'t1':''} ${x.u===me?'me':''}"><span>${x.r}위</span><span>${E(x.name)}</span><span>${num(x.s)}점</span></li>`).join('')}</ol>`;
-const podium=l=>{const t=l.slice(0,3),h=[190,130,90],c=['--red','--blue','--teal'];return`<div class="pod">${[1,0,2].map(i=>t[i]?`<div>${E(t[i].name)}<br>${num(t[i].s)}점<i style="height:${h[i]}px;background:var(${c[i]})">${t[i].r}</i></div>`:'<div></div>').join('')}</div>`};
+const ranks=()=>{const l=keys(G.players).map(u=>({u,name:G.players[u].name,av:G.players[u].at,s:num(G.score?.[u]?.s),ok:num(G.score?.[u]?.ok)})).sort((a,b)=>b.s-a.s||String(a.name).localeCompare(b.name));l.forEach((x,i)=>x.r=i&&l[i-1].s===x.s?l[i-1].r:i+1);return l};
+const rankLi=(l,me)=>`<ol class="rank">${l.map(x=>`<li class="${x.r===1&&x.s?'t1':''} ${x.u===me?'me':''}"><span>${x.r}위</span><span class="who">${'av' in x?avatar(x.av,x.u):''}<span>${E(x.name)}</span></span><span>${num(x.s)}점</span></li>`).join('')}</ol>`;
+const podium=l=>{const t=l.slice(0,3),h=[190,130,90],c=['--red','--blue','--teal'];return`<div class="pod">${[1,0,2].map(i=>t[i]?`<div>${avatar(t[i].av,t[i].u,i===0?'yes':'')}${E(t[i].name)}<br>${num(t[i].s)}점<i style="height:${h[i]}px;background:var(${c[i]})">${t[i].r}</i></div>`:'<div></div>').join('')}</div>`};
 const page=(top,body)=>{app.innerHTML=(top?`<div class="row sp">${top}</div>`:'')+`<section class="scr">${body}</section>`};
 const left=()=>G.pub?.time?Math.max(0,Math.ceil(G.pub.time-(B.now()-num(G.pub.startAt))/1000)):null;
 function drawTm(){const t=$('tm'),n=left();if(t&&n!==null){t.textContent=n||'시간 끝';t.classList.toggle('low',n<=5)}return n}
@@ -176,7 +272,7 @@ function attachHost(c){
   offs=[B.on(gp('pub'),v=>{const o=G.pub;G.pub=v;if(!v){B.up({[tp('live')]:null});return}
       if(v.state==='open'&&(o?.qk!==v.qk||o?.state!=='open'))watch(v.qk);
       if(v.state==='close'&&!working)reveal();host();clock()}),
-    B.on(gp('players'),v=>{G.players=v||{};G.pub?.state==='open'?count():host()}),B.on(gp('score'),v=>{G.score=v||{};if(G.pub?.state!=='open')host()})];
+    B.on(gp('players'),v=>{G.players=v||{};G.pub?.state==='open'?count():G.pub?.state==='lobby'&&$('names')?crowd():host()}),B.on(gp('score'),v=>{G.score=v||{};if(G.pub?.state!=='open')host()})];
 }
 function watch(qk){offAns?.();ansN=0;offAns=B.on(gp('ans/'+qk),v=>{ansN=keys(v).filter(u=>G.players[u]).length;count()})}
 function count(){const n=keys(G.players).length,e=$('cnt');if(e)e.textContent=`${ansN} / ${n}명 제출`;if(n&&ansN>=n&&G.pub?.state==='open')setTimeout(()=>G.pub?.state==='open'&&ansN>=keys(G.players).length&&reveal(),600)}
@@ -208,7 +304,7 @@ const finish=()=>run(async()=>{
   const done=G.pub.state==='lobby'?0:['open','close','video'].includes(G.pub.state)?num(G.pub.i):num(G.pub.i)+1;
   if(!done||!keys(G.players).length){await B.up({['games/'+G.code]:null,[tp('live')]:null,[tp('games/'+G.code)]:null});return}
   const qs=liveQ().slice(0,done),l=ranks();
-  await B.up({[tp('results/'+G.code+'-'+num(G.pub.at))]:{title:live().quiz.title,code:G.code,at:TS,qs:qs.map(q=>({q:q.q,x2:!!q.x2})),players:l.map(x=>({name:x.name,s:x.s,ok:x.ok,r:x.r,p:qs.map((_,i)=>num(G.score[x.u]?.p?.['q'+i]))}))},[gp('pub/state')]:'end',[gp('pub/n')]:done});
+  await B.up({[tp('results/'+G.code+'-'+num(G.pub.at))]:{title:live().quiz.title,code:G.code,at:TS,qs:qs.map(q=>({q:q.q,x2:!!q.x2})),players:l.map(x=>({name:x.name,av:avEnc(avDec(x.av,x.u)),s:x.s,ok:x.ok,r:x.r,p:qs.map((_,i)=>num(G.score[x.u]?.p?.['q'+i]))}))},[gp('pub/state')]:'end',[gp('pub/n')]:done});
 });
 const step=()=>{const p=G.pub;if(!p||working)return;const last=num(p.i)>=liveQ().length-1;
   if(p.state==='lobby'){if(keys(G.players).length)goQ(0)}else if(p.state==='video')ask(num(p.i));else if(p.state==='open'||p.state==='close')reveal();else if(p.state==='rev')last?finish():run(()=>B.up({[gp('pub/state')]:'rank'}));else if(p.state==='rank')goQ(num(p.i)+1)};
@@ -235,11 +331,15 @@ function setup(q,e){
   <p class="sub">2배로 정한 문제는 받은 점수가 모두 두 배가 돼요. 제한시간이 없으면 빠르기 점수는 없어요.<br>문제마다 시간을 다르게 하려면 ‘시간’에 초를 쓰세요. 비워 두면 위의 제한시간을 따르고, 0이면 제한이 없어요.</p>
   <ul class="lst">${q.qs.map((x,i)=>`<li><div><strong>${i+1}. ${E(x.q)}</strong><span class="sub">${KIND[x.type]} · 정답 ${E(x.type==='short'?x.a:x.opts[x.a])}${x.img?' · 그림':''}${x.vid?' · 영상':''}</span></div>${secIn(x,i,'data-s="t"')}<button data-a="x2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button></li>`).join('')}</ul>`);
 }
+function crowd(){const b=$('names'),l=keys(G.players);b.querySelectorAll('button').forEach(x=>G.players[x.dataset.i]||x.remove());
+  for(const u of l){let x=[...b.children].find(y=>y.dataset.i===u);const p=G.players[u],k=p.at+'|'+p.name+'|'+(arm===u);if(!x){x=document.createElement('button');x.dataset.a='kick';x.dataset.i=u;b.append(x)}
+    if(x.dataset.k!==k){x.dataset.k=k;x.innerHTML=avatar(p.at,u)+`<span>${E(p.name)}${arm===u?' 내보낼까요?':''}</span>`}}
+  $('pn').textContent=l.length+'명 참여';$('go1').disabled=!l.length}
 function game(e,dm){
   const p=G.pub,n=keys(G.players).length,i=num(p.i),q=p.q,st=p.state;
   const top=`<b class="j" style="font-size:26px">${st==='lobby'||st==='end'?E(p.title):`${i+1} / ${num(p.n)}`}</b><span class="row">${dm}<span>코드 <b class="j" style="font-size:24px">${E(G.code)}</b></span><button data-a="full">전체 화면</button>${st==='end'?'<button data-a="close">목록으로</button>':`<button data-a="finish">${arm==='fin'?'정말 끝낼까요?':'끝내기'}</button>`}</span>`;
   if(st==='lobby'){page(top,`<div class="lob"><div><p style="margin:0;font-size:clamp(17px,2vw,26px)">${E(joinUrl().replace(/^https?:\/\//,''))} 에 들어가서 코드를 넣으세요</p><div class="code">${E(G.code)}</div></div><div id="qr"></div></div>
-    <div class="row sp"><h2>${n}명 참여</h2><button class="go" data-a="step"${n?'':' disabled'}>퀴즈 시작</button></div><p class="sub">이름을 누르면 내보낼 수 있어요.</p>${e}<div class="names">${keys(G.players).map(u=>`<button data-a="kick" data-i="${E(u)}">${E(G.players[u].name)}${arm===u?' 내보낼까요?':''}</button>`).join('')}</div>`);
+    <div class="row sp"><h2 id="pn"></h2><button class="go" id="go1" data-a="step">퀴즈 시작</button></div><p class="sub">이름을 누르면 내보낼 수 있어요.</p>${e}<div class="names" id="names"></div>`);crowd();
     try{const r=qrcode(0,'M');r.addData(joinUrl()+'?'+(DEMO?'demo&':'')+'code='+G.code);r.make();$('qr').innerHTML=r.createSvgTag({cellSize:6,margin:2,scalable:true})}catch{}return}
   const cur=liveQ()[i];
   if(st==='video'){if($('vf')?.dataset.i===String(i)&&!msg){const f=app.querySelector('[data-a=finish]');if(f)f.textContent=arm==='fin'?'정말 끝낼까요?':'끝내기';return}
@@ -251,7 +351,7 @@ function game(e,dm){
   page(top,`<h1 style="font-size:42px;text-align:center">최종 랭킹</h1>${podium(L)}${rankLi(L)}<p class="sub">점수를 저장했어요. 목록의 ‘지난 점수’에서 다시 볼 수 있어요.</p>`);
 }
 function result(r){const ps=vals(r.players),qs=vals(r.qs);
-  page('<button data-a="back">목록으로</button>',`<div class="row sp"><h1 style="font-size:34px">${E(r.title)}</h1><button data-a="csv">엑셀용 파일(CSV) 받기</button></div>${rankLi(ps.map(x=>({...x,u:''})))}<div><h2>문제별 정답률</h2><ul class="lst">${qs.map((q,i)=>`<li><div>${i+1}. ${E(q.q)}${q.x2?' (점수 2배)':''}</div><b>${ps.length?Math.round(ps.filter(p=>num(p.p?.[i])>0).length/ps.length*100):0}%</b></li>`).join('')}</ul></div>`)}
+  page('<button data-a="back">목록으로</button>',`<div class="row sp"><h1 style="font-size:34px">${E(r.title)}</h1><button data-a="csv">엑셀용 파일(CSV) 받기</button></div>${rankLi(ps.map(({p,...x})=>({...x,u:''})))}<div><h2>문제별 정답률</h2><ul class="lst">${qs.map((q,i)=>`<li><div>${i+1}. ${E(q.q)}${q.x2?' (점수 2배)':''}</div><b>${ps.length?Math.round(ps.filter(p=>num(p.p?.[i])>0).length/ps.length*100):0}%</b></li>`).join('')}</ul></div>`)}
 function csv(r){const c=v=>{v=String(v);if(/^[=+\-@\t]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},qs=vals(r.qs);
   const t=[['순위','이름','점수','맞힌 문제',...qs.map((q,i)=>`${i+1}. ${q.q}`)],...vals(r.players).map(p=>[p.r,p.name,p.s,p.ok,...qs.map((_,i)=>num(p.p?.[i]))])].map(l=>l.map(c).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='퀴즈 점수 '+new Date(num(r.at)).toLocaleDateString('sv')+'.csv';a.click()}
@@ -263,8 +363,17 @@ function imp(t,own){let o;try{o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf(
   return qs.length?{title:s(o.title,80)||'제목 없는 퀴즈',qs,at:TS}:null}
 
 /* ---------- 학생 ---------- */
+let myAv=(()=>{try{const n=JSON.parse(localStorage.getItem('sjq-av'));if(Number.isInteger(n)&&n>=0&&n<16**7)return n}catch{}return avRand()})(),avTab=0,avT=0;
+function maker(){
+  const a=avDec(myAv),[t,o]=AV[avTab];
+  $('mk').innerHTML=`<div class="me1"><div class="pop" style="width:100%">${avatar(a)}</div><div><p class="j" style="font-size:24px;margin:0">${E(G.players[user.uid]?.name)}</p><button data-a="avr">아무거나 뽑기</button></div></div>
+  <div><div class="tabs" role="tablist" aria-label="꾸미기">${AV.map((g,i)=>`<button role="tab" id="at${i}" aria-selected="${i===avTab}" data-a="avt" data-j="${i}">${g[0]}</button>`).join('')}</div>
+  <div class="pk" role="group" aria-label="${t}">${o.map((l,j)=>`<button id="ap${j}" data-a="avp" data-j="${j}" aria-pressed="${a[avTab]===j}">${avatar(a.map((x,i)=>i===avTab?j:x))}${l}</button>`).join('')}</div></div>`;
+}
+function setAv(n,f){myAv=n;try{localStorage.setItem('sjq-av',n)}catch{}maker();if(f)$(f)?.focus({preventScroll:true});clearTimeout(avT);
+  avT=setTimeout(()=>{const p=G.players[user.uid];if(p&&G.pub&&G.pub.state!=='end')B.up({[gp('players/'+user.uid)]:{name:p.name,at:myAv}}).then(()=>{if($('am'))$('am').textContent=''},()=>{if($('am'))$('am').textContent='아바타가 저장되지 않았어요. 한 번 더 골라 주세요.'})},500)}
 let mine,sig='',form={code:(par.get('code')||'').replace(/\D/g,'').slice(0,6),name:''};
-function joinForm(){sig='';page('',`<form class="box" id="jf"><h1>수업 퀴즈</h1><label>수업 코드<input id="code" inputmode="numeric" maxlength="6" autocomplete="off" value="${E(form.code)}"></label><label>이름 또는 별명<input id="name" maxlength="12" autocomplete="off" value="${E(form.name)}"></label><button class="go" id="jb">참여하기</button><p class="err" role="alert">${E(msg)}</p></form><button class="txt" data-a="tohost" style="align-self:center">선생님이신가요?</button>`)}
+function joinForm(){sig='';page('',`<form class="box" id="jf"><div style="width:130px;margin:auto">${avatar(myAv)}</div><h1>수업 퀴즈</h1><label>수업 코드<input id="code" inputmode="numeric" maxlength="6" autocomplete="off" value="${E(form.code)}"></label><label>이름 또는 별명<input id="name" maxlength="12" autocomplete="off" value="${E(form.name)}"></label><button class="go" id="jb">참여하기</button><p class="err" role="alert">${E(msg)}</p></form><button class="txt" data-a="tohost" style="align-self:center">선생님이신가요?</button>`)}
 async function join(){
   form={code:$('code').value.replace(/\D/g,''),name:$('name').value.trim().slice(0,12)};msg='';
   if(form.code.length!==6)msg='코드 여섯 자리를 넣어 주세요.';else if(!form.name)msg='이름을 넣어 주세요.';if(msg)return joinForm();
@@ -274,7 +383,7 @@ async function join(){
     else{const l=await B.get(p+'players')||{};
       if(keys(l).some(u=>u!==user.uid&&l[u].name===form.name))msg='같은 이름이 있어요. 다른 이름을 써 주세요.';
       else if(await B.get(p+'kick/'+user.uid))msg='이 수업에는 다시 들어갈 수 없어요. 선생님께 말씀드려 주세요.';
-      else{await B.up({[p+'players/'+user.uid]:{name:form.name,at:TS}});return attachMe(form.code)}}
+      else{await B.up({[p+'players/'+user.uid]:{name:form.name,at:myAv}});return attachMe(form.code)}}
   }catch(e){msg=why(e)}joinForm();
 }
 function attachMe(c){drop();sessionStorage.setItem('sjq-code',c);G={code:c,pub:null,players:{},score:{}};mine=undefined;let offA=null,qk='',seen=false;
@@ -284,15 +393,15 @@ function kicked(m){drop();sessionStorage.removeItem('sjq-code');G.code='';msg=m;
 function me(){
   const p=G.pub,my=G.players[user.uid];if(!p||!my)return;const st=p.state,q=p.q,L=ranks(),r=L.find(x=>x.u===user.uid),over=left()===0;
   const s=JSON.stringify([st,p.qk,mine?.v,G.score[user.uid],over,st==='rank'||st==='end'?L:0,p.rev&&1]);if(s===sig)return;sig=s;
-  const top=`<b class="j" style="font-size:22px">${E(my.name)}</b><b class="j" style="font-size:22px">${r.s}점</b>`,tag=p.x2?'<span class="x2">점수 2배</span>':'';
-  if(st==='lobby')return page(top,`<div class="mid"><h1>들어왔어요!</h1><p>선생님이 시작할 때까지 기다려 주세요.</p></div>`);
+  const face=m=>avatar(my.at,user.uid,m),top=`<span class="who"><span class="a1">${face()}</span><b class="j" style="font-size:22px">${E(my.name)}</b></span><b class="j" style="font-size:22px">${r.s}점</b>`,tag=p.x2?'<span class="x2">점수 2배</span>':'';
+  if(st==='lobby'){page('',`<div class="row sp"><h1 class="wait" style="font-size:32px">들어왔어요!</h1><p class="sub">선생님이 시작할 때까지 내 아바타를 꾸며 보세요.</p></div><p class="err" id="am" role="alert"></p><div class="mk" id="mk"></div>`);return maker()}
   if(st==='video')return page(top,`<div class="mid"><h1>영상을 봐요!</h1><p>선생님 화면을 봐 주세요. 곧 문제가 나와요.</p></div>`);
   const pic=q?.img&&IMG.test(q.img)?`<div class="wi"><img src="${q.img}" alt="문제 그림">`:'';
   if(st==='open'&&!mine&&!over){page(top,`<div class="row sp"><span class="row">${num(p.i)+1}번 ${tag}</span><span id="tm" class="tm"></span></div><h2 class="q" style="font-size:clamp(22px,4vw,40px)">${E(q.q)}</h2>${pic}${q.type==='short'?`<form id="sf" style="margin-block:auto;display:grid;gap:12px"><p class="sub" style="text-align:center;font-size:18px">초성 힌트 <b class="j" style="font-size:30px">${E(q.hint)}</b></p><input id="sa" maxlength="30" autocomplete="off" aria-label="답 쓰기" style="font-size:28px;min-height:64px;text-align:center"><button class="go">제출하기</button></form>`:`<div class="ans ${E(q.type)}">${q.opts.map((t,j)=>`<button data-a="ans" data-j="${j}" style="--c:var(${q.type==='ox'?['--blue','--red'][j]:COL[j%4]})">${q.type==='ox'?E(t):`<i>${j+1}</i><span>${E(t)}</span>`}</button>`).join('')}</div>`}${pic?'</div>':''}<p class="err" id="ae" role="alert"></p>`);drawTm();return}
-  if(st==='open'||st==='close')return page(top,`<div class="mid"><h1>${mine?'제출했어요!':'시간이 끝났어요'}</h1><p>선생님 화면에서 정답을 확인해요.</p></div>`);
-  if(st==='rev'){const pt=num(G.score[user.uid]?.p?.[p.qk]),a=p.rev||{};return page(top,`<div class="mid"><h1 style="color:var(${pt?'--ok':'--red'})">${pt?'정답이에요!':mine?'아쉬워요!':'답을 내지 못했어요'}</h1><p class="j" style="font-size:40px;margin:0">+${pt}점</p>${tag}<p style="font-size:20px;margin:0">정답은 <b>${E(q.type==='short'?a.a:q.opts[a.a])}</b></p>${a.why?`<p class="why">${E(a.why)}</p>`:''}</div>`)}
+  if(st==='open'||st==='close')return page(top,`<div class="mid"><div style="width:min(40vw,150px)">${face()}</div><h1>${mine?'제출했어요!':'시간이 끝났어요'}</h1><p>선생님 화면에서 정답을 확인해요.</p></div>`);
+  if(st==='rev'){const pt=num(G.score[user.uid]?.p?.[p.qk]),a=p.rev||{};return page(top,`<div class="mid"><div class="${pt?'hop':''}" style="width:min(44vw,170px)">${face(pt?'yes':'no')}</div><h1 style="color:var(${pt?'--ok':'--red'})">${pt?'정답이에요!':mine?'아쉬워요!':'답을 내지 못했어요'}</h1><p class="j" style="font-size:40px;margin:0">+${pt}점</p>${tag}<p style="font-size:20px;margin:0">정답은 <b>${E(q.type==='short'?a.a:q.opts[a.a])}</b></p>${a.why?`<p class="why">${E(a.why)}</p>`:''}</div>`)}
   if(st==='rank')return page(top,`<div style="text-align:center"><p class="sub">지금 내 순위</p><h1 style="font-size:64px">${r.r}위</h1></div>${rankLi(L.slice(0,5),user.uid)}`);
-  sessionStorage.removeItem('sjq-code');page(top,`<div style="text-align:center"><h1 style="font-size:56px">${r.r}위!</h1><p class="sub">${num(p.n)}문제 중 ${r.ok}문제를 맞혔어요.</p></div>${rankLi(L,user.uid)}<button data-a="again" style="align-self:center">다른 코드로 참여하기</button>`);
+  sessionStorage.removeItem('sjq-code');page(top,`<div style="text-align:center"><div style="width:min(40vw,150px);margin:auto">${face('yes')}</div><h1 style="font-size:56px">${r.r}위!</h1><p class="sub">${num(p.n)}문제 중 ${r.ok}문제를 맞혔어요.</p></div>${rankLi(L,user.uid)}<button data-a="again" style="align-self:center">다른 코드로 참여하기</button>`);
 }
 async function answer(v){document.querySelectorAll('.ans button,#sf button').forEach(b=>b.disabled=true);
   try{await B.up({[gp('ans/'+G.pub.qk+'/'+user.uid)]:{v,t:TS}})}catch{if($('ae'))$('ae').textContent='답이 전송되지 않았어요. 시간이 남았으면 다시 눌러 주세요.';document.querySelectorAll('.ans button,#sf button').forEach(b=>b.disabled=false)}}
@@ -313,7 +422,7 @@ const act={
  x2(d){run(()=>B.up({[tp(`quizzes/${editId}/qs/${d.n}/x2`)]:!T.quizzes[editId].qs[d.n].x2}))},create,step,finish(){twice('fin',finish)},close(){run(()=>B.up({[tp('live')]:null}))},
  kick(d){twice(d.i,()=>run(()=>B.up({[gp('kick/'+d.i)]:true,[gp('players/'+d.i)]:null,[gp('score/'+d.i)]:null})))},csv(){csv(T.results[resId])},
  full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})},
- ans(d){answer(+d.j)},again(){drop();G.code='';msg='';form.code='';joinForm()}};
+ ans(d){answer(+d.j)},avt(d){avTab=+d.j;maker();$('at'+d.j).focus({preventScroll:true})},avp(d){const a=avDec(myAv);a[avTab]=+d.j;setAv(avEnc(a),'ap'+d.j)},avr(){setAv(avRand())},again(){drop();G.code='';msg='';form.code='';joinForm()}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset)});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='jf')join();else{const v=$('sa').value.trim();if(v)answer(v)}});
 addEventListener('keydown',e=>{if(mode==='host'&&G.pub&&!document.querySelector('dialog')&&(e.key==='ArrowRight'||e.key==='PageDown')&&!e.repeat){e.preventDefault();step()}});
