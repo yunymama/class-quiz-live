@@ -48,6 +48,15 @@ button.x2on{background:var(--red);border-color:var(--red);color:#fff}
 .med{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}.med img{height:72px;max-width:140px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}.med .pic{position:relative;display:inline-flex;align-items:center;min-height:44px;border:2px solid var(--si);border-radius:12px;padding:6px 14px;font-weight:600;cursor:pointer;background:#fff}.med .pic:focus-within{outline:3px solid var(--blue);outline-offset:3px}.med .pic input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.med .vid{flex:1 1 260px;display:flex;align-items:center;gap:8px}.med .vid span{flex:none}.med .err{flex-basis:100%}
 .wi{display:grid;gap:14px;margin-block:auto;align-items:center}.wi>img{display:block;max-width:100%;max-height:38vh;margin:auto;object-fit:contain;border-radius:10px}@media(max-width:899px){.wi>img{max-height:25vh}.wi .ans button{min-height:56px;font-size:20px}.wi .ans.ox button{min-height:110px;font-size:70px}}@media(min-width:900px){.wi{grid-template-columns:repeat(2,minmax(0,1fr))}.wi>img{max-height:56vh}.wi .ans:not(.ox){grid-template-columns:minmax(0,1fr)}.wi .ans button{min-height:clamp(56px,10vh,100px)}.wi .short{font-size:clamp(36px,5vw,72px)}}
 .vf{flex:1;width:100%;min-height:min(56vw,62vh);border:0;border-radius:10px;background:#000}dialog{width:min(1100px,94vw);border:8px solid var(--si);border-radius:0;padding:14px;background:#fff}dialog::backdrop{background:#1d1b3acc}
+.x2s{position:fixed;inset:0;z-index:9;display:grid;place-items:center;align-content:center;overflow:hidden;background:#d9362b;color:#fff;text-align:center;font-family:Jua,"Noto Sans KR",sans-serif;line-height:1.1}
+.x2s::before{content:'';position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(#e6594e 0 12deg,#d9362b 12deg 24deg);animation:x2r 16s linear infinite}
+.x2s>*{position:relative}.x2s b{font-weight:400;font-size:min(46vw,46vh);line-height:.95;color:#ffdb3d;text-shadow:0 .045em 0 #1d1b3a;animation:x2p .75s cubic-bezier(.2,1.5,.4,1) both,x2b 1s .8s ease-in-out infinite}
+.x2s h2{font-size:min(11vw,11vh);margin:0;animation:x2u .5s .35s ease-out both}.x2s p{font:600 min(5vw,4vh)/1.4 "Noto Sans KR",sans-serif;margin:.4em 16px 0;animation:x2u .5s .6s ease-out both}
+.x2s i{position:absolute;left:50%;top:44%;width:min(9vw,9vh);aspect-ratio:1;margin:calc(min(9vw,9vh)/-2);background:var(--k);clip-path:polygon(50% 0,63% 35%,100% 38%,71% 61%,81% 98%,50% 77%,19% 98%,29% 61%,0 38%,37% 35%);transform:rotate(var(--a)) translateY(calc(var(--r)*-1));animation:x2f 1.7s var(--d) ease-out both}
+.x2s .av{width:min(30vw,22vh);margin:0 auto;animation:hop .5s 5}
+@keyframes x2r{to{transform:rotate(360deg)}}@keyframes x2p{0%{transform:scale(0) rotate(-25deg)}60%{transform:scale(1.15) rotate(5deg)}}@keyframes x2b{50%{transform:scale(1.06)}}@keyframes x2u{0%{opacity:0;transform:translateY(40px)}}@keyframes x2f{0%{transform:rotate(var(--a)) translateY(0) scale(0);opacity:0}25%{opacity:1}100%{transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(200deg) scale(1)}}
+.x2{animation:x2b 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.x2s *,.x2s::before,.x2{animation:none!important}}
 #sdb{width:min(520px,94vw)}.sdr{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-top:1px solid var(--line);padding-block:14px}.sdr button{min-width:160px}.sdr [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.sdr label{white-space:nowrap;display:flex;flex:1 1 200px;align-items:center;gap:10px}.sdr input{border:0;padding:0;background:none;accent-color:var(--blue)}
 .make{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.make>*{display:grid;gap:4px;align-content:center;min-height:110px;border-radius:16px;padding:16px 20px;text-align:left;color:#fff;text-decoration:none;border:0;background:var(--blue);font-weight:400}.make b{font:400 26px/1.2 Jua,sans-serif}.make button{background:var(--teal)}details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:600px){.op,.make{grid-template-columns:minmax(0,1fr)}}
@@ -239,6 +248,7 @@ function Sound(key,def){
     click:t=>tone(900,t,.06,'sine',.22,sfx,1250),
     join:t=>['G5','C6'].forEach((n,i)=>bell(hz(n),t+i*.08,.3,.32,sfx)),
     start:t=>['C5','E5','G5','C6'].forEach((n,i)=>bell(hz(n),t+i*.09,.4,.36,sfx)),
+    double:t=>{['G4','C5','E5','G5','C6','E6'].forEach((n,i)=>bell(hz(n),t+i*.07,.35,.3,sfx));['C6','E6','G6'].forEach(n=>{bell(hz(n),t+.55,.9,.2,sfx);bell(hz(n),t+.8,.9,.14,sfx)});hiss(t+.55,.35,.12,5000,sfx)},
     tick:t=>tone(1050,t,.07,'square',.2,sfx),
     timeup:t=>[0,.16,.32].forEach(x=>tone(420,t+x,.13,'square',.2,sfx)),
     reveal:t=>['E5','G5','C6'].forEach((n,i)=>bell(hz(n),t+i*.07,.55,.32,sfx)),
@@ -265,6 +275,7 @@ function soundBox(S,music=true){
 
 /* ---------- 공통 ---------- */
 let user=null,mode=/^#teacher/.test(location.hash)?'host':'join',arm='',msg='',G={code:'',pub:null,players:{},score:{}},offs=[],tick=0;
+const X2MS=2800,x2Html=(pic='')=>`<div class="x2s" role="alert">${Array.from({length:14},(_,i)=>`<i style="--a:${i*15-97}deg;--r:${i%2?'44vmin':'62vmin'};--d:${.15+i%4*.09}s;--k:${i%3?'#ffdb3d':'#ffb3a8'}"></i>`).join('')}${pic}<b>×2</b><h2>점수 2배 문제!</h2><p>이번 문제를 맞히면 점수를 두 배로 받아요</p></div>`;
 const HOST=mode==='host',SND=HOST?Sound('sjq-snd',{bgm:true,fx:true,mv:.5,sv:.7}):Sound('sjq-snd-s',{bgm:false,fx:false,mv:.5,sv:.6});
 const music=()=>{if(HOST)SND.play(document.querySelector('dialog .vf')?'':{lobby:'lobby',open:'quiz',close:'quiz',rev:'lobby',rank:'lobby',end:'party'}[G.code&&G.pub?.state]||'')};
 const drop=()=>{offs.forEach(f=>f());offs=[];clearInterval(tick)};
@@ -351,9 +362,9 @@ function leaveHost(){drop();offAns?.();offAns=null;G={code:'',pub:null,players:{
 function attachHost(c){
   let pn=-1;  drop();G={code:c,pub:null,players:{},score:{}};
   offs=[B.on(gp('pub'),v=>{const o=G.pub;G.pub=v;if(!v){B.up({[tp('live')]:null});return}
-      if(o&&o.state!==v.state&&v.state!=='close'){const f={open:'start',rev:'reveal',rank:'rank',end:'fanfare'}[v.state];if(f)SND.fx(f)}music();
+      if(o&&o.state!==v.state&&v.state!=='close'){const f={x2:'double',open:'start',rev:'reveal',rank:'rank',end:'fanfare'}[v.state];if(f)SND.fx(f)}music();
       if(v.state==='open'&&(o?.qk!==v.qk||o?.state!=='open'))watch(v.qk);
-      if(v.state==='close'&&!working)reveal();host();clock()}),
+      if(v.state==='close'&&!working)reveal();if(v.state==='x2'&&!working&&live())ask(num(v.i));host();clock()}),
     B.on(gp('players'),v=>{const was=pn;G.players=v||{};pn=keys(G.players).length;if(was>=0&&pn>was)SND.fx('join');G.pub?.state==='open'?count():G.pub?.state==='lobby'&&$('names')?crowd():host()}),B.on(gp('score'),v=>{G.score=v||{};if(G.pub?.state!=='open')host()})];
 }
 function watch(qk){offAns?.();ansN=0;offAns=B.on(gp('ans/'+qk),v=>{const was=ansN;ansN=keys(v).filter(u=>G.players[u]).length;if(ansN>was)SND.fx('pop');count()})}
@@ -368,6 +379,7 @@ const create=()=>run(async()=>{
 });
 const ask=i=>run(async()=>{const q=liveQ()[i],s={type:q.type,q:q.q};if(q.type!=='short')s.opts=q.opts;else{s.len=[...q.a.split(',')[0]].length;s.hint=cho(q.a.split(',')[0])}
   if(q.img){const d=await getImg(q.img).catch(()=>null);if(d)s.img=d}
+  if(q.x2){await B.up({[gp('pub/state')]:'x2',[gp('pub/i')]:i});const g=G.code;await new Promise(r=>setTimeout(r,X2MS));if(!g||G.code!==g)return}
   await B.up({[gp('pub/state')]:'open',[gp('pub/i')]:i,[gp('pub/qk')]:'q'+i,[gp('pub/q')]:s,[gp('pub/x2')]:!!q.x2,[gp('pub/time')]:q.t??live().opt.time,[gp('pub/rev')]:null,[gp('pub/startAt')]:TS})});
 const goQ=i=>liveQ()[i].vid?run(()=>B.up({[gp('pub/state')]:'video',[gp('pub/i')]:i})):ask(i);
 const reveal=()=>run(async()=>{
@@ -383,7 +395,7 @@ const reveal=()=>run(async()=>{
   await B.up({...m,[gp('pub/state')]:'rev',[gp('pub/rev')]:{a:q.a,why:q.why||'',cnt,no:keys(G.players).length-keys(a).filter(u=>G.players[u]).length}});
 });
 const finish=()=>run(async()=>{
-  const done=G.pub.state==='lobby'?0:['open','close','video'].includes(G.pub.state)?num(G.pub.i):num(G.pub.i)+1;
+  const done=G.pub.state==='lobby'?0:['open','close','video','x2'].includes(G.pub.state)?num(G.pub.i):num(G.pub.i)+1;
   if(!done||!keys(G.players).length){await B.up({['games/'+G.code]:null,[tp('live')]:null,[tp('games/'+G.code)]:null});return}
   const qs=liveQ().slice(0,done),l=ranks();
   await B.up({[tp('results/'+G.code+'-'+num(G.pub.at))]:{title:live().quiz.title,code:G.code,at:TS,qs:qs.map(q=>({q:q.q,x2:!!q.x2})),players:l.map(x=>({name:x.name,av:avEnc(avDec(x.av,x.u)),s:x.s,ok:x.ok,r:x.r,p:qs.map((_,i)=>num(G.score[x.u]?.p?.['q'+i]))}))},[gp('pub/state')]:'end',[gp('pub/n')]:done});
@@ -424,6 +436,7 @@ function game(e,dm){
     <div class="row sp"><h2 id="pn"></h2><button class="go" id="go1" data-a="step">퀴즈 시작</button></div><p class="sub">이름을 누르면 내보낼 수 있어요.</p>${e}<div class="names" id="names"></div>`);crowd();
     try{const r=qrcode(0,'M');r.addData(joinUrl()+'?'+(DEMO?'demo&':'')+'code='+G.code);r.make();$('qr').innerHTML=r.createSvgTag({cellSize:6,margin:2,scalable:true})}catch{}return}
   const cur=liveQ()[i];
+  if(st==='x2'){if(!app.querySelector('.x2s'))app.innerHTML=x2Html();return}
   if(st==='video'){if($('vf')?.dataset.i===String(i)&&!msg){const f=app.querySelector('[data-a=finish]');if(f)f.textContent=arm==='fin'?'정말 끝낼까요?':'끝내기';return}
     page(top,`<div class="row sp"><h2>영상을 함께 봐요</h2>${outside(cur.vid)}</div>${frame(cur.vid)}${e}<div class="row sp"><span class="sub">문제를 시작하면 그때부터 시간이 흘러요.</span><button class="go" data-a="step">문제 시작</button></div>`);$('vf').dataset.i=i;return}
   const tag=p.x2?'<span class="x2">점수 2배</span>':'',L=ranks(),vb=cur?.vid?'<button data-a="vid">참고 영상</button>':'',pic=q?.img&&IMG.test(q.img)?`<div class="wi"><img src="${q.img}" alt="문제 그림">`:'',pend=pic?'</div>':'';
@@ -480,9 +493,10 @@ function attachMe(c){drop();was='';sessionStorage.setItem('sjq-code',c);G={code:
 function kicked(m){drop();sessionStorage.removeItem('sjq-code');G.code='';msg=m;joinForm()}
 function me(){
   const p=G.pub,my=G.players[user.uid];if(!p||!my)return;const st=p.state,q=p.q,L=ranks(),r=L.find(x=>x.u===user.uid),over=left()===0;
-  const s=JSON.stringify([st,p.qk,mine?.v,G.score[user.uid],over,st==='rank'||st==='end'?L:0,p.rev&&1]);if(s===sig)return;sig=s;const pre=was;was=st;if(pre&&pre!==st){if(st==='open')SND.fx('start');else if(st==='rev'){const k=p.qk;setTimeout(()=>{if(G.pub?.state==='rev'&&G.pub.qk===k)SND.fx(num(G.score[user.uid]?.p?.[k])?'correct':'wrong')},250)}else if(st==='end')SND.fx('fanfare')}if(st==='open'&&!mine||st==='end')avClose();
+  const s=JSON.stringify([st,p.qk,mine?.v,G.score[user.uid],over,st==='rank'||st==='end'?L:0,p.rev&&1]);if(s===sig)return;sig=s;const pre=was;was=st;if(pre&&pre!==st){if(st==='open')SND.fx('start');else if(st==='rev'){const k=p.qk;setTimeout(()=>{if(G.pub?.state==='rev'&&G.pub.qk===k)SND.fx(num(G.score[user.uid]?.p?.[k])?'correct':'wrong')},250)}else if(st==='end')SND.fx('fanfare')}if(st==='open'&&!mine||st==='end'||st==='x2')avClose();
   const face=m=>avatar(my.at,user.uid,m),top=`<span class="who"><span class="a1">${st==='end'||st==='open'&&!mine&&!over?face():avBtn(my.at)}</span><b class="j" style="font-size:22px">${E(my.name)}</b></span><span class="row">${sfxB()}<b class="j" style="font-size:22px">${r.s}점</b></span>`,tag=p.x2?'<span class="x2">점수 2배</span>':'';
   if(st==='lobby'){page('',`<div class="row sp"><h1 class="wait" style="font-size:32px">들어왔어요!</h1><p class="sub">선생님이 시작할 때까지 내 아바타를 꾸며 보세요.</p>${sfxB()}</div><p class="err" id="am" role="alert"></p><div class="mk" id="mk"></div>`);return maker()}
+  if(st==='x2'){SND.fx('double');app.innerHTML=x2Html(face('yes'));return}
   if(st==='video')return page(top,`<div class="mid"><h1>영상을 봐요!</h1><p>선생님 화면을 봐 주세요. 곧 문제가 나와요.</p></div>`);
   const pic=q?.img&&IMG.test(q.img)?`<div class="wi"><img src="${q.img}" alt="문제 그림">`:'';
   if(st==='open'&&!mine&&!over){page(top,`<div class="row sp"><span class="row">${num(p.i)+1}번 ${tag}</span><span id="tm" class="tm"></span></div><h2 class="q" style="font-size:clamp(22px,4vw,40px)">${E(q.q)}</h2>${pic}${q.type==='short'?`<form id="sf" style="margin-block:auto;display:grid;gap:12px"><p class="sub" style="text-align:center;font-size:18px">초성 힌트 <b class="j" style="font-size:30px">${E(q.hint)}</b></p><input id="sa" maxlength="30" autocomplete="off" aria-label="답 쓰기" style="font-size:28px;min-height:64px;text-align:center"><button class="go">제출하기</button></form>`:`<div class="ans ${E(q.type)}">${q.opts.map((t,j)=>`<button data-a="ans" data-j="${j}" style="--c:var(${q.type==='ox'?['--blue','--red'][j]:COL[j%4]})">${q.type==='ox'?E(t):`<i>${j+1}</i><span>${E(t)}</span>`}</button>`).join('')}</div>`}${pic?'</div>':''}<p class="err" id="ae" role="alert"></p>`);drawTm();return}
