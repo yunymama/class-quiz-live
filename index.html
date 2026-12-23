@@ -406,6 +406,9 @@ const isrc=x=>!x.img?'':IMG.test(x.img)?`src="${x.img}"`:`data-m="${E(x.img)}"`;
 const frame=v=>{const[a,t]=String(v).split(':');return`<iframe class="vf" id="vf" src="https://www.youtube-nocookie.com/embed/${E(a)}?rel=0${t?'&start='+num(t):''}" title="참고 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`};
 const outside=v=>`<a href="${E(ytUrl(v))}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">유튜브에서 열기</a>`;
 function showVid(v){const d=document.createElement('dialog');d.innerHTML=`<div class="row sp" style="margin-bottom:10px">${outside(v)}<button>닫기</button></div><div style="display:flex">${frame(v)}</div>`;d.querySelector('button').onclick=()=>d.close();d.onclose=()=>{d.remove();music()};document.body.append(d);d.showModal();music()}
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* 보기 섞기: OX와 단답형, 보기 번호를 말하는 문제는 그대로 두고 '모두 정답' 같은 보기는 제자리에 둔다 */
+const mixOpts=x=>{if(x.type!=='choice'||/([1-4]|[①-④])\s*번/.test(x.q+' '+(x.why||'')))return x;const fix=o=>/^(위|앞|보기).{0,8}(모두|전부|없)|모두 (정답|맞|해당|옳)|(해당|정답|답).{0,3}없/.test(o),m=shuf(x.opts.map((_,i)=>i).filter(i=>!fix(x.opts[i]))),n=x.opts.map((o,i)=>fix(o)?i:m.shift());return{...x,opts:n.map(i=>x.opts[i]),a:n.indexOf(x.a)}};
 const live=()=>T?.live, liveQ=()=>live().quiz.qs;
 function hostIn(){
   offT?.();const K=['quizzes','results','games','live'],V={};
@@ -430,7 +433,7 @@ function count(){const n=keys(G.players).length,e=$('cnt');if(e)e.textContent=`$
 function clock(){clearInterval(tick);if(G.pub?.state==='open'&&G.pub.time){let last=99;const f=()=>{const n=drawTm();if(n<last){if(last<99&&n<=5)SND.fx(n?'tick':'timeup');last=n}if(n===0&&mode==='host'&&B.now()-num(G.pub.startAt)>G.pub.time*1000+1200){clearInterval(tick);reveal()}};f();tick=setInterval(f,250)}}
 async function run(f){if(working)return;working=true;msg='';try{await f()}catch(e){msg=why(e)}working=false;host()}
 const create=()=>run(async()=>{
-  const q=T.quizzes[editId],opt={time:num($('o-time').value),bonus:$('o-bonus').value==='1'};let c;
+  const q0=T.quizzes[editId],q=$('o-mix').value==='1'?{...q0,qs:shuf(q0.qs).map(mixOpts)}:q0,opt={time:num($('o-time').value),bonus:$('o-bonus').value==='1'};let c;
   do c=String(1000+Math.random()*9000|0);while(await B.get('games/'+c+'/pub'));
   await B.up({['games/'+c+'/pub']:{host:user.uid,title:q.title,state:'lobby',n:q.qs.length,time:opt.time,at:TS}});
   await B.up({[tp('live')]:{code:c,quiz:q,opt},[tp('games/'+c)]:TS});editId='';
@@ -480,7 +483,7 @@ function host(){
 function setup(q,e){
   const t=$('o-time')?.value??'20',b=$('o-bonus')?.value??'1';
   page('<button data-a="back">목록으로</button>',`<h1 style="font-size:34px">${E(q.title)}</h1><div class="row" style="align-items:end"><label>제한시간<select id="o-time">${[['0','없음'],['10','10초'],['20','20초'],['30','30초'],['60','60초'],['90','90초']].map(([v,l])=>`<option value="${v}"${v===t?' selected':''}>${l}</option>`).join('')}</select></label>
-  <label>점수 방식<select id="o-bonus"><option value="1"${b==='1'?' selected':''}>정답 100점 + 빠르면 최대 100점</option><option value="0"${b==='0'?' selected':''}>정답 100점만</option></select></label><button class="go" data-a="create">수업 코드 만들기</button></div>${e}
+  <label>점수 방식<select id="o-bonus"><option value="1"${b==='1'?' selected':''}>정답 100점 + 빠르면 최대 100점</option><option value="0"${b==='0'?' selected':''}>정답 100점만</option></select></label><label>문제 섞기<select id="o-mix"><option value="0">섞지 않기</option><option value="1"${$('o-mix')?.value==='1'?' selected':''}>문제와 보기 섞기</option></select></label><button class="go" data-a="create">수업 코드 만들기</button></div>${e}
   <p class="sub">2배로 정한 문제는 받은 점수가 모두 두 배가 돼요. 제한시간이 없으면 빠르기 점수는 없어요.<br>문제마다 시간을 다르게 하려면 ‘시간’에 초를 쓰세요. 비워 두면 위의 제한시간을 따르고, 0이면 제한이 없어요.</p>
   <ul class="lst">${q.qs.map((x,i)=>`<li><div><strong>${i+1}. ${E(x.q)}</strong><span class="sub">${KIND[x.type]} · 정답 ${E(x.type==='short'?x.a:x.opts[x.a])}${x.img?' · 그림':''}${x.vid?' · 영상':''}</span></div>${secIn(x,i,'data-s="t"')}<button data-a="x2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button></li>`).join('')}</ul>`);
 }
