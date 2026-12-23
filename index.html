@@ -43,6 +43,7 @@ button.x2on{background:var(--red);border-color:var(--red);color:#fff}
 
 #ed>li{border-top:2px solid var(--si);padding-block:16px;display:grid;gap:10px}#ed,#ed ul{list-style:none;margin:0;padding:0}#ed textarea{resize:vertical;field-sizing:content}#ed .qq{font-size:18px;font-weight:600}
 .op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.op>div{display:flex;gap:8px;align-items:center}.op input[type=radio]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--ok)}.op>div:has(:checked) input[type=text]{border-color:var(--ok);background:#e9f7ee}
+.sec{display:flex;align-items:center;gap:6px}.sec input{width:76px;padding:4px 8px}
 .make{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.make>*{display:grid;gap:4px;align-content:center;min-height:110px;border-radius:16px;padding:16px 20px;text-align:left;color:#fff;text-decoration:none;border:0;background:var(--blue);font-weight:400}.make b{font:400 26px/1.2 Jua,sans-serif}.make button{background:var(--teal)}details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:600px){.op,.make{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><div id="app"><section class="scr"><p class="mid">불러오는 중이에요.</p></section></div>
@@ -55,6 +56,8 @@ const par=new URLSearchParams(location.search),DEMO=par.has('demo'),TS={'.sv':'t
 const KIND={choice:'객관식',ox:'OX',short:'단답형'},COL=['--red','--blue','--teal','--pur'],BASE=100,BONUS=100;
 const uid6=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const num=x=>+x||0, vals=o=>Object.values(o||{}), keys=o=>Object.keys(o||{});
+const sec=v=>{if(v===''||v==null)return null;const n=Math.round(+v);return Number.isFinite(n)?n<=0?0:Math.min(600,Math.max(5,n)):null};
+const secIn=(x,i,f)=>`<label class="sec">시간 <input type="number" min="0" max="600" inputmode="numeric" placeholder="기본" aria-label="${i+1}번 제한시간(초)" ${f} data-n="${i}" value="${E(x.t??'')}"> 초</label>`;
 const norm=s=>String(s).toLowerCase().replace(/[\s.!?~'"·-]/g,'');
 const cho=s=>[...s].map(c=>{const n=c.charCodeAt(0)-0xac00;return n>=0&&n<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[n/588|0]:c===' '?' ':'○'}).join('');
 
@@ -107,13 +110,15 @@ async function fromLink(){const m=/^#teacher&q=([\w-]+)$/.exec(location.hash);if
 function editor(){
   page('<button data-a="edx">'+(arm==='edx'?'저장하지 않고 나갈까요?':'목록으로')+'</button><button class="go" data-a="save">저장하고 수업 준비</button>',`${D.got?'<p class="why">만들기 웹앱에서 퀴즈를 가져왔어요. 확인하고 저장해 주세요.</p>':''}<p class="err" id="em" role="alert">${E(msg)}</p>
   <label>퀴즈 제목<input id="et" maxlength="80" value="${E(D.title)}" style="font:400 26px/1.2 Jua,sans-serif"></label>
-  <ol id="ed">${D.qs.map((x,i)=>`<li><div class="row sp"><b class="j" style="font-size:24px;color:var(--blue)">${i+1}. ${KIND[x.type]}</b><span class="row"><button data-a="eup" data-n="${i}" aria-label="${i+1}번 위로"${i?'':' disabled'}>위로</button><button data-a="edn" data-n="${i}" aria-label="${i+1}번 아래로"${i<D.qs.length-1?'':' disabled'}>아래로</button><button data-a="ex2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button><button data-a="erm" data-n="${i}">빼기</button></span></div>
+  <p class="sub">시간을 비워 두면 수업 준비에서 고른 제한시간을 따르고, 0이면 제한이 없어요.</p>
+  <ol id="ed">${D.qs.map((x,i)=>`<li><div class="row sp"><b class="j" style="font-size:24px;color:var(--blue)">${i+1}. ${KIND[x.type]}</b><span class="row"><button data-a="eup" data-n="${i}" aria-label="${i+1}번 위로"${i?'':' disabled'}>위로</button><button data-a="edn" data-n="${i}" aria-label="${i+1}번 아래로"${i<D.qs.length-1?'':' disabled'}>아래로</button><button data-a="ex2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button>${secIn(x,i,'data-f="t"')}<button data-a="erm" data-n="${i}">빼기</button></span></div>
    <textarea class="qq" id="q${i}" rows="1" maxlength="500" data-f="q" data-n="${i}" aria-label="${i+1}번 문제" placeholder="문제를 써 주세요">${E(x.q)}</textarea>
    ${x.type==='short'?`<label>정답<input type="text" maxlength="30" data-f="a" data-n="${i}" value="${E(x.a)}" placeholder="여러 개면 쉼표로 나눠 주세요"></label>`:`<div class="op" role="radiogroup" aria-label="${i+1}번 정답 고르기">${x.opts.map((t,j)=>`<div><input type="radio" name="r${i}" id="r${i}-${j}" data-f="r" data-n="${i}" data-j="${j}" aria-label="보기 ${j+1} 정답"${x.a===j?' checked':''}>${x.type==='ox'?`<label for="r${i}-${j}" class="j" style="font-size:26px">${E(t)}</label>`:`<input type="text" maxlength="200" data-f="o" data-n="${i}" data-j="${j}" aria-label="보기 ${j+1}" placeholder="보기 ${j+1}" value="${E(t)}">`}</div>`).join('')}</div>`}
    <label>해설 (안 써도 돼요)<textarea rows="1" maxlength="800" data-f="why" data-n="${i}" style="font-weight:400">${E(x.why)}</textarea></label></li>`).join('')}</ol>
   <div class="row" style="border-top:2px solid var(--si);padding-top:16px"><b>문제 추가</b>${keys(KIND).map(k=>`<button data-a="eadd" data-k="${k}">${KIND[k]}</button>`).join('')}</div>`);
 }
-app.addEventListener('input',e=>{if(!D||!$('ed'))return;const t=e.target,d=t.dataset;if(t.id==='et')D.title=t.value;else{const x=D.qs[d.n];if(!x)return;if(d.f==='r')x.a=+d.j;else if(d.f==='o')x.opts[d.j]=t.value;else if(d.f)x[d.f]=t.value}keepD()});
+app.addEventListener('input',e=>{if(!D||!$('ed'))return;const t=e.target,d=t.dataset;if(t.id==='et')D.title=t.value;else{const x=D.qs[d.n];if(!x)return;if(d.f==='t')x.t=sec(t.value);else if(d.f==='r')x.a=+d.j;else if(d.f==='o')x.opts[d.j]=t.value;else if(d.f)x[d.f]=t.value}keepD()});
+app.addEventListener('change',e=>{const d=e.target.dataset;if(d.f==='t'&&D)e.target.value=D.qs[d.n].t??'';else if(d.s==='t'){const v=sec(e.target.value);e.target.value=v??'';T.quizzes[editId].qs[d.n].t=v;quiet=true;setTimeout(()=>quiet=false,500);B.up({[tp(`quizzes/${editId}/qs/${d.n}/t`)]:v}).catch(x=>{msg=why(x);host()})}});
 function save(){
   if(!D.qs.length)return $('em').textContent='문제를 하나 이상 넣어 주세요.';
   const b=D.qs.findIndex(x=>!x.q.trim()||(x.type==='short'?!x.a.trim():x.opts.some(o=>!o.trim())));
@@ -123,14 +128,14 @@ function save(){
 }
 
 /* ---------- 선생님 ---------- */
-let T=null,editId='',resId='',ansN=0,working=false,offAns=null,offT=null;
+let T=null,editId='',resId='',ansN=0,working=false,quiet=false,offAns=null,offT=null;
 const tp=p=>'teachers/'+user.uid+'/'+p,gp=p=>'games/'+G.code+'/'+p;
 const live=()=>T?.live, liveQ=()=>live().quiz.qs;
 function hostIn(){
   offT?.();offT=B.on('teachers/'+user.uid,async v=>{
     const first=!T;T=v||{};
     if(first)for(const c of keys(T.games))if(c!==T.live?.code&&Date.now()-num(T.games[c])>864e5)B.up({['games/'+c]:null,[tp('games/'+c)]:null}).catch(()=>{});
-    if(T.live&&G.code!==T.live.code)attachHost(T.live.code);else if(!T.live&&G.code)leaveHost();else if(!T.live)host();
+    if(T.live&&G.code!==T.live.code)attachHost(T.live.code);else if(!T.live&&G.code)leaveHost();else if(!T.live&&!quiet)host();
   },e=>{msg=why(e);T={};host()});
 }
 function leaveHost(){drop();offAns?.();offAns=null;G={code:'',pub:null,players:{},score:{}};host()}
@@ -152,15 +157,15 @@ const create=()=>run(async()=>{
   await B.up({[tp('live')]:{code:c,quiz:q,opt},[tp('games/'+c)]:TS});editId='';
 });
 const ask=i=>run(async()=>{const q=liveQ()[i],s={type:q.type,q:q.q};if(q.type!=='short')s.opts=q.opts;else{s.len=[...q.a.split(',')[0]].length;s.hint=cho(q.a.split(',')[0])}
-  await B.up({[gp('pub/state')]:'open',[gp('pub/i')]:i,[gp('pub/qk')]:'q'+i,[gp('pub/q')]:s,[gp('pub/x2')]:!!q.x2,[gp('pub/rev')]:null,[gp('pub/startAt')]:TS})});
+  await B.up({[gp('pub/state')]:'open',[gp('pub/i')]:i,[gp('pub/qk')]:'q'+i,[gp('pub/q')]:s,[gp('pub/x2')]:!!q.x2,[gp('pub/time')]:q.t??live().opt.time,[gp('pub/rev')]:null,[gp('pub/startAt')]:TS})});
 const reveal=()=>run(async()=>{
   const i=num(G.pub.i),qk='q'+i,q=liveQ()[i],o=live().opt;if(!['open','close'].includes(G.pub.state))return;
   if(G.pub.state==='open')await B.up({[gp('pub/state')]:'close'});
   const a=await B.get(gp('ans/'+qk))||{},cnt=q.type==='short'?[0,0]:q.opts.map(()=>0),m={};
-  const start=num((await B.get(gp('pub/startAt'))));
+  const lim=num(q.t??o.time),start=num((await B.get(gp('pub/startAt'))));
   for(const u of keys(G.players)){
     const x=a[u];let ok=false;if(x){ok=q.type==='short'?q.a.split(',').some(t=>norm(t)&&norm(t)===norm(x.v)):x.v===q.a;if(q.type==='short')cnt[ok?0:1]++;else if(x.v in cnt)cnt[x.v]++}
-    let p=ok?BASE:0;if(ok&&o.bonus&&o.time)p+=Math.round(BONUS*Math.max(0,1-(x.t-start)/(o.time*1000)));if(q.x2)p*=2;
+    let p=ok?BASE:0;if(ok&&o.bonus&&lim)p+=Math.round(BONUS*Math.min(1,Math.max(0,1-(x.t-start)/(lim*1000))));if(q.x2)p*=2;
     const old={...(G.score[u]?.p||{}),[qk]:p};m[gp('score/'+u)]={p:old,s:vals(old).reduce((x,y)=>x+num(y),0),ok:vals(old).filter(y=>y>0).length};
   }
   await B.up({...m,[gp('pub/state')]:'rev',[gp('pub/rev')]:{a:q.a,why:q.why||'',cnt,no:keys(G.players).length-keys(a).filter(u=>G.players[u]).length}});
@@ -193,8 +198,8 @@ function setup(q,e){
   const t=$('o-time')?.value??'20',b=$('o-bonus')?.value??'1';
   page('<button data-a="back">목록으로</button>',`<h1 style="font-size:34px">${E(q.title)}</h1><div class="row" style="align-items:end"><label>제한시간<select id="o-time">${[['0','없음'],['10','10초'],['20','20초'],['30','30초'],['60','60초'],['90','90초']].map(([v,l])=>`<option value="${v}"${v===t?' selected':''}>${l}</option>`).join('')}</select></label>
   <label>점수 방식<select id="o-bonus"><option value="1"${b==='1'?' selected':''}>정답 100점 + 빠르면 최대 100점</option><option value="0"${b==='0'?' selected':''}>정답 100점만</option></select></label><button class="go" data-a="create">수업 코드 만들기</button></div>${e}
-  <p class="sub">2배로 정한 문제는 받은 점수가 모두 두 배가 돼요. 제한시간이 없으면 빠르기 점수는 없어요.</p>
-  <ul class="lst">${q.qs.map((x,i)=>`<li><div><strong>${i+1}. ${E(x.q)}</strong><span class="sub">${KIND[x.type]} · 정답 ${E(x.type==='short'?x.a:x.opts[x.a])}</span></div><button data-a="x2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button></li>`).join('')}</ul>`);
+  <p class="sub">2배로 정한 문제는 받은 점수가 모두 두 배가 돼요. 제한시간이 없으면 빠르기 점수는 없어요.<br>문제마다 시간을 다르게 하려면 ‘시간’에 초를 쓰세요. 비워 두면 위의 제한시간을 따르고, 0이면 제한이 없어요.</p>
+  <ul class="lst">${q.qs.map((x,i)=>`<li><div><strong>${i+1}. ${E(x.q)}</strong><span class="sub">${KIND[x.type]} · 정답 ${E(x.type==='short'?x.a:x.opts[x.a])}</span></div>${secIn(x,i,'data-s="t"')}<button data-a="x2" data-n="${i}" aria-pressed="${!!x.x2}" class="${x.x2?'x2on':''}">${x.x2?'점수 2배':'기본 점수'}</button></li>`).join('')}</ul>`);
 }
 function game(e,dm){
   const p=G.pub,n=keys(G.players).length,i=num(p.i),q=p.q,st=p.state;
@@ -215,7 +220,7 @@ function csv(r){const c=v=>{v=String(v);if(/^[=+\-@\t]/.test(v))v="'"+v;return'"
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='퀴즈 점수 '+new Date(num(r.at)).toLocaleDateString('sv')+'.csv';a.click()}
 function imp(t){let o;try{o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch{}
   const s=(x,n)=>String(x??'').trim().slice(0,n);
-  const qs=(Array.isArray(o?.qs)?o.qs:[]).map(x=>{const b={type:x.type,q:s(x.q,500),why:s(x.why,800),x2:!!x.x2};if(!b.q)return null;
+  const qs=(Array.isArray(o?.qs)?o.qs:[]).map(x=>{const b={type:x.type,q:s(x.q,500),why:s(x.why,800),x2:!!x.x2},t=sec(x.t);if(t!==null)b.t=t;if(!b.q)return null;
     if(x.type==='short'){b.a=s(x.a,30);return b.a?b:null}
     if(!['choice','ox'].includes(x.type)||!Array.isArray(x.opts)||x.opts.length<2||x.opts.length>4||!(x.a>=0&&x.a<x.opts.length))return null;return{...b,opts:x.opts.map(y=>s(y,200)),a:+x.a}}).filter(Boolean).slice(0,50);
   return qs.length?{title:s(o.title,80)||'제목 없는 퀴즈',qs,at:TS}:null}
