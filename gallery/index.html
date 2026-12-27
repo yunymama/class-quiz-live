@@ -53,13 +53,13 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .ico{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;transition:transform .15s}.ico svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .th:hover .ico{background:var(--yel);transform:scale(1.14)}.th.busy::after{content:"가져오는 중…";position:absolute;inset:0;display:grid;place-items:center;background:#ffffffd9;font-weight:600}.th:disabled{opacity:1}
 .cc{-webkit-user-select:text;user-select:text;cursor:auto;border-top:2px solid var(--line);padding-top:8px;display:grid;gap:7px;margin-top:-4px}
-.cs{list-style:none;margin:0;padding:0;max-height:128px;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:5px;font-size:14px;line-height:1.4}
+.cs{list-style:none;margin:0;padding:0;max-height:150px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;overflow-wrap:anywhere;scrollbar-width:thin;font-size:14px;line-height:1.4}
 .emo{flex:none;display:block}.cs li{display:flex;gap:6px;align-items:flex-start}.cs li>span{flex:1}.cs .emo{margin:-3px 0}
-.mini{min-height:30px;width:30px;padding:0;border:0;border-radius:8px;background:none}.mini svg{width:16px;height:16px;fill:none;stroke:var(--sub);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.mini:hover{background:var(--pale)}.ctl{display:flex;margin:-5px -4px -5px 0;flex:none}
+.mini{min-height:30px;width:30px;padding:0;border:0;border-radius:8px;background:none}.mini svg{width:16px;height:16px;fill:none;stroke:var(--sub);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.mini:hover{background:var(--pale)}.ctl{display:flex;margin:-5px 0;flex:none}
 .ib{padding:0!important;width:44px;min-height:44px;border-color:var(--line);border-style:dashed}.ib.on{border-style:solid;border-color:var(--ink)}
 .pop{position:fixed;z-index:20;margin:0;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:10px;width:min(284px,calc(100vw - 16px));box-shadow:0 14px 34px #2d1b3d55;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .pop button{display:grid;justify-items:center;align-content:start;gap:2px;min-height:68px;padding:5px 1px;border-color:#0000;border-radius:12px;font-size:12px;line-height:1.2;font-weight:600}.pop button .emo{transition:transform .15s}.pop button:hover .emo{transform:scale(1.18) rotate(-6deg)}.pop [aria-pressed=true]{background:var(--yel)}.pop .no{grid-column:1/-1;min-height:40px;align-content:center;font-size:14px}
-.cf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px;align-items:start}.cf textarea{min-height:44px;height:44px;max-height:132px;padding:9px 11px;border-radius:9px;line-height:1.45;resize:none;overflow-y:auto}.cc .err{font-size:13px}
+.cf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px;align-items:start}.cf textarea{min-height:44px;height:44px;max-height:132px;padding:9px 11px;border-radius:9px;line-height:1.45;resize:none;overflow-x:hidden;overflow-y:auto;overflow-wrap:anywhere}.cc .err{font-size:13px}
 [data-h]{cursor:grab}.sorting,.sorting *{cursor:grabbing!important}.sorting.sct-on .wall,.sorting.sct-on .sech button{display:none}.lifted{opacity:.3}
 .sghost{position:fixed;left:0;top:0;z-index:9;margin:0!important;pointer-events:none;box-shadow:0 12px 24px #2d1b3d66}li.sghost{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px;list-style:none;background:#fff;border-radius:10px}li.sghost button{padding-inline:10px}.sorting{-webkit-user-select:none;user-select:none}.sghost.sec{background:#fff;border-radius:20px;padding:7px 18px}
 .grip{touch-action:none;border-color:#0000;background:none;padding:4px 8px!important}.grip svg{width:18px;height:22px;fill:var(--sub)}
@@ -86,7 +86,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .mov .card{cursor:grab}.held .card{opacity:.25;transform:none}
 .ghost{position:fixed;z-index:9;pointer-events:none;left:0;top:0;margin:0;list-style:none;cursor:grabbing}.ghost .card{transform:rotate(-3deg);box-shadow:0 18px 30px #2d1b3d66}
 .dragging,.dragging *{cursor:grabbing!important}
-.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.bgs button{display:grid;grid-template-columns:100%;text-align:center;gap:6px;padding:6px 6px 8px}.bgs i{display:block;height:74px;border-radius:7px;background:var(--wall) center/cover}.bgs [aria-pressed=true]{outline:4px solid var(--red)}
+.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.bgs button{display:grid;grid-template-columns:100%;text-align:center;gap:6px;padding:6px 6px 8px}.bgs i{display:block;height:74px;border-radius:7px;background:var(--wall) center/cover}.bgs [aria-pressed=true]{outline:4px solid var(--red)}.bgs>div{position:relative}.bgs>div>button:first-child{width:100%}.bgs .del{position:absolute;right:10px;top:10px;min-height:32px;padding:2px 8px;font-size:13px;border-radius:9px;display:block}
 /* 세로 칸 보기 */
 .cols #app{max-width:none;padding-bottom:12px}.cols #wall{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;overscroll-behavior-x:contain;margin:14px -20px 0;padding:2px 20px 10px;height:var(--wh,80vh)}
 .cols #tabs{display:none}.cols .tools{margin-bottom:0}.cols .top h1{font-size:clamp(28px,3.4vw,40px)}
@@ -119,7 +119,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 </style>
 <div id="bg"></div><main id="app"><p class="j" style="font-size:24px;text-align:center;margin-top:20vh">게시판을 여는 중이에요…</p></main>
 <style>
-dialog{border:0;border-radius:18px;padding:24px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:#fff}
+dialog{overflow-wrap:anywhere;border:0;border-radius:18px;padding:24px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:#fff}
 dialog::backdrop{background:#2d1b3dbf}
 dialog.wide{width:min(940px,calc(100vw - 24px))}
 dialog form,.dv{display:grid;gap:16px}
@@ -354,7 +354,7 @@ function pick(f){
   $('fi').innerHTML=`${im}<p><b>${E(f.name)}</b></p><p class="sub">${mb(f.size)} · 다시 누르면 바꿀 수 있어요</p>`;
   if(!$('title').value)$('title').value=f.name.replace(/\.[^.]+$/,'').slice(0,40);
 }
-const canvas=(b,m)=>{const k=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,b.width*k|0);c.height=Math.max(1,b.height*k|0);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);return c};
+const canvas=(b,m)=>{const k=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,b.width*k|0);c.height=Math.max(1,b.height*k|0);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b.__i||b,0,0,c.width,c.height);return c};
 /* 그림은 목록용 작은 그림을 만들고, 1.5MB가 넘으면 원본도 줄인다 */
 async function image(f){
   let b;try{b=await createImageBitmap(f)}catch{return{f,name:f.name}}
@@ -534,15 +534,32 @@ function paint(v){
   $('bg').style.backgroundImage=im||'';document.body.classList.toggle('im',!!im);
   dlg.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===v));
 }
-function backdrop(){
-  open(`<div class="dv">${head('배경 바꾸기')}<div class="bgs"><button data-bg=""><i></i>기본 분홍</button>${Object.entries(PRE).map(([k,x])=>`<button data-bg="p:${k}"><i id="b-${k}"></i>${x[0]}</button>`).join('')}</div><div><span class="lab">내 사진이나 그림</span><div class="drop"><p class="j" style="font-size:20px" id="bw">눌러서 그림 고르기</p><p class="sub">가로로 긴 그림이 잘 어울려요. 이 게시판에 들어온 모두에게 보여요.</p><input id="bf" type="file" accept="image/*" aria-label="배경 그림 고르기"></div></div><p class="err" role="alert"></p></div>`);
+/* 올린 배경은 선생님 계정에 보관한다: teachers/<uid>/gallery/bgs/<id>={t:작은 그림,at}, use/<게시판>=<id>, 원본은 galleryBg/<id> */
+const MAXBG=20;
+async function backdrop(){
+  open(`<div class="dv">${head('배경 바꾸기')}<div class="bgs"><button data-bg=""><i></i>기본 분홍</button>${Object.entries(PRE).map(([k,x])=>`<button data-bg="p:${k}"><i id="b-${k}"></i>${x[0]}</button>`).join('')}</div><div><span class="lab">내가 올린 배경</span><div class="bgs" id="mb" style="margin-top:6px"><p class="sub" style="grid-column:1/-1">불러오는 중이에요…</p></div></div><div><span class="lab">새 배경 올리기</span><div class="drop"><p class="j" style="font-size:20px" id="bw">눌러서 그림 고르기</p><p class="sub">가로로 긴 그림이 잘 어울려요. 올린 배경은 보관되어 다른 게시판에서도 쓸 수 있어요.</p><input id="bf" type="file" accept="image/*" aria-label="배경 그림 고르기"></div></div><p class="err" id="be" role="alert"></p></div>`);
   for(const k in PRE)$('b-'+k).style.backgroundImage=PRE[k][1];paint(bg);
-  const er=dlg.querySelector('.err'),save=async v=>{er.textContent='';try{await slow(B.up({['boards/'+code+'/bg']:v||null}))}catch(e){er.textContent=/permission/i.test(e?.code+' '+e?.message)?'새 데이터베이스 규칙이 아직 게시되지 않아서 저장할 수 없어요.':why(e)}};
-  dlg.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>save(b.dataset.bg));
-  $('bf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const w=$('bw');w.textContent='배경을 바꾸는 중이에요…';let b;
-    try{b=await createImageBitmap(f)}catch{w.textContent='눌러서 그림 고르기';e.target.value='';return er.textContent='이 그림은 열 수 없어요. JPG나 PNG 파일로 골라 주세요.'}
+  const c=code,T='teachers/'+me().uid+'/',box=$('mb');let L={bgs:{},use:{}},on=true;const live=()=>dlg.open&&$('mb')===box,er=m=>{if(live())$('be').textContent=m};
+  const JPG=/^data:image\/jpeg;base64,[\w+\/=]+$/;
+  const show=()=>{if(!live())return;const l=Object.entries(L.bgs||{}).sort((a,b)=>b[1].at-a[1].at),cur=/^data:/.test(bg)?L.use?.[c]:'';
+    box.innerHTML=l.map(([k,x],i)=>`<div><button data-m="${E(k)}" aria-pressed="${k===cur}"><i></i>내 배경 ${l.length-i}</button><button class="del" data-x="${E(k)}" aria-label="내 배경 ${l.length-i} 지우기">지우기</button></div>`).join('')||'<p class="sub" style="grid-column:1/-1">아직 올린 배경이 없어요.</p>';
+    box.querySelectorAll('[data-m]').forEach(b=>{const t=L.bgs[b.dataset.m].t;if(JPG.test(t))b.firstChild.style.backgroundImage=`url("${t}")`})};
+  const save=async m=>{er('');try{await slow(B.up(m));return true}catch(e){er(why(e))}};
+  const small=async u=>{const i=new Image();i.src=u;await i.decode();for(let m=320;;m*=.8){const t=canvas({width:i.naturalWidth,height:i.naturalHeight,__i:i},m).toDataURL('image/jpeg',.7);if(t.length<3e4)return t}};
+  /* 보관함에 넣기. 게시판에도 바로 쓰려면 use=true */
+  const keepBg=async(u,use)=>{const id=Date.now().toString(36)+rid(4),x={t:await small(u),at:Date.now()};if(await save({[T+'galleryBg/'+id]:u,[T+'gallery/bgs/'+id]:x,[T+'gallery/use/'+c]:id,...(use?{['boards/'+c+'/bg']:u}:{})})){(L.bgs??={})[id]=x;(L.use??={})[c]=id;show();return true}};
+  dlg.querySelectorAll('[data-bg]').forEach(b=>b.onclick=async()=>{if(await save({['boards/'+c+'/bg']:b.dataset.bg||null}))show()});
+  box.onclick=async e=>{const m=e.target.closest('[data-m]')?.dataset.m,x=e.target.closest('[data-x]');if(!on)return;
+    if(x){if(!x.dataset.ok){x.dataset.ok=1;x.textContent='정말 지우기';return}const id=x.dataset.x;on=false;if(await save({[T+'gallery/bgs/'+id]:null,[T+'galleryBg/'+id]:null})){delete L.bgs[id];show()}on=true}
+    else if(m){on=false;er('');try{const u=await slow(B.get(T+'galleryBg/'+m));if(!JPG.test(u||''))throw'이 배경을 찾지 못했어요. 지우고 다시 올려 주세요.';if(await save({['boards/'+c+'/bg']:u,[T+'gallery/use/'+c]:m})){(L.use??={})[c]=m;show()}}catch(z){er(why(z))}on=true}};
+  $('bf').onchange=async e=>{const inp=e.target,f=inp.files[0];if(!f)return;er('');if(Object.keys(L.bgs||{}).length>=MAXBG){inp.value='';return er(`배경은 ${MAXBG}개까지 보관할 수 있어요. 안 쓰는 배경을 지운 다음 올려 주세요.`)}
+    const w=$('bw');w.textContent='배경을 올리는 중이에요…';let b;const done=()=>{w.textContent='눌러서 그림 고르기';inp.value=''};
+    try{b=await createImageBitmap(f)}catch{done();return er('이 그림은 열 수 없어요. JPG나 PNG 파일로 골라 주세요.')}
     let u;for(let m=1920,q=.8;;m*=.85,q=Math.max(.5,q-.05)){u=canvas(b,m).toDataURL('image/jpeg',q);if(u.length<6e5)break}
-    await save(u);if($('bw')){$('bw').textContent='눌러서 그림 고르기';e.target.value=''}};
+    try{await keepBg(u,true)}catch(z){er(why(z))}done()};
+  try{L=await slow(B.get(T+'gallery'),20000)||L;show();
+    /* 보관 기능이 생기기 전에 올려서 지금 쓰고 있는 배경도 한 번 보관한다 */
+    if(JPG.test(bg)&&!L.use?.[c]&&code===c&&Object.keys(L.bgs||{}).length<MAXBG)await keepBg(bg,false)}catch(z){box.innerHTML='';er(why(z))}
 }
 
 /* ---------- 보기 형식 고르기 (선생님) ---------- */
