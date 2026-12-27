@@ -45,9 +45,13 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .wall li::after{content:"";position:absolute;top:-24px;left:50%;margin-left:-7px;width:14px;height:36px;border-radius:4px 4px 7px 7px;background:linear-gradient(#0000 14px,#a9640f 14px 17px,#0000 17px),#f5b031;border:2px solid var(--ink)}
 .card{display:flex;flex-direction:column;gap:12px;width:100%;height:100%;background:#fff;border:0;border-radius:4px;padding:12px 12px 14px;box-shadow:0 7px 0 var(--wall2);transition:transform .2s;transform-origin:50% -14px;font-weight:400}
 .open,.open:hover{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;flex:1;text-align:left;background:none;border:0;border-radius:4px;padding:0;font-weight:400}
+.pic .fit{object-fit:contain}
+.deckbox{width:100%;display:grid;justify-items:center;background:var(--pale)}.deck{width:min(100%,calc(60vh*var(--r,1.78)));min-height:160px;overflow:hidden}
+.pages{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px}.pages b{min-width:64px;text-align:center}
+.deckbox:fullscreen{align-content:center;background:var(--ink)}.deckbox:fullscreen .deck{width:min(100vw,calc((100vh - 74px)*var(--r,1.78)))}.deckbox:fullscreen b{color:#fff}
 .act{width:100%;gap:7px;padding:6px 8px;border-radius:9px}.act svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.sec{font-size:27px;margin:30px 0 6px;display:flex;align-items:baseline;gap:8px;width:fit-content}.sec small{font:600 15px "Noto Sans KR",sans-serif}.im .sec{background:#fff;border-radius:20px;padding:7px 18px}
-.wall:empty{display:block;margin-top:14px;border:3px dashed var(--ink);border-radius:12px;padding:22px;text-align:center;background:#ffffff80}.wall:empty::before{content:"아직 작품이 없어요. 여기로 끌어다 놓을 수 있어요."}
+.sech{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:30px 0 6px}.sech button{border-radius:24px;border-color:var(--red);color:var(--red);padding:6px 16px}.sec{font-size:27px;display:flex;align-items:baseline;gap:8px;width:fit-content}.sec small{font:600 15px "Noto Sans KR",sans-serif}.im .sec{background:#fff;border-radius:20px;padding:7px 18px}
+.wall:empty{display:block;margin-top:14px;border:3px dashed var(--ink);border-radius:12px;padding:22px;text-align:center;background:#ffffff80}.wall:empty::before{content:attr(data-e)}
 .card:hover{background:#fff;transform:rotate(-1.6deg)}
 .pic{display:grid;place-items:center;aspect-ratio:4/3;background:var(--pale);overflow:hidden;position:relative}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -150,7 +154,7 @@ function demoB(){
     a:{uid:'x',nick:'반짝이는 수달',title:'2027 연하장',cat:'c2',desc:'파워포인트로 해돋이를 그렸어요.',kind:'file',name:'연하장.svg',size:900,thumb:card,at:n-H*.3},
     b:{uid:'x',nick:'용감한 토끼',title:'눈사람 피하기 게임',cat:'c1',desc:'방향키로 움직여요!',kind:'link',url:'https://playentry.org/',at:n-H},
     c:{uid:'x',nick:'꿈꾸는 돌고래',title:'제주 바다 그림',cat:'c3',kind:'file',name:'바다.svg',size:900,thumb:sea,at:n-H*2},
-    d:{uid:'x',nick:'딸기맛 푸딩',title:'우리 동네 소개',cat:'c2',desc:'발표할 때 쓴 자료예요.',kind:'file',name:'우리 동네 소개.pptx',size:2400000,at:n-H*26}},comments:{b:{k1:{uid:'x',nick:'반짝이는 수달',text:'눈사람이 점점 빨라져서 재미있어요!',at:n-H*.6},k2:{uid:'x',nick:'꿈꾸는 돌고래',text:'나는 30점까지 갔어.',at:n-H*.4}},c:{k3:{uid:'x',nick:'딸기맛 푸딩',text:'물고기 색이 예뻐요.',at:n-H}}}}},boardTeachers:{t:{SAMPLE:'우리반 작품 게시판'}},boardGroups:{t:{names:{g1:{name:'화요일 방과후',n:1},g2:{name:'목요일 방과후',n:2}},of:{SAMPLE:'g1'}}}};
+    d:{uid:'x',nick:'딸기맛 푸딩',title:'우리 동네 소개',cat:'c2',desc:'발표할 때 쓴 자료예요.',kind:'file',name:'우리 동네 소개.pptx',size:39288,at:n-H*26}},comments:{b:{k1:{uid:'x',nick:'반짝이는 수달',text:'눈사람이 점점 빨라져서 재미있어요!',at:n-H*.6},k2:{uid:'x',nick:'꿈꾸는 돌고래',text:'나는 30점까지 갔어.',at:n-H*.4}},c:{k3:{uid:'x',nick:'딸기맛 푸딩',text:'물고기 색이 예뻐요.',at:n-H}}}}},boardTeachers:{t:{SAMPLE:'우리반 작품 게시판'}},boardGroups:{t:{names:{g1:{name:'화요일 방과후',n:1},g2:{name:'목요일 방과후',n:2}},of:{SAMPLE:'g1'}}}};
   const L=new Set(),at=p=>p.split('/').reduce((o,k)=>o?.[k],D)??null,cp=v=>v===null?null:JSON.parse(JSON.stringify(v));let u={uid:'s',teacher:false};
   return{user:()=>u,student:async()=>u,teacher:async()=>u={uid:'t',teacher:true},out:async()=>{u={uid:'s',teacher:false}},
     on(p,f){const g=()=>f(cp(at(p)));L.add(g);setTimeout(g,0);return()=>L.delete(g)},get:async p=>cp(at(p)),
@@ -186,10 +190,11 @@ function ask(t,msg,yes,fn){
 const ytId=u=>/^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/.exec(u||'')?.[1];
 const SITE=[[/(^|\.)playentry\.org$/,'엔트리','#0a7f59'],[/(^|\.)scratch\.mit\.edu$/,'스크래치','#b35c00'],[/(^|\.)youtu(be\.com|\.be)$/,'유튜브','#c4161c'],[/(^|\.)canva\.(com|link)$/,'캔바','#6a2fd0'],[/(^|\.)padlet\.com$/,'패들렛','#a8246c'],[/(^|\.)(docs|drive|sites)\.google\.com$/,'구글 문서','#1f5fc4'],[/(^|\.)miricanvas\.com$/,'미리캔버스','#0b6d8f']];
 const site=u=>{let h='';try{h=new URL(u).hostname}catch{}const s=SITE.find(x=>x[0].test(h));return s?[s[1],s[2]]:[h.replace(/^www\./,'')||'링크','#4a3560']};
+const PPT=/\.(pptx|ppsx)$/i;
 const DC={ppt:'#c2410c',pptx:'#c2410c',hwp:'#1668b8',hwpx:'#1668b8',doc:'#2456a8',docx:'#2456a8',xls:'#0a7f59',xlsx:'#0a7f59',pdf:'#c4161c',ent:'#0a7f59',sb3:'#b35c00',mp4:'#6a2fd0',webm:'#6a2fd0',mp3:'#a8246c',wav:'#a8246c'};
 function pic(p){
   if(p.kind==='link'){const[n,c]=site(p.url),y=ytId(p.url);return`<span class="site" style="--c:${c}">${E(n)}</span>${y&&!INART?`<img src="https://img.youtube.com/vi/${y}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}`}
-  if(/^data:image\/(jpeg|svg\+xml)[;,]/.test(p.thumb||''))return`<img src="${E(p.thumb)}" alt="">`;
+  if(/^data:image\/(jpeg|svg\+xml)[;,]/.test(p.thumb||''))return PPT.test(p.name||'')?`<img class="fit" src="${E(p.thumb)}" alt=""><span class="tag">PPT</span>`:`<img src="${E(p.thumb)}" alt="">`;
   const x=ext(p.name);return`<span class="doc" style="--c:${DC[x]||'#4a3560'}"><i>${E((x||'파일').toUpperCase())}</i></span>`;
 }
 const when=t=>{const d=new Date(t),n=new Date(),m=(Date.now()-t)/6e4;return m<1?'방금':m<60?(m|0)+'분 전':d.toDateString()===n.toDateString()?(m/60|0)+'시간 전':`${d.getMonth()+1}월 ${d.getDate()}일`};
@@ -205,9 +210,9 @@ function draw(){
   const v=all.filter(([,p])=>inC(p,cat)&&(!k||(p.nick+' '+p.title).toLowerCase().includes(k)));
   $('cnt').textContent=all.length?`작품 ${all.length}개가 걸려 있어요`+(isHost()&&all.length>1?'. 끌어서 자리를 바꿀 수 있어요.':''):'';$('find').hidden=!all.length;
   const li=([id,p])=>`<li data-p="${E(id)}" class="${canMove(p,id)?'mov':''}"><div class="card"><button class="open" data-a="view" data-id="${E(id)}"><span class="pic">${pic(p)}</span><strong>${E(p.title)}</strong><span class="by"><b>${E(p.nick)}</b><span>${cn(id)?'댓글 '+cn(id)+' · ':''}${when(p.at)}</span></span></button>${act(p,id)}</div></li>`;
-  const ul=(l,c)=>`<ul class="wall" data-c="${E(c)}">${l.map(li).join('')}</ul>`;
-  w.innerHTML=cs.length&&!cat?[...cs.map(([i,c])=>[i,c.name]),['','카테고리 없음']].map(([i,n])=>{const l=v.filter(([,p])=>i?p.cat===i:!cname(p));return l.length||(i&&!k&&isHost()&&all.length)?`<h2 class="sec">${E(n)} <small>${l.length}개</small></h2>`+ul(l,i):''}).join(''):v.length?ul(v,cat):'';
-  $('none').innerHTML=v.length?'':`<div class="empty"><h2>${k?'찾는 작품이 없어요':'아직 걸린 작품이 없어요'}</h2><p>${k?'닉네임이나 제목을 다시 확인해 보세요.':cat?'이 카테고리의 첫 번째 작품을 걸어 주세요!':'첫 번째 작품을 걸어 주세요!'}</p></div>`;
+  const ul=(l,c)=>`<ul class="wall" data-c="${E(c)}" data-e="아직 작품이 없어요. ${isHost()?'여기로 끌어다 놓을 수 있어요.':'첫 작품을 걸어 주세요!'}">${l.map(li).join('')}</ul>`;
+  w.innerHTML=cs.length&&!cat?[...cs.map(([i,c])=>[i,c.name]),['','카테고리 없음']].map(([i,n])=>{const l=v.filter(([,p])=>i?p.cat===i:!cname(p));return l.length||(i&&!k)?`<div class="sech"><h2 class="sec">${E(n)} <small>${l.length}개</small></h2>${i&&info.open?`<button data-a="add" data-c="${E(i)}" aria-label="${E(n)}에 작품 올리기">+ 작품 올리기</button>`:''}</div>`+ul(l,i):''}).join(''):v.length?ul(v,cat):'';
+  $('none').innerHTML=v.length||(cs.length&&!cat&&!k)?'':`<div class="empty"><h2>${k?'찾는 작품이 없어요':'아직 걸린 작품이 없어요'}</h2><p>${k?'닉네임이나 제목을 다시 확인해 보세요.':cat?'이 카테고리의 첫 번째 작품을 걸어 주세요!':'첫 번째 작품을 걸어 주세요!'}</p></div>`;
 }
 function frame(){
   if(drag){late=frame;return}
@@ -230,12 +235,13 @@ async function board(c){
 
 /* ---------- 작품 올리기 ---------- */
 let kind='link',file=null;
-function add(){
+function add(t){
+  const pre=t?.dataset?.c||cat;
   kind='link';file=null;
   open(`<form id="up" novalidate>${head('작품 올리기')}
   <p><b>${E(nickOf())}</b> <span class="sub">닉네임으로 올려요</span></p>
   <label>작품 제목<input id="title" maxlength="40" autocomplete="off"></label>
-  ${info.cats?`<label>카테고리<select id="cat">${opts(info.cats,cat,'골라 주세요')}</select></label>`:''}
+  ${info.cats?`<label>카테고리<select id="cat">${opts(info.cats,pre,'골라 주세요')}</select></label>`:''}
   <div class="seg" role="group" aria-label="올리는 방법"><button type="button" data-k="link" aria-pressed="true">링크 붙이기</button><button type="button" data-k="file" aria-pressed="false">파일 올리기</button></div>
   <label id="pl">작품 주소<input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://"><span class="sub">엔트리, 스크래치, 유튜브, 캔바 등에서 복사한 주소를 붙여 넣어요.</span></label>
   <div id="pf" hidden><span class="lab">작품 파일</span><div class="drop"><div id="fi"><p class="j" style="font-size:20px">눌러서 파일 고르기</p><p class="sub">여기로 끌어다 놓아도 돼요. 파일 하나, 10MB까지.</p></div><input id="file" type="file" aria-label="작품 파일 고르기"></div></div>
@@ -264,6 +270,20 @@ async function image(f){
   return{f,name:f.name,thumb};
 }
 const b64=bl=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>n('파일을 읽지 못했어요. 다시 골라 주세요.');r.readAsDataURL(bl)});
+/* ---------- 파워포인트: 브라우저 안에서 그린다 (lib/ 폴더의 도구, 필요할 때만 불러옴) ---------- */
+let PV,H2I;
+const pptLib=()=>(PV??=import(new URL('lib/pptx-renderer-1.4.0.js',document.baseURI).href)).catch(e=>{PV=null;throw e});
+const pptOpen=async(blob,box)=>{const m=await pptLib();return m.PptxViewer.open(await blob.arrayBuffer(),box,{renderMode:'slide',zipLimits:m.RECOMMENDED_ZIP_LIMITS,externalMedia:'block',pdfjs:false})};
+/* 첫 장을 카드용 작은 그림으로. 못 만들면 undefined (아이콘으로 보임) */
+async function pptThumb(blob){
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-3000px;top:0;width:640px;pointer-events:none';box.setAttribute('aria-hidden','true');document.body.append(box);let v,h;
+  try{return await slow((async()=>{
+    await (H2I??=script('lib/html-to-image-1.11.13.js').catch(e=>{H2I=null;throw e}));
+    const a=document.createElement('div'),b=document.createElement('div');a.style.width='640px';box.append(a,b);v=await pptOpen(blob,a);h=v.renderThumbnailToContainer(0,b,{width:480});await h?.ready;await new Promise(r=>setTimeout(r,250));
+    const c=await htmlToImage.toCanvas(b.firstElementChild||b,{pixelRatio:1,skipFonts:true,backgroundColor:'#fff'});
+    for(let m=420,q=.72;m>80;m*=.85,q-=.05){const u=canvas(c,m).toDataURL('image/jpeg',Math.max(.4,q));if(u.length<4e4)return u}
+  })(),15000)}catch{return}finally{try{h?.dispose();v?.destroy()}catch{}box.remove()}
+}
 async function send(){
   if(busy)return;const er=(m,i)=>{$('ue').textContent=m;if(i)$(i).focus()};
   const nick=nickOf(),title=$('title').value.trim(),desc=$('desc').value.trim();let u=$('url').value.trim();
@@ -277,22 +297,24 @@ async function send(){
   try{
     const p={uid:me().uid,nick,title,kind,at:TS};if(desc)p.desc=desc;if(ca&&info.cats?.[ca])p.cat=ca;
     if(kind==='link')p.url=u;else{
-      pr(2);const r=/^image\/(jpeg|png|gif|webp)$/.test(file.type)?await image(file):{f:file,name:file.name};
+      pr(2);const r=/^image\/(jpeg|png|gif|webp)$/.test(file.type)?await image(file):{f:file,name:file.name,...(PPT.test(file.name)?{thumb:await pptThumb(file)}:{})};
       if(r.f.size>MAX)throw'그림이 너무 커요. 10MB보다 작은 파일로 올려 주세요.';
       const x=ext(r.name);p.name=r.name.length>100?r.name.slice(0,90)+(x?'.'+x:''):r.name;p.size=r.f.size;if(r.thumb)p.thumb=r.thumb;
       const n=Math.ceil(r.f.size/CH);await slow(B.up({[fs+'/u']:p.uid}));put=true;
       for(let i=0;i<n;i++){await slow(B.up({[fs+'/c/'+i]:await b64(r.f.slice(i*CH,(i+1)*CH))}),120000);pr(4+92*(i+1)/n)}
     }
-    keep(id);await slow(B.up({[bs]:p}));busy=false;shut();q='';if(cat&&cat!==ca)cat='';if($('q'))$('q').value='';draw();scrollTo({top:0});
+    keep(id);await slow(B.up({[bs]:p}));busy=false;shut();q='';if(cat&&cat!==ca)cat='';if($('q'))$('q').value='';draw();document.querySelector(`[data-p="${id}"]`)?.scrollIntoView({block:'center'});
   }catch(e){busy=false;if(put)B.up({[fs]:null}).catch(()=>{});els.forEach(x=>x.disabled=false);$('pg').hidden=true;er(why(e))}
 }
 
 /* ---------- 작품 보기 ---------- */
-async function load(id,type){
+async function blobOf(id,type){
+  if(DEMO&&posts[id]?.uid==='x'){if(!window.SAMPLE_PPTX)await script('lib/sample.js');return new Blob([Uint8Array.from(atob(SAMPLE_PPTX),c=>c.charCodeAt(0))],{type})}
   const v=await slow(B.get('files/'+code+'/'+id+'/c'),120000);if(!v)throw'파일을 찾지 못했어요.';
   const parts=(Array.isArray(v)?v:Object.keys(v).sort((a,b)=>a-b).map(k=>v[k])).map(s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
-  const u=URL.createObjectURL(new Blob(parts,{type}));urls.push(u);return u;
+  return new Blob(parts,{type});
 }
+async function load(id,type){const u=URL.createObjectURL(await blobOf(id,type));urls.push(u);return u}
 const saveAs=(u,n)=>{const l=document.createElement('a');l.href=u;l.download=n;l.click()};
 const tell=(t,m)=>open(`<div class="dv">${head(t)}<p>${E(m)}</p></div>`);
 async function fetchFile(t){
@@ -310,16 +332,38 @@ async function view(id){
     if(y&&!INART)s.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}" title="${E(p.title)}" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     else{s.innerHTML=pic(p);s.style.position='relative'}
     a.innerHTML=(/^https?:\/\//.test(p.url)?`<a class="btn go" style="gap:7px" href="${E(p.url)}" target="_blank" rel="noopener noreferrer">${GO}바로가기</a>`:'')+d+`<span class="sub" style="flex:1 1 200px">${E(p.url)}</span>`;return}
-  if(sample){s.innerHTML=p.thumb?`<img src="${E(p.thumb)}" alt="${E(p.title)}" style="width:560px">`:pic(p);a.innerHTML=d+'<span class="sub">예시 작품이라 내려받을 파일은 없어요.</span>';return}
-  s.innerHTML=/^image/.test(t)&&p.thumb?`<img src="${E(p.thumb)}" alt="">`:pic(p);
+  if(sample&&!PPT.test(p.name)){s.innerHTML=p.thumb?`<img src="${E(p.thumb)}" alt="${E(p.title)}" style="width:560px">`:pic(p);a.innerHTML=d+'<span class="sub">예시 작품이라 내려받을 파일은 없어요.</span>';return}
+  s.innerHTML=(/^image/.test(t)||PPT.test(p.name))&&p.thumb?`<img src="${E(p.thumb)}" alt="">`:pic(p);
   const get=async()=>{const u=await load(id,t||'application/octet-stream');return dlg.open&&$('show')===s?u:null};
   const save=u=>saveAs(u,p.name);
-  a.innerHTML=(INART?'<span class="sub">내려받기는 실제 게시판에서 할 수 있어요.</span>':(t==='application/pdf'?'<button class="go" id="see">PDF 보기</button>':'')+`<button id="dl" class="${t?'':'go'}">내려받기</button>`)+d;
+  a.innerHTML=(INART||sample?'<span class="sub">내려받기는 실제 게시판에서 할 수 있어요.</span>':(t==='application/pdf'?'<button class="go" id="see">PDF 보기</button>':'')+`<button id="dl" class="${t?'':'go'}">내려받기</button>`)+d;
   let cur;const once=()=>cur??=get().catch(e=>{cur=null;throw e});
   const run=async(b,fn)=>{const o=b.textContent;b.disabled=true;b.textContent='가져오는 중…';err.textContent='';try{const u=await once();if(u)fn(u)}catch(e){err.textContent=why(e)}b.disabled=false;b.textContent=o};
   if($('dl'))$('dl').onclick=e=>run(e.target,save);
   if($('see'))$('see').onclick=e=>run(e.target,u=>{s.innerHTML=`<iframe src="${u}" title="${E(p.title)}" style="height:65vh;aspect-ratio:auto"></iframe>`});
+  if(/\.ppt$/i.test(p.name))err.insertAdjacentHTML('beforebegin','<p class="sub">옛날 형식(.ppt)은 미리 볼 수 없어요. 파워포인트에서 .pptx로 저장해서 올리면 바로 볼 수 있어요.</p>');
+  if(PPT.test(p.name))return deck(id,p,s,err);
   if(/^(image|video|audio)/.test(t))try{const u=await once();if(u)s.innerHTML=t[0]==='i'?`<img src="${u}" alt="${E(p.title)}">`:t[0]==='v'?`<video src="${u}" controls playsinline></video>`:`<audio src="${u}" controls></audio>`}catch(e){err.textContent=why(e)}
+}
+
+/* 작품 창 안에서 슬라이드 넘겨 보기 */
+async function deck(id,p,s,err){
+  const on=()=>dlg.open&&$('show')===s,old=s.innerHTML;s.insertAdjacentHTML('beforeend','<p class="j" id="dw" style="padding:10px">파워포인트를 여는 중이에요…</p>');
+  try{
+    const b=await blobOf(id,'application/octet-stream');if(!on())return;
+    const w=document.createElement('div');w.className='deckbox';w.innerHTML=`<div class="deck"></div><div class="pages"><button data-go="-1">이전</button><b aria-live="polite"></b><button data-go="1">다음</button><button data-go="0">크게 보기</button></div>`;
+    w.style.cssText='position:absolute;visibility:hidden;width:100%';s.style.position='relative';s.append(w);
+    const box=w.firstChild,v=await slow(pptOpen(b,box),40000),n=v.slideCount;if(!on()||!n){v.destroy();if(!n)throw 0;return}
+    box.style.setProperty('--r',v.slideWidth/v.slideHeight);let i=0,run=Promise.resolve();
+    const go=k=>{i=Math.max(0,Math.min(n-1,k));w.querySelector('b').textContent=`${i+1} / ${n}`;w.querySelector('[data-go="-1"]').disabled=!i;w.querySelector('[data-go="1"]').disabled=i===n-1;run=run.then(()=>v.goToSlide(i)).catch(()=>{})};
+    s.replaceChildren(w);w.style.cssText='';go(0);
+    const big=w.querySelector('[data-go="0"]');if(!document.fullscreenEnabled)big.remove();
+    w.onclick=e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(g==='0')document.fullscreenElement?document.exitFullscreen():w.requestFullscreen().catch(()=>big.remove());else if(g)go(i+ +g)};
+    const key=e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(d){e.preventDefault();go(i+d)}},full=()=>big.textContent=document.fullscreenElement?'작게 보기':'크게 보기';
+    addEventListener('keydown',key);document.addEventListener('fullscreenchange',full);
+    const mo=new MutationObserver(()=>{if(w.isConnected)return;mo.disconnect();removeEventListener('keydown',key);document.removeEventListener('fullscreenchange',full);v.destroy()});mo.observe(dlg,{childList:true,subtree:true});
+    if(isHost()&&!p.thumb&&!DEMO){const c=code,t=await pptThumb(b);if(t&&posts[id]&&c===code)B.up({['boards/'+c+'/posts/'+id+'/thumb']:t}).catch(()=>{})}
+  }catch(e){if(on()){s.innerHTML=old;err.textContent=typeof e==='string'?e:'이 파워포인트는 미리 볼 수 없어요. 내려받아서 열어 주세요.'}}
 }
 
 /* ---------- 댓글 ---------- */
