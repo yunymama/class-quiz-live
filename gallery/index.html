@@ -131,6 +131,12 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .sorting.grp-on .list{display:none}.sorting .gs{padding-block:1px}
 .list div{flex:1 1 220px}.list strong{font:700 23px/1.2 var(--f);display:block}
 @media(max-width:520px){#app{padding-inline:14px}.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 14px}.card{padding:8px 8px 12px}.card strong{font-size:16px}.top .go{width:100%}.site{font-size:20px}}
+/* 작품 올리기: 스크롤해도 오른쪽 아래에 늘 보인다. 끌어서 옮기거나 휴대폰에서 댓글을 쓸 때는 비켜 준다 */
+.top .fab{position:fixed;z-index:5;right:max(22px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:auto;border-radius:30px;box-shadow:0 8px 22px #2d1b3d66}.top .fab:disabled{opacity:1;background:#8d7f97;border-color:#8d7f97}
+body:has(.fab) #app{padding-bottom:104px}body.cols:has(.fab) #app{padding-bottom:12px}.cols:has(.fab) .wall{padding-bottom:88px}
+.sorting .fab,body:has(>.ghost) .fab{pointer-events:none;opacity:.3}
+@media(pointer:coarse){body:has(.cf textarea:focus) .fab{display:none}}
+@media(max-width:520px){.top .fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom));font-size:19px;min-height:52px;padding:10px 22px}}@media print{.fab{display:none}}
 </style>
 <div id="bg"></div><main id="app"><p class="j" style="font-size:24px;text-align:center;margin-top:20vh">게시판을 여는 중이에요…</p></main>
 <style>
@@ -367,7 +373,7 @@ function frame(){
   const h=isHost();snap();document.body.classList.toggle('cols',COL());
   app.innerHTML=(DEMO?`<div class="note row"><span style="flex:1 1 240px">미리보기예요. 걸려 있는 작품은 예시이고, 새로 올린 작품은 새로 고침하면 사라져요.</span>${h?'':'<button data-a="login">선생님 화면 보기</button>'}</div>`:'')+
   (h?`<section class="host row"><span class="s">게시판 코드 <b>${E(code)}</b></span><button data-a="copy" data-id="${E(code)}">링크 복사</button><button data-a="share">QR 보기</button><button data-a="toggle">${info.open?'올리기 닫기':'올리기 열기'}</button><button data-a="ctog">${info.comments===false?'댓글·반응 열기':'댓글·반응 닫기'}</button><button data-a="cats">카테고리 관리</button><button data-a="look">보기 바꾸기</button><button data-a="bg">배경 바꾸기</button><button data-a="rename">이름 바꾸기</button><button data-a="list">내 게시판 목록</button></section>`:'')+
-  `<header class="top"><div><h1>${E(info.title)}</h1>${h?'':`<p class="me">내 닉네임 <b>${E(nickOf())}</b><button class="txt" data-a="nick">바꾸기</button></p>`}</div>${info.open||h?`<button class="go" data-a="add" ${info.open?'':'disabled'}>${info.open?'작품 올리기':'올리기가 닫혀 있어요'}</button>`:'<p class="j" style="font-size:20px">지금은 구경만 할 수 있어요</p>'}</header>
+  `<header class="top"><div><h1>${E(info.title)}</h1>${h?'':`<p class="me">내 닉네임 <b>${E(nickOf())}</b><button class="txt" data-a="nick">바꾸기</button></p>`}</div>${info.open||h?`<button class="go fab" data-a="add" ${info.open?'':'disabled'}>${info.open?'작품 올리기':'올리기가 닫혀 있어요'}</button>`:'<p class="j" style="font-size:20px">지금은 구경만 할 수 있어요</p>'}</header>
   <div class="tabs row" id="tabs" role="group" aria-label="카테고리"></div><div class="tools" id="find" hidden><input id="q" type="search" placeholder="닉네임이나 제목으로 찾기" aria-label="작품 찾기" value="${E(q)}"></div><div id="wall"></div><div id="none"></div>`;
   $('q').oninput=e=>{q=e.target.value;draw()};draw();
 }
