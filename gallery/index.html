@@ -87,6 +87,22 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .ghost{position:fixed;z-index:9;pointer-events:none;left:0;top:0;margin:0;list-style:none;cursor:grabbing}.ghost .card{transform:rotate(-3deg);box-shadow:0 18px 30px #2d1b3d66}
 .dragging,.dragging *{cursor:grabbing!important}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.bgs button{display:grid;grid-template-columns:100%;text-align:center;gap:6px;padding:6px 6px 8px}.bgs i{display:block;height:74px;border-radius:7px;background:var(--wall) center/cover}.bgs [aria-pressed=true]{outline:4px solid var(--red)}
+/* 세로 칸 보기 */
+.cols #app{max-width:none;padding-bottom:12px}.cols #wall{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;overscroll-behavior-x:contain;margin:14px -20px 0;padding:2px 20px 10px;height:var(--wh,80vh)}
+.cols #tabs{display:none}.cols .tools{margin-bottom:0}.cols .top h1{font-size:clamp(28px,3.4vw,40px)}
+.cols .sct{flex:0 0 276px;height:100%;display:flex;flex-direction:column;gap:9px}
+.cols .sech{display:grid;gap:9px;margin:0;flex:none}.cols .sec,.im.cols .sec{width:100%;font-size:21px;line-height:1.25;background:var(--h);border-radius:14px 14px 14px 4px;padding:11px 14px;align-items:center;box-shadow:0 3px 0 #2d1b3d26}.cols .sec small{margin-left:auto;font-size:14px;white-space:nowrap}
+.cols .sech button{width:100%;border:2px dashed #2d1b3d66;border-radius:12px;background:#ffffffb8;color:var(--ink);padding:4px;min-height:44px}.cols .sech button:hover{background:#fff}
+.cols .wall{flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;display:flex;flex-direction:column;gap:12px;padding:2px 5px 14px 2px;scrollbar-width:thin}
+.cols .wall>li{flex:none}.cols .wall>li::before,.cols .wall>li::after{content:none}.cols .wall:empty{display:block;flex:none;margin-top:0;font-size:14px}
+.cols .card,.ghost .card.col{height:auto;border-radius:14px;padding:12px;gap:9px;box-shadow:0 2px 6px #2d1b3d2e}.cols .card:hover{transform:none}
+.card.col .pic{aspect-ratio:16/10;border-radius:10px}.card.col strong{margin:7px 0 0}.card.col .cc{margin-top:0}
+.who{display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.25}.who .ava{width:36px;height:36px;border-radius:50%;background:var(--pale);display:grid;place-items:center;flex:none}.who small{display:block;color:var(--sub);font-size:13px}
+.card.col .open{flex:none;min-height:0}.sct{-webkit-user-select:none;user-select:none}
+.bio{color:var(--sub);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.colghost{width:276px!important}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.vs button{display:grid;gap:8px;justify-items:stretch;text-align:left;padding:10px;font-weight:400}.vs svg{width:100%;height:auto;border-radius:8px;display:block}.vs b{font:400 20px/1.2 Jua,sans-serif}.vs [aria-pressed=true]{outline:4px solid var(--red)}
+@media(max-width:520px){.cols #wall{margin-inline:-14px;padding-inline:14px;scroll-snap-type:x proximity}.cols .sct{flex-basis:min(276px,82vw);scroll-snap-align:center}}
 .empty{background:#fff;border-radius:4px;box-shadow:0 7px 0 var(--wall2);max-width:430px;margin:40px auto;padding:34px 26px;text-align:center;display:grid;gap:12px;justify-items:center}
 .box{background:#fff;border-radius:6px;box-shadow:0 8px 0 var(--wall2);max-width:460px;margin:9vh auto 0;padding:34px 28px;display:grid;gap:16px}
 .box h1{font-size:38px;text-align:center}
@@ -208,14 +224,14 @@ const why=e=>typeof e==='string'?e:WHY[e?.code]||(/permission/i.test(e?.code+' '
 const slow=(p,ms=60000)=>{let t;return Promise.race([p,new Promise((_,n)=>t=setTimeout(()=>n('인터넷이 느려서 멈췄어요. 잠시 뒤 다시 해 주세요.'),ms))]).finally(()=>clearTimeout(t))};
 
 /* ---------- 상태 ---------- */
-let B,code='',info=null,posts={},cms={},cbad='',vid='',cat='',G={},mgr=null,bg='',drag=null,late=null,S=null,wait=null,drafts={},picks={},q='',offs=[],busy=false,urls=[];
+let B,code='',info=null,posts={},cms={},cbad='',vid='',cat='',G={},mgr=null,bg='',drag=null,late=null,S=null,wait=null,drafts={},picks={},sc=null,q='',offs=[],busy=false,urls=[];
 const me=()=>B.user(),isHost=()=>!!info&&me()?.teacher&&info.host===me().uid;
 const order=o=>Object.entries(o||{}).sort((a,b)=>a[1].n-b[1].n);
 const cname=p=>info.cats?.[p.cat]?.name||'';
 const opts=(o,v,none)=>`<option value="">${none}</option>`+order(o).map(([k,x])=>`<option value="${E(k)}" ${k===v?'selected':''}>${E(x.name)}</option>`).join('');
 const mine=(p,id)=>p.uid===me()?.uid&&own(id),canMove=(p,id)=>isHost()||mine(p,id),pos=p=>p.pos??p.at;
 const link=(c=code)=>location.href.split(/[?#]/)[0]+'?b='+c;
-const stop=()=>{offs.forEach(f=>f());offs=[]};
+const stop=()=>{document.body.classList.remove('cols');sc=null;offs.forEach(f=>f());offs=[]};
 const url=s=>{if(!INART)history.pushState(null,'',location.pathname+(DEMO?'?demo'+(s[0]==='?'?'&'+s.slice(1):s):s))};
 
 /* ---------- 대화상자 ---------- */
@@ -263,28 +279,37 @@ const inline=id=>{const l=Object.entries(cms[id]||{}).sort((a,b)=>a[1].at-b[1].a
   return l.length||on?`<div class="cc">${l.length?`<ul class="cs" aria-label="댓글 ${l.length}개">${l.map(([k,c])=>{const x=parseC(c.text),d=`data-q="${E(id)}" data-id="${E(k)}"`;return`<li>${icon(x.ic,26)}<span><b>${E(c.nick)}</b> ${E(x.tx)}</span>${h||mine(c,k)?`<span class="ctl" style="flex:none">${h?`<button class="mini" data-a="edc" ${d} aria-label="댓글 고치기" title="고치기">${PEN}</button>`:''}<button class="mini" data-a="rmc" ${d} aria-label="댓글 지우기" title="지우기">${XX}</button></span>`:''}</li>`}).join('')}</ul>`:''}${on?`<form class="cf" data-id="${E(id)}" novalidate>${ib(id)}<input maxlength="180" autocomplete="off" placeholder="댓글 쓰기" aria-label="댓글 쓰기" value="${E(drafts[id]||'')}"><button type="submit">등록</button></form><p class="err" role="alert"></p>`:''}</div>`:''};
 const thumb=(p,id)=>{const go=/^https?:\/\//.test(p.url||''),f=p.kind==='file',b=`<span class="pic">${pic(p)}<span class="ico">${f?DN:GO}</span></span>`;
   return f?`<button class="th" data-a="dl" data-id="${E(id)}" title="내려받기" aria-label="${E(p.title)} 내려받기">${b}</button>`:go?`<a class="th" href="${E(p.url)}" target="_blank" rel="noopener noreferrer" title="바로가기" aria-label="${E(p.title)} 바로가기">${b}</a>`:`<div class="th">${b}</div>`};
+/* 보기 형식: 'line'=빨랫줄(기본), 'cols'=세로 칸. 규칙을 바꾸지 않으려고 info/cats/_view 에 이름으로 저장한다 */
+const COL=()=>info?.view==='cols',HUE=['#ffd98a','#ffc2d6','#bfe6ff','#cdeec0','#dccfff','#ffcdb0'];
+const ava=p=>{if(p.nick==='선생님')return icon('crown',28);const k=Object.keys(IC);let h=7;for(const c of p.nick)h=(h*31+c.charCodeAt(0))>>>0;return icon(k[h%k.length],28)};
+const colCard=(p,id)=>`<div class="card col"><button class="open" data-a="view" data-id="${E(id)}"><span class="who"><span class="ava">${ava(p)}</span><span><b>${E(p.nick)}</b><small>${when(p.at)}</small></span></span><strong>${E(p.title)}</strong></button>${thumb(p,id)}<button class="open" data-a="view" data-id="${E(id)}">${p.desc?`<span class="bio">${E(p.desc)}</span>`:''}<span class="more" style="margin-top:${p.desc?4:0}px">자세히 보기</span></button>${inline(id)}</div>`;
+/* 다시 그려도 스크롤 위치를 지킨다 */
+const snap=()=>{const w=$('wall');if(w&&COL()&&w.querySelector('.wall')){sc={x:w.scrollLeft,y:{}};w.querySelectorAll('.wall').forEach(u=>sc.y[u.dataset.c]=u.scrollTop)}};
+const fit=()=>{const w=$('wall');if(w&&COL())w.style.setProperty('--wh',Math.round(Math.max(innerHeight*.8,420,innerHeight-(w.getBoundingClientRect().top+scrollY)-12))+'px')};
+addEventListener('resize',fit);
 const cn=id=>Object.keys(cms[id]||{}).length;
 function draw(){
   const w=$('wall');if(!w)return;if(drag||S){late??=draw;return}
-  const ae=document.activeElement,ty=ae?.matches?.('.cf input')?ae:null;if(ty?.value){wait??=draw;return}const back=ty?.form.dataset.id;
+  const ae=document.activeElement,ty=ae?.matches?.('.cf input')?ae:null;if(ty?.value){wait??=draw;return}const back=ty?.form.dataset.id,C=COL();if(C)cat='';snap();
   const all=Object.entries(posts).sort((a,b)=>pos(b[1])-pos(a[1])),k=q.trim().toLowerCase(),cs=order(info.cats);
   if(cat&&cat!=='-'&&!info.cats?.[cat])cat='';
   const inC=(p,c)=>!c||(c==='-'?!cname(p):p.cat===c),num=c=>all.filter(([,p])=>inC(p,c)).length,rest=cs.length?num('-'):0;if(cat==='-'&&!rest)cat='';
   $('tabs').innerHTML=cs.length?[['','전체'],...cs.map(([i,c])=>[i,c.name]),...(rest?[['-','카테고리 없음']]:[])].map(([i,n])=>`<button data-a="tab" data-id="${E(i)}" aria-pressed="${i===cat}"${isHost()&&i&&i!=='-'&&cs.length>1?` data-h="tab" data-k="${E(i)}"`:''}>${E(n)} ${num(i)}</button>`).join(''):'';
   const v=all.filter(([,p])=>inC(p,cat)&&(!k||(p.nick+' '+p.title).toLowerCase().includes(k)));
   $('cnt').textContent=all.length?`작품 ${all.length}개가 걸려 있어요`+(isHost()&&all.length>1?'. 작품과 카테고리를 끌어서 자리를 바꿀 수 있어요.':''):'';$('find').hidden=!all.length;
-  const li=([id,p])=>`<li data-p="${E(id)}" class="${canMove(p,id)?'mov':''}"><div class="card">${thumb(p,id)}<button class="open" data-a="view" data-id="${E(id)}"><strong>${E(p.title)}</strong><span class="by"><b>${E(p.nick)}</b><span>${when(p.at)}</span></span><span class="more">자세히 보기</span></button>${inline(id)}</div></li>`;
+  const li=([id,p])=>`<li data-p="${E(id)}" class="${canMove(p,id)?'mov':''}">${C?colCard(p,id)+'</li>':`<div class="card">${thumb(p,id)}<button class="open" data-a="view" data-id="${E(id)}"><strong>${E(p.title)}</strong><span class="by"><b>${E(p.nick)}</b><span>${when(p.at)}</span></span><span class="more">자세히 보기</span></button>${inline(id)}</div></li>`}`;
   const ul=(l,c)=>`<ul class="wall" data-c="${E(c)}" data-e="아직 작품이 없어요. ${isHost()?'여기로 끌어다 놓을 수 있어요.':'첫 작품을 걸어 주세요!'}">${l.map(li).join('')}</ul>`;
-  w.innerHTML=cs.length&&!cat?[...cs.map(([i,c])=>[i,c.name]),['','카테고리 없음']].map(([i,n])=>{const l=v.filter(([,p])=>i?p.cat===i:!cname(p));return l.length||(i&&!k)?`<section class="sct" ${i?`data-k="${E(i)}"`:''}><div class="sech"><h2 class="sec"${i&&isHost()&&cs.length>1?' data-h="sec"':''}>${E(n)} <small>${l.length}개</small></h2>${i&&info.open?`<button data-a="add" data-c="${E(i)}" aria-label="${E(n)}에 작품 올리기">+ 작품 올리기</button>`:''}</div>`+ul(l,i)+'</section>':''}).join(''):v.length?ul(v,cat):'';
+  w.innerHTML=C||cs.length&&!cat?[...cs.map(([i,c])=>[i,c.name]),['',cs.length?'카테고리 없음':'전체 작품']].map(([i,n],j)=>{const l=v.filter(([,p])=>i?p.cat===i:!cname(p));return l.length||(i&&!k)||(C&&!cs.length)?`<section class="sct" style="--h:${i?HUE[j%6]:'#fff'}" ${i?`data-k="${E(i)}"`:''}><div class="sech"><h2 class="sec"${i&&isHost()&&cs.length>1?' data-h="sec"':''}>${E(n)} <small>${l.length}개</small></h2>${(i||!cs.length)&&info.open?`<button data-a="add" data-c="${E(i)}" aria-label="${E(n)}에 작품 올리기">+ 작품 올리기</button>`:''}</div>`+ul(l,i)+'</section>':''}).join(''):v.length?ul(v,cat):'';
+  if(C){fit();if(sc){w.scrollLeft=sc.x;w.querySelectorAll('.wall').forEach(u=>u.scrollTop=sc.y[u.dataset.c]||0)}}
   w.querySelectorAll('.cs').forEach(u=>u.scrollTop=u.scrollHeight);if(back)w.querySelector(`.cf[data-id="${back}"] input`)?.focus({preventScroll:true});
-  $('none').innerHTML=v.length||(cs.length&&!cat&&!k)?'':`<div class="empty"><h2>${k?'찾는 작품이 없어요':'아직 걸린 작품이 없어요'}</h2><p>${k?'닉네임이나 제목을 다시 확인해 보세요.':cat?'이 카테고리의 첫 번째 작품을 걸어 주세요!':'첫 번째 작품을 걸어 주세요!'}</p></div>`;
+  $('none').innerHTML=v.length||(C&&!k)||(cs.length&&!cat&&!k)?'':`<div class="empty"><h2>${k?'찾는 작품이 없어요':'아직 걸린 작품이 없어요'}</h2><p>${k?'닉네임이나 제목을 다시 확인해 보세요.':cat?'이 카테고리의 첫 번째 작품을 걸어 주세요!':'첫 번째 작품을 걸어 주세요!'}</p></div>`;
 }
 function frame(){
   if(drag||S){late=frame;return}
   {const ae=document.activeElement;if(ae?.matches?.('.cf input')&&ae.value){wait=frame;return}}
-  const h=isHost();
+  const h=isHost();snap();document.body.classList.toggle('cols',COL());
   app.innerHTML=(DEMO?`<div class="note row"><span style="flex:1 1 240px">미리보기예요. 걸려 있는 작품은 예시이고, 새로 올린 작품은 새로 고침하면 사라져요.</span>${h?'':'<button data-a="login">선생님 화면 보기</button>'}</div>`:'')+
-  (h?`<section class="host row"><span class="s">게시판 코드 <b>${E(code)}</b></span><button data-a="copy" data-id="${E(code)}">링크 복사</button><button data-a="share">QR 보기</button><button data-a="toggle">${info.open?'올리기 닫기':'올리기 열기'}</button><button data-a="ctog">${info.comments===false?'댓글 열기':'댓글 닫기'}</button><button data-a="cats">카테고리 관리</button><button data-a="bg">배경 바꾸기</button><button data-a="rename">이름 바꾸기</button><button data-a="list">내 게시판 목록</button></section>`:'')+
+  (h?`<section class="host row"><span class="s">게시판 코드 <b>${E(code)}</b></span><button data-a="copy" data-id="${E(code)}">링크 복사</button><button data-a="share">QR 보기</button><button data-a="toggle">${info.open?'올리기 닫기':'올리기 열기'}</button><button data-a="ctog">${info.comments===false?'댓글 열기':'댓글 닫기'}</button><button data-a="cats">카테고리 관리</button><button data-a="look">보기 바꾸기</button><button data-a="bg">배경 바꾸기</button><button data-a="rename">이름 바꾸기</button><button data-a="list">내 게시판 목록</button></section>`:'')+
   `<header class="top"><div><h1>${E(info.title)}</h1><p id="cnt"></p>${h?'':`<p class="me">내 닉네임 <b>${E(nickOf())}</b><button class="txt" data-a="nick">바꾸기</button></p>`}</div>${info.open||h?`<button class="go" data-a="add" ${info.open?'':'disabled'}>${info.open?'작품 올리기':'올리기가 닫혀 있어요'}</button>`:'<p class="j" style="font-size:20px">지금은 구경만 할 수 있어요</p>'}</header>
   <div class="tabs row" id="tabs" role="group" aria-label="카테고리"></div><div class="tools" id="find" hidden><input id="q" type="search" placeholder="닉네임이나 제목으로 찾기" aria-label="작품 찾기" value="${E(q)}"></div><div id="wall"></div><div id="none"></div>`;
   $('q').oninput=e=>{q=e.target.value;draw()};draw();
@@ -293,7 +318,7 @@ async function board(c){
   stop();code=c;info=null;posts={};cms={};cbad='';drafts={};picks={};wait=null;q='';cat='';drag=null;paint('');
   try{await slow(B.student(),20000)}catch(e){return home(why(e))}
   const bad=e=>{stop();home(why(e))};
-  offs.push(B.on('boards/'+c+'/info',v=>{if(!v){stop();if(me()?.teacher)return teacher();return home('그런 게시판이 없어요. 코드를 다시 확인해 주세요.')}info=v;document.title=v.title;frame();mgr?.()},bad),
+  offs.push(B.on('boards/'+c+'/info',v=>{if(!v){stop();if(me()?.teacher)return teacher();return home('그런 게시판이 없어요. 코드를 다시 확인해 주세요.')}{const w=v.cats?._view;if(w)delete v.cats._view;if(v.cats&&!Object.keys(v.cats).length)delete v.cats;v.view=w?.name==='cols'?'cols':'line'}info=v;document.title=v.title;frame();mgr?.()},bad),
     B.on('boards/'+c+'/posts',v=>{posts=v||{};if(info){if(fresh&&!isHost()&&taken(ss.get('nick'))){ss.set('nick',roll());frame()}else draw();fresh=false}},bad),
     B.on('boards/'+c+'/bg',v=>paint(v||''),()=>{}),
     B.on('boards/'+c+'/comments',v=>{cms=v||{};if(info)draw();drawC()},()=>{cbad='댓글을 쓰려면 선생님이 새 데이터베이스 규칙을 게시해야 해요.';drawC()}));
@@ -517,6 +542,16 @@ function backdrop(){
     await save(u);if($('bw')){$('bw').textContent='눌러서 그림 고르기';e.target.value=''}};
 }
 
+/* ---------- 보기 형식 고르기 (선생님) ---------- */
+function look(){
+  const card=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#fff"/><rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h*.5}" rx="2" fill="${c}"/><rect x="${x+3}" y="${y+h*.5+7}" width="${w*.6}" height="3" rx="1.500" fill="#2d1b3d"/>`;
+  const A='<rect width="200" height="120" fill="#f9bfd2"/>'+[0,1].map(j=>`<rect x="10" y="${6+j*58}" width="46" height="6" rx="3" fill="#2d1b3d"/><path d="M0 ${18+j*58}h200" stroke="#2d1b3d" stroke-width="2"/>`+[0,1,2,3].map(i=>card(10+i*46,22+j*58,40,36,HUE[(i+j)%6])+`<rect x="${28+i*46}" y="${14+j*58}" width="4" height="11" rx="1.500" fill="#f5b031"/>`).join('')).join('');
+  const D='<rect width="200" height="120" fill="#f9bfd2"/>'+[0,1,2,3].map(i=>`<rect x="${10+i*46}" y="8" width="41" height="11" rx="4" fill="${HUE[i]}"/>`+[0,1,2].slice(0,3-i%2).map(j=>card(10+i*46,23+j*(33+i%3*4),41,30+i%3*4,HUE[(i+j+2)%6])).join('')).join('');
+  const now=COL()?'cols':'line',b=(k,n,t,g)=>`<button data-l="${k}" aria-pressed="${k===now}"><svg viewBox="0 0 200 120" aria-hidden="true">${g}</svg><b>${n}</b><span class="sub">${t}</span></button>`;
+  open(`<div class="dv">${head('보기 바꾸기')}<p>고른 모양은 이 게시판에 들어온 모두에게 똑같이 보여요.</p><div class="vs">${b('line','빨랫줄','카테고리마다 작품을 가로로 걸어요.',A)}${b('cols','세로 칸','카테고리가 옆으로 나란히 서고, 작품은 아래로 쌓여요.',D)}</div>${info.cats?'':'<p class="sub">세로 칸은 카테고리마다 한 칸이에요. 카테고리 관리에서 먼저 카테고리를 만들면 좋아요.</p>'}<p class="err" role="alert"></p></div>`);
+  dlg.querySelectorAll('[data-l]').forEach(x=>x.onclick=async()=>{const er=dlg.querySelector('.err');er.textContent='';if(x.dataset.l===now)return shut();try{await slow(B.up({['boards/'+code+'/info/cats/_view']:x.dataset.l==='cols'?{name:'cols',n:0}:null}),20000);shut()}catch(e){er.textContent=why(e)}});
+}
+
 /* ---------- 닉네임 바꾸기 ---------- */
 function nickBox(){
   open(`<form>${head('내 닉네임')}<label>닉네임<input id="nn" maxlength="12" autocomplete="off" value="${E(nickOf())}"></label><button type="button" id="nr">다른 닉네임 뽑기</button><p class="err" role="alert"></p><button class="go">이걸로 할래요</button><p class="sub">이 창을 닫을 때까지 계속 쓰여요. 이미 올린 작품과 댓글의 닉네임은 바뀌지 않아요.</p></form>`);
@@ -529,13 +564,18 @@ let press=null,skip=false;
 function lift(){
   const {li,x,y}=press,b=li.getBoundingClientRect(),g=li.cloneNode(true);g.className='ghost';g.style.width=b.width+'px';g.style.height=b.height+'px';
   drag={li,id:li.dataset.p,g,dx:x-b.left,dy:y-b.top,x,y,pa:li.parentNode,from:[...li.parentNode.children].indexOf(li)};late=null;press=null;
-  document.body.append(g);li.classList.add('held');document.body.classList.add('dragging');carry();drag.t=setInterval(()=>{const h=innerHeight,s=drag.y<70?-14:drag.y>h-70?14:0;if(s){scrollBy(0,s);carry()}},16);
+  document.body.append(g);li.classList.add('held');document.body.classList.add('dragging');carry();drag.t=setInterval(()=>{if(COL())return edge(drag,carry);const h=innerHeight,s=drag.y<70?-14:drag.y>h-70?14:0;if(s){scrollBy(0,s);carry()}},16);
 }
+/* 세로 칸에서는 화면이 아니라 칸과 줄을 스크롤한다 */
+function edge(d,go){const w=$('wall'),b=w.getBoundingClientRect();let m=0;const x=d.x<b.left+50?-14:d.x>Math.min(b.right,innerWidth)-50?14:0;if(x){m=w.scrollLeft;w.scrollLeft+=x;m=m!==w.scrollLeft}
+  const u=d.li&&document.elementFromPoint(d.x,d.y)?.closest?.('#wall .wall');if(u){const c=u.getBoundingClientRect(),bot=Math.min(c.bottom,innerHeight),y=d.y<c.top+46?-10:d.y>bot-60?10:0,o=u.scrollTop;if(y){u.scrollTop+=y;m=m||o!==u.scrollTop}}
+  if(m)go()}
 function carry(){
   const d=drag;d.g.style.transform=`translate(${d.x-d.dx}px,${d.y-d.dy}px)`;
   const e=document.elementFromPoint(d.x,d.y),u=e?.closest?.('#wall .wall'),o=e?.closest?.('.wall>li');if(!u||o===d.li||(u!==d.pa&&!isHost()))return;
-  if(!o){if(u!==d.li.parentNode)u.append(d.li);return}
-  const b=o.getBoundingClientRect(),l=[...u.children],here=d.li.parentNode===u,after=here?l.indexOf(o)>l.indexOf(d.li):d.x>b.left+b.width/2;
+  const C=COL();if(!o){if(u!==d.li.parentNode||(C&&u.lastElementChild!==d.li&&d.y>u.lastElementChild.getBoundingClientRect().bottom))u.append(d.li);return}
+  const b=o.getBoundingClientRect(),l=[...u.children],here=d.li.parentNode===u,after=here?l.indexOf(o)>l.indexOf(d.li):C?d.y>b.top+b.height/2:d.x>b.left+b.width/2;
+  if(C){const f=Math.min(b.height*.35,90);if(!here||(after?d.y>b.top+f:d.y<b.bottom-f))o[after?'after':'before'](d.li);return}
   if(!here||(after?d.x>b.left+b.width*.35:d.x<b.right-b.width*.35))o[after?'after':'before'](d.li);
 }
 function drop(ok){
@@ -568,14 +608,14 @@ function sortUp(){
   if(t==='row'){g.querySelector('input').value=it.querySelector('input').value;document.activeElement?.blur?.()}
   g.classList.add('sghost');g.removeAttribute('data-h');g.style.width=t==='sec'?'':b.width+'px';(t==='row'?dlg:document.body).append(g);
   S={it,g,t,x,y,dx:Math.min(x-b.left,b.width),dy:y-b.top,box:it.parentNode,from:[...it.parentNode.querySelectorAll(ITEM[t])].map(e=>e.dataset.k).join()};late=null;
-  getSelection()?.removeAllRanges();document.body.classList.add('sorting');if(t==='sec'){document.body.classList.add('sct-on');scrollBy(0,h.getBoundingClientRect().top-(y-S.dy))}
-  it.classList.add('lifted');sortMove();S.tm=setInterval(()=>{const q=innerHeight,v=S.y<60?-10:S.y>q-60?10:0;if(v){(t==='row'?dlg:window).scrollBy(0,v);sortMove()}},16);
+  getSelection()?.removeAllRanges();document.body.classList.add('sorting');if(t==='sec'&&COL()){S.col=true;g.classList.add('colghost');g.style.setProperty('--h',getComputedStyle(it).getPropertyValue('--h'))}else if(t==='sec'){document.body.classList.add('sct-on');scrollBy(0,h.getBoundingClientRect().top-(y-S.dy))}
+  it.classList.add('lifted');sortMove();S.tm=setInterval(()=>{if(S.col)return edge(S,sortMove);const q=innerHeight,v=S.y<60?-10:S.y>q-60?10:0;if(v){(t==='row'?dlg:window).scrollBy(0,v);sortMove()}},16);
 }
 function sortMove(){
   const d=S;d.g.style.transform=`translate(${d.x-d.dx}px,${d.y-d.dy}px)`;
-  const o=[...d.box.querySelectorAll(ITEM[d.t])].find(e=>{const b=e.getBoundingClientRect();return d.y>=b.top&&d.y<=b.bottom&&(d.t!=='tab'||d.x>=b.left&&d.x<=b.right)});if(!o||o===d.it)return;
+  const o=[...d.box.querySelectorAll(ITEM[d.t])].find(e=>{const b=e.getBoundingClientRect();return(d.col||d.y>=b.top&&d.y<=b.bottom)&&(!d.col&&d.t!=='tab'||d.x>=b.left&&d.x<=b.right)});if(!o||o===d.it)return;
   const b=o.getBoundingClientRect(),c=d.it.getBoundingClientRect(),l=[...d.box.querySelectorAll(ITEM[d.t])],after=l.indexOf(o)>l.indexOf(d.it);
-  const row=d.t==='tab'&&Math.abs(b.top-c.top)<8,pass=d.t!=='tab'?(after?d.y>b.top+b.height/2:d.y<b.top+b.height/2):!row||(after?d.x>b.left+b.width/2:d.x<b.left+b.width/2);
+  const row=d.col||d.t==='tab'&&Math.abs(b.top-c.top)<8,pass=d.t!=='tab'&&!d.col?(after?d.y>b.top+b.height/2:d.y<b.top+b.height/2):!row||(after?d.x>b.left+b.width/2:d.x<b.left+b.width/2);
   if(pass)o[after?'after':'before'](d.it);
 }
 function sortEnd(ok){
@@ -584,7 +624,7 @@ function sortEnd(ok){
   const ch=ok&&o.join()!==d.from;
   if(d.t==='row'){if(ch)$('ml')?.save(o);else mgr?.();if(info&&run)run();return}
   if(ch&&info?.cats){const c=code,m={};o.forEach((k,i)=>{if(info.cats[k]){info.cats[k].n=i+1;m['boards/'+c+'/info/cats/'+k+'/n']=i+1}});slow(B.up(m),20000).catch(e=>tell('옮기지 못했어요',why(e)))}
-  if(info)(run===frame?frame:draw)();if(d.t==='sec')document.querySelector(`.sct[data-k="${d.it.dataset.k}"]`)?.scrollIntoView({block:'center'});
+  if(info)(run===frame?frame:draw)();if(d.t==='sec'&&!d.col)document.querySelector(`.sct[data-k="${d.it.dataset.k}"]`)?.scrollIntoView({block:'center'});
 }
 addEventListener('pointerdown',e=>{const h=e.target.closest?.('[data-h]');if(!h||e.button||!e.isPrimary)return;clearTimeout(hold?.tm);const t=h.dataset.h;hold={h,t,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'&&t!=='row'};if(hold.touch)hold.tm=setTimeout(()=>hold&&sortUp(),350)});
 addEventListener('pointermove',e=>{if(!e.isPrimary)return;if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>7){if(hold.touch){clearTimeout(hold.tm);hold=null}else sortUp()}if(S){S.x=e.clientX;S.y=e.clientY;sortMove()}});
@@ -655,7 +695,7 @@ const ACT={
   new:()=>name('새 게시판 만들기','','만들기',async v=>{const c=rid(6);await B.up({['boards/'+c+'/info']:{title:v,host:me().uid,open:true},['boardTeachers/'+me().uid+'/'+c]:v,...($('gsel')?.value?{['boardGroups/'+me().uid+'/of/'+c]:$('gsel').value}:{})});url('?b='+c);board(c)},G.names?`<label>그룹<select id="gsel">${opts(G.names,'','그룹 없음')}</select></label>`:''),
   groups:()=>manage('그룹 관리','그룹','학교, 요일, 반처럼 게시판을 묶어 두는 이름이에요. 학생에게는 보이지 않아요. 그룹을 지워도 게시판은 남아요.','boardGroups/'+me().uid+'/names',()=>G.names),
   cats:()=>manage('카테고리 관리','카테고리','학생이 작품을 올릴 때 하나를 골라요. 왼쪽 점을 끌면 순서가 바뀌고, 이름을 고치면 바로 저장돼요. 카테고리를 지워도 작품은 남아요.','boards/'+code+'/info/cats',()=>info.cats),
-  bg:backdrop,dl:fetchFile,nick:nickBox,
+  bg:backdrop,look,dl:fetchFile,nick:nickBox,
   tab:t=>{cat=t.dataset.id;draw()},
   enter:t=>{url('?b='+t.dataset.id);board(t.dataset.id)},
   rmb:t=>{const c=t.dataset.id;ask('게시판 지우기',`‘${t.dataset.t}’ 게시판과 그 안의 작품을 모두 지울까요? 되돌릴 수 없어요.`,'모두 지우기',()=>B.up({['files/'+c]:null,['boards/'+c]:null,['boardTeachers/'+me().uid+'/'+c]:null,...(G.of?.[c]?{['boardGroups/'+me().uid+'/of/'+c]:null}:{})}))},
