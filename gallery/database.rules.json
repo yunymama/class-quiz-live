@@ -99,7 +99,7 @@
         "posts": {
           ".read": "auth != null",
           "$p": {
-            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() == auth.uid && root.child('boards/' + $b + '/info/open').val() == true) || (data.child('uid').val() == auth.uid && !newData.exists()))",
+            ".write": "auth != null && (((!data.exists() || data.child('uid').val() == auth.uid) && newData.child('uid').val() == auth.uid && root.child('boards/' + $b + '/info/open').val() == true) || (data.child('uid').val() == auth.uid && !newData.exists()))",
             ".validate": "newData.hasChildren(['uid', 'nick', 'title', 'kind', 'at']) && ((newData.child('kind').val() == 'link' && newData.hasChild('url')) || (newData.child('kind').val() == 'file' && newData.hasChildren(['name', 'size']) && root.child('files/' + $b + '/' + $p + '/u').val() == newData.child('uid').val()))",
             "uid": {
               ".validate": "newData.val() == auth.uid"
