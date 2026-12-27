@@ -80,6 +80,20 @@
           },
           "comments": {
             ".validate": "newData.isBoolean()"
+          },
+          "cats": {
+            "$c": {
+              ".validate": "newData.hasChildren(['name', 'n'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+              },
+              "n": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
           }
         },
         "posts": {
@@ -119,6 +133,9 @@
             },
             "$other": {
               ".validate": false
+            },
+            "cat": {
+              ".validate": "newData.isString() && root.child('boards/' + $b + '/info/cats/' + newData.val()).exists()"
             }
           }
         },
@@ -179,6 +196,34 @@
         ".write": "auth != null && auth.uid == $u && auth.provider != 'anonymous'",
         "$c": {
           ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+        }
+      }
+    },
+    "boardGroups": {
+      "$u": {
+        ".read": "auth != null && auth.uid == $u && auth.provider != 'anonymous'",
+        ".write": "auth != null && auth.uid == $u && auth.provider != 'anonymous'",
+        "names": {
+          "$g": {
+            ".validate": "newData.hasChildren(['name', 'n'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+            },
+            "n": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "of": {
+          "$c": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          }
+        },
+        "$other": {
+          ".validate": false
         }
       }
     }

@@ -11,7 +11,7 @@
 body{margin:0;min-height:100vh;background:var(--wall);color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
 h1,h2,.j{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}
 h2{font-size:26px}p{margin:0}
-button,input,textarea,.btn{font:inherit;color:inherit}
+button,input,textarea,select,.btn{font:inherit;color:inherit}
 button,.btn{cursor:pointer;min-height:44px;border:2px solid var(--ink);background:#fff;border-radius:12px;padding:8px 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 button:hover,.btn:hover{background:var(--pale)}
 .go,.go:hover{background:var(--red);border-color:var(--red);color:#fff}
@@ -19,7 +19,7 @@ button:hover,.btn:hover{background:var(--pale)}
 button.txt{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #1f4fd0;outline-offset:3px}
-input,textarea{font-size:16px;min-height:46px;width:100%;border:2px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px}
+input,textarea,select{font-size:16px;min-height:46px;width:100%;border:2px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px}
 textarea{min-height:76px;resize:vertical;display:block}
 label,.lab{display:block;font-size:15px;font-weight:600}
 .sub{color:var(--sub);font-size:14px;font-weight:400}.err{color:var(--red);font-weight:600}.err:empty{display:none}
@@ -56,6 +56,12 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .empty{background:#fff;border-radius:4px;box-shadow:0 7px 0 var(--wall2);max-width:430px;margin:40px auto;padding:34px 26px;text-align:center;display:grid;gap:12px;justify-items:center}
 .box{background:#fff;border-radius:6px;box-shadow:0 8px 0 var(--wall2);max-width:460px;margin:9vh auto 0;padding:34px 28px;display:grid;gap:16px}
 .box h1{font-size:38px;text-align:center}
+.tabs{margin:16px 0 0}.tabs button{border-color:#fff;border-radius:24px}.tabs [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tag{position:absolute;left:0;bottom:0;max-width:100%;background:var(--yel);font-size:13px;font-weight:600;padding:2px 10px;border-radius:0 8px 0 0}
+.grp{font-size:26px;margin:30px 0 -10px}.list select{width:auto;max-width:180px;min-height:44px;padding:6px 10px}
+.mg{list-style:none;margin:0;padding:0;display:grid;gap:8px}.mg li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px}.mg button{padding-inline:10px}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+@media(max-width:520px){.mg li{grid-template-columns:repeat(3,auto);justify-content:start;border-bottom:1px solid var(--line);padding-bottom:10px}.mg input{grid-column:1/-1}}
 .list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px}
 .list li{background:#fff;border-radius:6px;box-shadow:0 6px 0 var(--wall2);padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .list div{flex:1 1 220px}.list strong{font:400 23px/1.2 Jua,sans-serif;display:block}
@@ -118,11 +124,11 @@ function demoB(){
   const pic=(bg,body)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="${bg}"/>${body}</svg>`);
   const sea=pic('#7fd0ee','<circle cx="320" cy="65" r="34" fill="#ffe066"/><path d="M0 170q50-30 100 0t100 0 100 0 100 0v130H0z" fill="#1f76c2"/><path d="M130 215c40-42 100-42 135 0l32-24v48l-32-24c-35 42-95 42-135 0z" fill="#ff7b54"/><circle cx="165" cy="208" r="6" fill="#222"/>');
   const card=pic('#d5301c','<circle cx="200" cy="205" r="78" fill="#ffe066"/><path d="M0 205l90-80 70 70 80-95 160 120v80H0z" fill="#2d1b3d"/><text x="200" y="66" font-size="44" text-anchor="middle" fill="#fff" font-family="Jua,sans-serif">새해 복 많이!</text>');
-  const n=Date.now(),H=36e5,D={boards:{SAMPLE:{info:{title:'우리반 작품 게시판',host:'t',open:true},posts:{
-    a:{uid:'x',nick:'김하늘',title:'2027 연하장',desc:'파워포인트로 해돋이를 그렸어요.',kind:'file',name:'연하장.svg',size:900,thumb:card,at:n-H*.3},
-    b:{uid:'x',nick:'이바다',title:'눈사람 피하기 게임',desc:'방향키로 움직여요!',kind:'link',url:'https://playentry.org/',at:n-H},
-    c:{uid:'x',nick:'박가람',title:'제주 바다 그림',kind:'file',name:'바다.svg',size:900,thumb:sea,at:n-H*2},
-    d:{uid:'x',nick:'최나래',title:'우리 동네 소개',desc:'발표할 때 쓴 자료예요.',kind:'file',name:'우리 동네 소개.pptx',size:2400000,at:n-H*26}},comments:{b:{k1:{uid:'x',nick:'김하늘',text:'눈사람이 점점 빨라져서 재미있어요!',at:n-H*.6},k2:{uid:'x',nick:'박가람',text:'나는 30점까지 갔어.',at:n-H*.4}},c:{k3:{uid:'x',nick:'최나래',text:'물고기 색이 예뻐요.',at:n-H}}}}},boardTeachers:{t:{SAMPLE:'우리반 작품 게시판'}}};
+  const n=Date.now(),H=36e5,D={boards:{SAMPLE:{info:{title:'우리반 작품 게시판',host:'t',open:true,cats:{c1:{name:'엔트리',n:1},c2:{name:'파워포인트',n:2},c3:{name:'그림',n:3}}},posts:{
+    a:{uid:'x',nick:'김하늘',title:'2027 연하장',cat:'c2',desc:'파워포인트로 해돋이를 그렸어요.',kind:'file',name:'연하장.svg',size:900,thumb:card,at:n-H*.3},
+    b:{uid:'x',nick:'이바다',title:'눈사람 피하기 게임',cat:'c1',desc:'방향키로 움직여요!',kind:'link',url:'https://playentry.org/',at:n-H},
+    c:{uid:'x',nick:'박가람',title:'제주 바다 그림',cat:'c3',kind:'file',name:'바다.svg',size:900,thumb:sea,at:n-H*2},
+    d:{uid:'x',nick:'최나래',title:'우리 동네 소개',cat:'c2',desc:'발표할 때 쓴 자료예요.',kind:'file',name:'우리 동네 소개.pptx',size:2400000,at:n-H*26}},comments:{b:{k1:{uid:'x',nick:'김하늘',text:'눈사람이 점점 빨라져서 재미있어요!',at:n-H*.6},k2:{uid:'x',nick:'박가람',text:'나는 30점까지 갔어.',at:n-H*.4}},c:{k3:{uid:'x',nick:'최나래',text:'물고기 색이 예뻐요.',at:n-H}}}}},boardTeachers:{t:{SAMPLE:'우리반 작품 게시판'}},boardGroups:{t:{names:{g1:{name:'화요일 방과후',n:1},g2:{name:'목요일 방과후',n:2}},of:{SAMPLE:'g1'}}}};
   const L=new Set(),at=p=>p.split('/').reduce((o,k)=>o?.[k],D)??null,cp=v=>v===null?null:JSON.parse(JSON.stringify(v));let u={uid:'s',teacher:false};
   return{user:()=>u,student:async()=>u,teacher:async()=>u={uid:'t',teacher:true},out:async()=>{u={uid:'s',teacher:false}},
     on(p,f){const g=()=>f(cp(at(p)));L.add(g);setTimeout(g,0);return()=>L.delete(g)},get:async p=>cp(at(p)),
@@ -133,8 +139,11 @@ const why=e=>typeof e==='string'?e:WHY[e?.code]||(/permission/i.test(e?.code+' '
 const slow=(p,ms=60000)=>{let t;return Promise.race([p,new Promise((_,n)=>t=setTimeout(()=>n('인터넷이 느려서 멈췄어요. 잠시 뒤 다시 해 주세요.'),ms))]).finally(()=>clearTimeout(t))};
 
 /* ---------- 상태 ---------- */
-let B,code='',info=null,posts={},cms={},cbad='',vid='',q='',offs=[],busy=false,urls=[];
+let B,code='',info=null,posts={},cms={},cbad='',vid='',cat='',G={},mgr=null,q='',offs=[],busy=false,urls=[];
 const me=()=>B.user(),isHost=()=>!!info&&me()?.teacher&&info.host===me().uid;
+const order=o=>Object.entries(o||{}).sort((a,b)=>a[1].n-b[1].n);
+const cname=p=>info.cats?.[p.cat]?.name||'';
+const opts=(o,v,none)=>`<option value="">${none}</option>`+order(o).map(([k,x])=>`<option value="${E(k)}" ${k===v?'selected':''}>${E(x.name)}</option>`).join('');
 const mine=p=>p.uid===me()?.uid&&p.nick===ss.get('nick');
 const link=(c=code)=>location.href.split(/[?#]/)[0]+'?b='+c;
 const stop=()=>{offs.forEach(f=>f());offs=[]};
@@ -143,8 +152,8 @@ const url=s=>{if(!INART)history.pushState(null,'',location.pathname+(DEMO?'?demo
 /* ---------- 대화상자 ---------- */
 const shut=()=>{if(!busy)dlg.close()};
 dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
-dlg.addEventListener('close',()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[];dlg.innerHTML='';dlg.className='';vid=''});
-const open=(h,wide)=>{dlg.className=wide?'wide':'';dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+dlg.addEventListener('close',()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[];dlg.innerHTML='';dlg.className='';vid='';mgr=null});
+const open=(h,wide)=>{mgr=null;dlg.className=wide?'wide':'';dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
 const head=t=>`<div class="hd"><h2>${E(t)}</h2><button type="button" data-a="shut">닫기</button></div>`;
 function ask(t,msg,yes,fn){
   open(`<div class="dv">${head(t)}<p>${E(msg)}</p><p class="err" role="alert"></p><div class="row"><button class="go" id="yes">${E(yes)}</button><button data-a="shut">그만두기</button></div></div>`);
@@ -165,24 +174,28 @@ const when=t=>{const d=new Date(t),n=new Date(),m=(Date.now()-t)/6e4;return m<1?
 const cn=id=>Object.keys(cms[id]||{}).length;
 function draw(){
   const w=$('wall');if(!w)return;
-  const all=Object.entries(posts).sort((a,b)=>b[1].at-a[1].at),k=q.trim().toLowerCase(),v=k?all.filter(([,p])=>(p.nick+' '+p.title).toLowerCase().includes(k)):all;
+  const all=Object.entries(posts).sort((a,b)=>b[1].at-a[1].at),k=q.trim().toLowerCase(),cs=order(info.cats);
+  if(cat&&cat!=='-'&&!info.cats?.[cat])cat='';
+  const inC=(p,c)=>!c||(c==='-'?!cname(p):p.cat===c),num=c=>all.filter(([,p])=>inC(p,c)).length,rest=cs.length?num('-'):0;if(cat==='-'&&!rest)cat='';
+  $('tabs').innerHTML=cs.length?[['','전체'],...cs.map(([i,c])=>[i,c.name]),...(rest?[['-','카테고리 없음']]:[])].map(([i,n])=>`<button data-a="tab" data-id="${E(i)}" aria-pressed="${i===cat}">${E(n)} ${num(i)}</button>`).join(''):'';
+  const v=all.filter(([,p])=>inC(p,cat)&&(!k||(p.nick+' '+p.title).toLowerCase().includes(k)));
   $('cnt').textContent=all.length?`작품 ${all.length}개가 걸려 있어요`:'';$('find').hidden=!all.length;
-  w.innerHTML=v.map(([id,p])=>`<li><button class="card" data-a="view" data-id="${E(id)}"><span class="pic">${pic(p)}</span><strong>${E(p.title)}</strong><span class="by"><b>${E(p.nick)}</b><span>${cn(id)?'댓글 '+cn(id)+' · ':''}${when(p.at)}</span></span></button></li>`).join('');
-  $('none').innerHTML=v.length?'':`<div class="empty"><h2>${k?'찾는 작품이 없어요':'아직 걸린 작품이 없어요'}</h2><p>${k?'이름이나 제목을 다시 확인해 보세요.':'첫 번째 작품을 걸어 주세요!'}</p></div>`;
+  w.innerHTML=v.map(([id,p])=>`<li><button class="card" data-a="view" data-id="${E(id)}"><span class="pic">${pic(p)}${cname(p)&&!cat?`<span class="tag">${E(cname(p))}</span>`:''}</span><strong>${E(p.title)}</strong><span class="by"><b>${E(p.nick)}</b><span>${cn(id)?'댓글 '+cn(id)+' · ':''}${when(p.at)}</span></span></button></li>`).join('');
+  $('none').innerHTML=v.length?'':`<div class="empty"><h2>${k?'찾는 작품이 없어요':'아직 걸린 작품이 없어요'}</h2><p>${k?'이름이나 제목을 다시 확인해 보세요.':cat?'이 카테고리의 첫 번째 작품을 걸어 주세요!':'첫 번째 작품을 걸어 주세요!'}</p></div>`;
 }
 function frame(){
   const h=isHost();
   app.innerHTML=(DEMO?`<div class="note row"><span style="flex:1 1 240px">미리보기예요. 걸려 있는 작품은 예시이고, 새로 올린 작품은 새로 고침하면 사라져요.</span>${h?'':'<button data-a="login">선생님 화면 보기</button>'}</div>`:'')+
-  (h?`<section class="host row"><span class="s">게시판 코드 <b>${E(code)}</b></span><button data-a="copy" data-id="${E(code)}">링크 복사</button><button data-a="share">QR 보기</button><button data-a="toggle">${info.open?'올리기 닫기':'올리기 열기'}</button><button data-a="ctog">${info.comments===false?'댓글 열기':'댓글 닫기'}</button><button data-a="rename">이름 바꾸기</button><button data-a="list">내 게시판 목록</button></section>`:'')+
+  (h?`<section class="host row"><span class="s">게시판 코드 <b>${E(code)}</b></span><button data-a="copy" data-id="${E(code)}">링크 복사</button><button data-a="share">QR 보기</button><button data-a="toggle">${info.open?'올리기 닫기':'올리기 열기'}</button><button data-a="ctog">${info.comments===false?'댓글 열기':'댓글 닫기'}</button><button data-a="cats">카테고리 관리</button><button data-a="rename">이름 바꾸기</button><button data-a="list">내 게시판 목록</button></section>`:'')+
   `<header class="top"><div><h1>${E(info.title)}</h1><p id="cnt"></p></div>${info.open||h?`<button class="go" data-a="add" ${info.open?'':'disabled'}>${info.open?'작품 올리기':'올리기가 닫혀 있어요'}</button>`:'<p class="j" style="font-size:20px">지금은 구경만 할 수 있어요</p>'}</header>
-  <div class="tools" id="find" hidden><input id="q" type="search" placeholder="이름이나 제목으로 찾기" aria-label="작품 찾기" value="${E(q)}"></div><ul class="wall" id="wall"></ul><div id="none"></div>`;
+  <div class="tabs row" id="tabs" role="group" aria-label="카테고리"></div><div class="tools" id="find" hidden><input id="q" type="search" placeholder="이름이나 제목으로 찾기" aria-label="작품 찾기" value="${E(q)}"></div><ul class="wall" id="wall"></ul><div id="none"></div>`;
   $('q').oninput=e=>{q=e.target.value;draw()};draw();
 }
 async function board(c){
-  stop();code=c;info=null;posts={};cms={};cbad='';q='';
+  stop();code=c;info=null;posts={};cms={};cbad='';q='';cat='';
   try{await slow(B.student(),20000)}catch(e){return home(why(e))}
   const bad=e=>{stop();home(why(e))};
-  offs.push(B.on('boards/'+c+'/info',v=>{if(!v){stop();if(me()?.teacher)return teacher();return home('그런 게시판이 없어요. 코드를 다시 확인해 주세요.')}info=v;document.title=v.title;frame()},bad),
+  offs.push(B.on('boards/'+c+'/info',v=>{if(!v){stop();if(me()?.teacher)return teacher();return home('그런 게시판이 없어요. 코드를 다시 확인해 주세요.')}info=v;document.title=v.title;frame();mgr?.()},bad),
     B.on('boards/'+c+'/posts',v=>{posts=v||{};if(info)draw()},bad),
     B.on('boards/'+c+'/comments',v=>{cms=v||{};if(info)draw();drawC()},()=>{cbad='댓글을 쓰려면 선생님이 새 데이터베이스 규칙을 게시해야 해요.';drawC()}));
 }
@@ -194,6 +207,7 @@ function add(){
   open(`<form id="up" novalidate>${head('작품 올리기')}
   <label>이름<input id="nick" maxlength="12" autocomplete="off" placeholder="예: 김하늘" value="${E(ss.get('nick'))}"><span class="sub">내 이름을 써요. 12글자까지 쓸 수 있어요.</span></label>
   <label>작품 제목<input id="title" maxlength="40" autocomplete="off"></label>
+  ${info.cats?`<label>카테고리<select id="cat">${opts(info.cats,cat,'골라 주세요')}</select></label>`:''}
   <div class="seg" role="group" aria-label="올리는 방법"><button type="button" data-k="link" aria-pressed="true">링크 붙이기</button><button type="button" data-k="file" aria-pressed="false">파일 올리기</button></div>
   <label id="pl">작품 주소<input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://"><span class="sub">엔트리, 스크래치, 유튜브, 캔바 등에서 복사한 주소를 붙여 넣어요.</span></label>
   <div id="pf" hidden><span class="lab">작품 파일</span><div class="drop"><div id="fi"><p class="j" style="font-size:20px">눌러서 파일 고르기</p><p class="sub">여기로 끌어다 놓아도 돼요. 파일 하나, 10MB까지.</p></div><input id="file" type="file" aria-label="작품 파일 고르기"></div></div>
@@ -225,15 +239,15 @@ const b64=bl=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y(r.resu
 async function send(){
   if(busy)return;const er=(m,i)=>{$('ue').textContent=m;if(i)$(i).focus()};
   const nick=$('nick').value.trim(),title=$('title').value.trim(),desc=$('desc').value.trim();let u=$('url').value.trim();
-  if(!nick)return er('이름을 써 주세요.','nick');if(!title)return er('작품 제목을 써 주세요.','title');
+  if(!nick)return er('이름을 써 주세요.','nick');if(!title)return er('작품 제목을 써 주세요.','title');if($('cat')&&!$('cat').value)return er('카테고리를 골라 주세요.','cat');const ca=$('cat')?.value;
   if(kind==='link'){if(!u)return er('작품 주소를 붙여 넣어 주세요.','url');if(!/^[a-z][a-z\d+.-]*:/i.test(u))u='https://'+u;
     try{const x=new URL(u);if(!/^https?:$/.test(x.protocol)||!x.hostname.includes('.')||/\s/.test(u))throw 0;u=x.href;if(u.length>1000)throw 0}catch{return er('주소가 맞지 않아요. https://로 시작하는 주소를 그대로 복사해 주세요.','url')}}
   else if(!file)return er('올릴 파일을 골라 주세요.');
   er('');busy=true;const id=Date.now().toString(36)+rid(6),bs='boards/'+code+'/posts/'+id,fs='files/'+code+'/'+id;let put=false;
-  const els=[...dlg.querySelectorAll('button,input,textarea')];els.forEach(x=>x.disabled=true);
+  const els=[...dlg.querySelectorAll('button,input,textarea,select')];els.forEach(x=>x.disabled=true);
   const pr=n=>{$('pg').hidden=false;$('pb').style.width=n+'%';$('pt').textContent=`작품을 올리는 중이에요 ${Math.round(n)}%`};
   try{
-    const p={uid:me().uid,nick,title,kind,at:TS};if(desc)p.desc=desc;
+    const p={uid:me().uid,nick,title,kind,at:TS};if(desc)p.desc=desc;if(ca&&info.cats?.[ca])p.cat=ca;
     if(kind==='link')p.url=u;else{
       pr(2);const r=/^image\/(jpeg|png|gif|webp)$/.test(file.type)?await image(file):{f:file,name:file.name};
       if(r.f.size>MAX)throw'그림이 너무 커요. 10MB보다 작은 파일로 올려 주세요.';
@@ -241,7 +255,7 @@ async function send(){
       const n=Math.ceil(r.f.size/CH);await slow(B.up({[fs+'/u']:p.uid}));put=true;
       for(let i=0;i<n;i++){await slow(B.up({[fs+'/c/'+i]:await b64(r.f.slice(i*CH,(i+1)*CH))}),120000);pr(4+92*(i+1)/n)}
     }
-    await slow(B.up({[bs]:p}));ss.set('nick',nick);busy=false;shut();q='';if($('q'))$('q').value='';draw();scrollTo({top:0});
+    await slow(B.up({[bs]:p}));ss.set('nick',nick);busy=false;shut();q='';if(cat&&cat!==ca)cat='';if($('q'))$('q').value='';draw();scrollTo({top:0});
   }catch(e){busy=false;if(put)B.up({[fs]:null}).catch(()=>{});els.forEach(x=>x.disabled=false);$('pg').hidden=true;er(why(e))}
 }
 
@@ -253,7 +267,7 @@ async function load(id,type){
 }
 async function view(id){
   const p=posts[id];if(!p)return;const x=ext(p.name),t=MIME[x]||'',y=ytId(p.url),del=isHost()||mine(p),sample=DEMO&&p.uid==='x';
-  open(`<div class="dv">${head(p.title)}<div class="show" id="show"></div><p><b>${E(p.nick)}</b> <span class="sub">${when(p.at)}${p.kind==='file'?' · '+E(p.name)+' ('+mb(p.size)+')':''}</span></p>${p.desc?`<p class="desc">${E(p.desc)}</p>`:''}<p class="err" role="alert"></p><div class="row" id="act"></div><section class="cmt" id="cm"></section></div>`,1);vid=id;comments();
+  open(`<div class="dv">${head(p.title)}<div class="show" id="show"></div><p><b>${E(p.nick)}</b> <span class="sub">${when(p.at)}${p.kind==='file'?' · '+E(p.name)+' ('+mb(p.size)+')':''}</span></p>${p.desc?`<p class="desc">${E(p.desc)}</p>`:''}<p class="err" role="alert"></p><div class="row" id="act"></div>${info.cats?(isHost()?`<label class="row">카테고리 <select id="mv" style="width:auto">${opts(info.cats,cname(p)?p.cat:'','카테고리 없음')}</select></label>`:cname(p)?`<p class="sub">카테고리: ${E(cname(p))}</p>`:''):''}<section class="cmt" id="cm"></section></div>`,1);vid=id;comments();if($('mv'))$('mv').onchange=async e=>{const t=e.target;t.disabled=true;try{await slow(B.up({['boards/'+code+'/posts/'+id+'/cat']:t.value||null}),20000)}catch(x){dlg.querySelector('.err').textContent=why(x)}t.disabled=false};
   const s=$('show'),a=$('act'),err=dlg.querySelector('.err'),d=del?`<button data-a="del" data-id="${E(id)}">작품 지우기</button>`:'';
   if(p.kind==='link'){
     if(y&&!INART)s.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}" title="${E(p.title)}" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
@@ -287,6 +301,22 @@ function drawC(){
   $('cl').innerHTML=l.map(([k,c])=>`<li><p><b>${E(c.nick)}</b> <span class="sub">${when(c.at)}</span><br>${E(c.text)}</p>${isHost()||mine(c)?`<button class="txt" data-a="delc" data-id="${E(k)}">지우기</button>`:''}</li>`).join('');
 }
 
+/* ---------- 카테고리와 그룹 관리 (구조가 같다: {id:{name,n}}) ---------- */
+function manage(title,word,help,path,get){
+  open(`<div class="dv">${head(title)}<p class="sub">${help}</p><form class="addrow" id="mf"><input id="mn" maxlength="20" autocomplete="off" placeholder="새 ${word} 이름" aria-label="새 ${word} 이름"><button class="go">추가</button></form><p class="err" id="me" role="alert"></p><ul class="mg" id="ml"></ul></div>`);
+  const run=async m=>{$('me').textContent='';try{await slow(B.up(m),20000);return true}catch(e){if($('me'))$('me').textContent=/permission/i.test(e?.code+' '+e?.message)?'새 데이터베이스 규칙이 아직 게시되지 않아서 저장할 수 없어요.':why(e)}};
+  const list=mgr=()=>{const u=$('ml');if(!u||u.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;const l=order(get());
+    u.innerHTML=l.map(([k,x],i)=>`<li data-k="${E(k)}"><input maxlength="20" value="${E(x.name)}" aria-label="${word} 이름"><button data-m="up" aria-label="${E(x.name)} 위로" ${i?'':'disabled'}>위로</button><button data-m="dn" aria-label="${E(x.name)} 아래로" ${i<l.length-1?'':'disabled'}>아래로</button><button data-m="rm">지우기</button></li>`).join('')||`<li style="display:block" class="sub">아직 만든 ${word}가 없어요.</li>`.replace('그룹가','그룹이')};
+  const same=(n,k)=>order(get()).some(([i,x])=>i!==k&&x.name===n)&&($('me').textContent='같은 이름이 이미 있어요.');
+  $('mf').onsubmit=async e=>{e.preventDefault();const n=$('mn').value.trim();if(!n)return $('me').textContent='이름을 써 주세요.';if(same(n))return;if(await run({[path+'/'+rid(8)]:{name:n,n:Date.now()}})&&$('mn')){$('mn').value='';$('mn').focus();list()}};
+  $('ml').onchange=async e=>{const k=e.target.closest('li').dataset.k,n=e.target.value.trim(),old=get()?.[k]?.name;if(!n||same(n,k))return e.target.value=old;if(!await run({[path+'/'+k+'/name']:n}))e.target.value=old};
+  $('ml').onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=b.closest('li').dataset.k,l=order(get()),i=l.findIndex(x=>x[0]===k),m=b.dataset.m;if(i<0)return;
+    if(m==='rm'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='정말 지우기';return}await run({[path+'/'+k]:null})}
+    else{const o=l[i+(m==='up'?-1:1)];if(o)await run({[path+'/'+k+'/n']:o[1].n,[path+'/'+o[0]+'/n']:l[i][1].n})}
+    list()};
+  list();$('mn').focus();
+}
+
 /* ---------- 첫 화면과 선생님 화면 ---------- */
 function home(msg=''){
   stop();info=null;document.title='우리반 작품 게시판';
@@ -299,11 +329,18 @@ function login(msg=''){
 }
 function teacher(){
   stop();info=null;code='';if(!me()?.teacher)return login();document.title='내 게시판';
-  app.innerHTML=`<header class="top"><h1>내 게시판</h1><button class="go" data-a="new">새 게시판 만들기</button></header><p class="err" role="alert"></p><ul class="list" id="ls"><li>불러오는 중이에요…</li></ul><p style="margin-top:20px"><button class="txt" data-a="out">로그아웃</button></p>`;
-  offs.push(B.on('boardTeachers/'+me().uid,v=>{const l=Object.entries(v||{});$('ls').innerHTML=l.length?l.map(([c,t])=>`<li><div><strong>${E(t)}</strong><span class="sub">코드 ${E(c)}</span></div><button data-a="enter" data-id="${E(c)}">들어가기</button><button data-a="copy" data-id="${E(c)}">링크 복사</button><button data-a="rmb" data-id="${E(c)}" data-t="${E(t)}">지우기</button></li>`).join(''):'<li>아직 만든 게시판이 없어요. 반이나 수업마다 하나씩 만들어 보세요.</li>'},e=>{app.querySelector('.err').textContent=why(e);$('ls').innerHTML=''}));
+  app.innerHTML=`<header class="top"><h1>내 게시판</h1><div class="row"><button data-a="groups" style="min-height:56px">그룹 관리</button><button class="go" data-a="new">새 게시판 만들기</button></div></header><p class="err" id="te" role="alert"></p><div id="ls"><p style="margin-top:22px">불러오는 중이에요…</p></div><p style="margin-top:20px"><button class="txt" data-a="out">로그아웃</button></p>`;
+  let bs=null;G={};const id=me().uid;
+  const show=()=>{if(!bs||!$('ls'))return;const all=Object.entries(bs),gs=order(G.names),of=c=>G.names?.[G.of?.[c]]?G.of[c]:'';
+    const li=([c,t])=>`<li><div><strong>${E(t)}</strong><span class="sub">코드 ${E(c)}</span></div>${gs.length?`<select data-g="${E(c)}" aria-label="${E(t)} 그룹">${opts(G.names,of(c),'그룹 없음')}</select>`:''}<button data-a="enter" data-id="${E(c)}">들어가기</button><button data-a="copy" data-id="${E(c)}">링크 복사</button><button data-a="rmb" data-id="${E(c)}" data-t="${E(t)}">지우기</button></li>`;
+    const sec=(g,n)=>{const l=all.filter(([c])=>of(c)===g).sort((a,b)=>a[1].localeCompare(b[1],'ko'));return!l.length&&!g?'':(gs.length?`<h2 class="grp">${E(n)}</h2>`:'')+`<ul class="list">${l.map(li).join('')||'<li class="sub">이 그룹에는 아직 게시판이 없어요.</li>'}</ul>`};
+    $('ls').innerHTML=(gs.map(([g,x])=>sec(g,x.name)).join('')+sec('','그룹 없음'))||'<ul class="list"><li>아직 만든 게시판이 없어요. 반이나 수업마다 하나씩 만들어 보세요.</li></ul>'};
+  $('ls').onchange=async e=>{const c=e.target.dataset.g;if(!c)return;$('te').textContent='';try{await slow(B.up({['boardGroups/'+id+'/of/'+c]:e.target.value||null}),20000)}catch(x){$('te').textContent=why(x);show()}};
+  offs.push(B.on('boardTeachers/'+id,v=>{bs=v||{};show()},e=>{$('te').textContent=why(e);$('ls').innerHTML=''}),
+    B.on('boardGroups/'+id,v=>{G=v||{};show();mgr?.()},()=>{}));
 }
-function name(t,val,btn,fn){
-  open(`<form>${head(t)}<label>게시판 이름<input id="bt" maxlength="30" autocomplete="off" placeholder="예: 화요일 컴퓨터반" value="${E(val)}"></label><p class="err" role="alert"></p><button class="go">${btn}</button></form>`);$('bt').focus();
+function name(t,val,btn,fn,ex=''){
+  open(`<form>${head(t)}<label>게시판 이름<input id="bt" maxlength="30" autocomplete="off" placeholder="예: 화요일 컴퓨터반" value="${E(val)}"></label>${ex}<p class="err" role="alert"></p><button class="go">${btn}</button></form>`);$('bt').focus();
   dlg.firstChild.onsubmit=async e=>{e.preventDefault();const v=$('bt').value.trim(),er=dlg.querySelector('.err');if(!v)return er.textContent='게시판 이름을 써 주세요.';const b=e.target.querySelector('.go');b.disabled=true;try{await slow(fn(v));shut()}catch(x){b.disabled=false;er.textContent=why(x)}};
 }
 async function share(){
@@ -321,9 +358,12 @@ const ACT={
   async copy(t){if(INART)return ask('링크 복사','미리보기라 아직 나눠 줄 링크가 없어요. 실제 게시판에서는 코드가 들어 있는 링크가 바로 복사돼요.','확인',async()=>{});
     const u=link(t.dataset.id);try{await navigator.clipboard.writeText(u);t.textContent='복사했어요';setTimeout(()=>t.textContent='링크 복사',1800)}catch{open(`<div class="dv">${head('링크 복사')}<label>아래 링크를 복사해 주세요<input readonly value="${E(u)}" onfocus="this.select()"></label></div>`)}},
   rename:()=>name('이름 바꾸기',info.title,'바꾸기',v=>B.up({['boards/'+code+'/info/title']:v,['boardTeachers/'+me().uid+'/'+code]:v})),
-  new:()=>name('새 게시판 만들기','','만들기',async v=>{const c=rid(6);await B.up({['boards/'+c+'/info']:{title:v,host:me().uid,open:true},['boardTeachers/'+me().uid+'/'+c]:v});url('?b='+c);board(c)}),
+  new:()=>name('새 게시판 만들기','','만들기',async v=>{const c=rid(6);await B.up({['boards/'+c+'/info']:{title:v,host:me().uid,open:true},['boardTeachers/'+me().uid+'/'+c]:v,...($('bg')?.value?{['boardGroups/'+me().uid+'/of/'+c]:$('bg').value}:{})});url('?b='+c);board(c)},G.names?`<label>그룹<select id="bg">${opts(G.names,'','그룹 없음')}</select></label>`:''),
+  groups:()=>manage('그룹 관리','그룹','학교, 요일, 반처럼 게시판을 묶어 두는 이름이에요. 학생에게는 보이지 않아요. 그룹을 지워도 게시판은 남아요.','boardGroups/'+me().uid+'/names',()=>G.names),
+  cats:()=>manage('카테고리 관리','카테고리','학생이 작품을 올릴 때 하나를 골라요. 이름을 고치면 바로 저장돼요. 카테고리를 지워도 작품은 남아요.','boards/'+code+'/info/cats',()=>info.cats),
+  tab:t=>{cat=t.dataset.id;draw()},
   enter:t=>{url('?b='+t.dataset.id);board(t.dataset.id)},
-  rmb:t=>{const c=t.dataset.id;ask('게시판 지우기',`‘${t.dataset.t}’ 게시판과 그 안의 작품을 모두 지울까요? 되돌릴 수 없어요.`,'모두 지우기',()=>B.up({['files/'+c]:null,['boards/'+c]:null,['boardTeachers/'+me().uid+'/'+c]:null}))},
+  rmb:t=>{const c=t.dataset.id;ask('게시판 지우기',`‘${t.dataset.t}’ 게시판과 그 안의 작품을 모두 지울까요? 되돌릴 수 없어요.`,'모두 지우기',()=>B.up({['files/'+c]:null,['boards/'+c]:null,['boardTeachers/'+me().uid+'/'+c]:null,...(G.of?.[c]?{['boardGroups/'+me().uid+'/of/'+c]:null}:{})}))},
   list:()=>{url('#teacher');teacher()},home:()=>{if(INART)return board('SAMPLE');url('');home()},
   login:async()=>{if(DEMO){await B.teacher();return code&&info?frame():teacher()}url('#teacher');teacher()},
   google:async t=>{t.disabled=true;try{await B.teacher();teacher()}catch(e){login(why(e))}},
