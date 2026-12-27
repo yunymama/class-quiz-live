@@ -45,7 +45,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .wall>li::after{content:"";position:absolute;top:-24px;left:50%;margin-left:-7px;width:14px;height:36px;border-radius:4px 4px 7px 7px;background:linear-gradient(#0000 14px,#a9640f 14px 17px,#0000 17px),#f5b031;border:2px solid var(--ink)}
 .card{display:flex;flex-direction:column;gap:12px;width:100%;height:100%;background:#fff;border:0;border-radius:4px;padding:12px 12px 14px;box-shadow:0 7px 0 var(--wall2);transition:transform .2s;transform-origin:50% -14px;font-weight:400}
 .open,.open:hover{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;flex:1;text-align:left;background:none;border:0;border-radius:4px;padding:0;font-weight:400}
-.pic .fit{object-fit:contain}
+.pic .fit{object-fit:contain}.pic .shot{object-position:50% 0}
 .deckbox{width:100%;display:grid;justify-items:center;background:var(--pale)}.deck{width:min(100%,calc(60vh*var(--r,1.78)));min-height:160px;overflow:hidden}
 .pages{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px}.pages b{min-width:64px;text-align:center}
 .deckbox:fullscreen{align-content:center;background:var(--ink)}.deckbox:fullscreen .deck{width:min(100vw,calc((100vh - 74px)*var(--r,1.78)))}.deckbox:fullscreen b{color:#fff}
@@ -260,15 +260,37 @@ function peek(u){
   if(h==='canva.com'&&(m=/^\/design\/([\w-]+)\/([\w-]{10,})\//.exec(t)))return{e:`https://www.canva.com/design/${m[1]}/${m[2]}/view?embed`,i:`https://www.canva.com/design/${m[1]}/${m[2]}/screen`,r:'16/10'};
   if(h==='padlet.com'&&(m=/^\/[^/]+\/(?:[^/]*-)?([a-z\d]{12,})$/i.exec(t)))return{e:`https://padlet.com/embed/${m[1]}`,r:'4/3'};
   if(x.protocol==='https:'&&/\.(png|jpe?g|gif|webp)$/i.test(t))return{i:x.href,big:x.href};
+  if(/(^|\.)(github\.io|netlify\.app|vercel\.app|web\.app|firebaseapp\.com|pages\.dev)$/.test(h)&&x.protocol==='https:')return{e:x.href,r:'16/10'};
   return{};
 }
-const SITE=[[/(^|\.)playentry\.org$/,'엔트리','#0a7f59'],[/(^|\.)scratch\.mit\.edu$/,'스크래치','#b35c00'],[/(^|\.)youtu(be\.com|\.be)$/,'유튜브','#c4161c'],[/(^|\.)canva\.(com|link)$/,'캔바','#6a2fd0'],[/(^|\.)padlet\.com$/,'패들렛','#a8246c'],[/(^|\.)(docs|drive|sites)\.google\.com$/,'구글 문서','#1f5fc4'],[/(^|\.)miricanvas\.com$/,'미리캔버스','#0b6d8f']];
+/* 그 밖의 사이트는 WordPress.com mShots 가 찍은 화면을 images.weserv.nl 을 거쳐 받아 작은 그림으로 보관한다.
+   로그인해야 보이는 곳은 로그인 화면만 찍히므로 뺀다. */
+const LOGIN=/(^|\.)(aistudio\.google\.com|gemini\.google\.com|classroom\.google\.com|docs\.google\.com|drive\.google\.com|claude\.ai|chatgpt\.com|app\.netlify\.com|console\.[a-z.]+|localhost)$/;
+const shotable=u=>{try{const x=new URL(u);return !INART&&/^https?:$/.test(x.protocol)&&!LOGIN.test(x.hostname)&&!peek(u).i}catch{return false}};
+const mshot=(u,n)=>'https://s.wordpress.com/mshots/v1/'+encodeURIComponent(u)+'?w=640&h=480'+(n?'&r='+n:''),shots={},tries={};
+async function grab(u,n){
+  const g=await fetch('https://images.weserv.nl/?url='+encodeURIComponent(mshot(u,n))+'&output=jpg',{referrerPolicy:'no-referrer'});if(!g.ok)return'';
+  const b=await createImageBitmap(await g.blob());if(b.width===400&&b.height===300)return'';/* 아직 찍는 중일 때 오는 그림 */
+  for(let m=420,q=.74;m>90;m*=.88,q=Math.max(.45,q-.05)){const t=canvas(b,m).toDataURL('image/jpeg',q);if(t.length<4e4)return t}return'';
+}
+let shotT=0;
+function shoot(ms=1200){
+  clearTimeout(shotT);if(INART)return;shotT=setTimeout(async()=>{
+    const c=code,now=Date.now();
+    const need=Object.entries(posts).filter(([,p])=>p.kind==='link'&&!p.thumb&&!shots[p.url]&&shotable(p.url)&&(tries[p.url]?.n||0)<6),n=need.find(([,p])=>(tries[p.url]?.at||0)<now);
+    if(!n){if(need.length)shoot(4000);return}
+    const [id,p]=n,t=tries[p.url]??={n:0};t.n++;t.at=now+9000*t.n;let g='';try{g=await grab(p.url,t.n+'-'+(now/6e5|0))}catch{}
+    if(c!==code||!info)return;
+    if(g){shots[p.url]=g;if(isHost()&&posts[id]&&!posts[id].thumb)B.up({['boards/'+c+'/posts/'+id+'/thumb']:g}).catch(()=>{});draw()}
+    shoot();
+  },ms)}
+const SITE=[[/(^|\.)aistudio\.google\.com$/,'구글 AI 스튜디오','#1f5fc4'],[/(^|\.)claude\.ai$/,'클로드','#a8502e'],[/(^|\.)playentry\.org$/,'엔트리','#0a7f59'],[/(^|\.)scratch\.mit\.edu$/,'스크래치','#b35c00'],[/(^|\.)youtu(be\.com|\.be)$/,'유튜브','#c4161c'],[/(^|\.)canva\.(com|link)$/,'캔바','#6a2fd0'],[/(^|\.)padlet\.com$/,'패들렛','#a8246c'],[/(^|\.)(docs|drive|sites)\.google\.com$/,'구글 문서','#1f5fc4'],[/(^|\.)miricanvas\.com$/,'미리캔버스','#0b6d8f']];
 const site=u=>{let h='';try{h=new URL(u).hostname}catch{}const s=SITE.find(x=>x[0].test(h));return s?[s[1],s[2]]:[h.replace(/^www\./,'')||'링크','#4a3560']};
 const PPT=/\.(pptx|ppsx)$/i;
 const DC={ppt:'#c2410c',pptx:'#c2410c',hwp:'#1668b8',hwpx:'#1668b8',doc:'#2456a8',docx:'#2456a8',xls:'#0a7f59',xlsx:'#0a7f59',pdf:'#c4161c',ent:'#0a7f59',sb3:'#b35c00',mp4:'#6a2fd0',webm:'#6a2fd0',mp3:'#a8246c',wav:'#a8246c'};
 function pic(p){
-  if(p.kind==='link'){const[n,c]=site(p.url),own=/^data:image\/jpeg;/.test(p.thumb||''),i=own?p.thumb:INART?'':peek(p.url).i;
-    return`<span class="site" style="--c:${c}">${E(n)}</span>${i?`<img src="${E(i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.nextElementSibling?.remove();this.remove()"><span class="tag">${E(n)}</span>`:''}`}
+  if(p.kind==='link'){const[n,c]=site(p.url),sh=p.thumb||shots[p.url]||'',own=/^data:image\/jpeg;/.test(sh),i=own?sh:INART?'':peek(p.url).i;
+    return`<span class="site" style="--c:${c}">${E(n)}</span>${i?`<img class="shot" src="${E(i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.nextElementSibling?.remove();this.remove()"><span class="tag">${E(n)}</span>`:''}`}
   if(/^data:image\/(jpeg|svg\+xml)[;,]/.test(p.thumb||''))return PPT.test(p.name||'')?`<img class="fit" src="${E(p.thumb)}" alt=""><span class="tag">PPT</span>`:`<img src="${E(p.thumb)}" alt="">`;
   const x=ext(p.name);return`<span class="doc" style="--c:${DC[x]||'#4a3560'}"><i>${E((x||'파일').toUpperCase())}</i></span>`;
 }
@@ -303,6 +325,7 @@ function draw(){
   w.innerHTML=C||cs.length&&!cat?[...cs.map(([i,c])=>[i,c.name]),['',cs.length?'카테고리 없음':'전체 작품']].map(([i,n],j)=>{const l=v.filter(([,p])=>i?p.cat===i:!cname(p));return l.length||(i&&!k)||(C&&!cs.length)?`<section class="sct" style="--h:${i?HUE[j%6]:'#fff'}" ${i?`data-k="${E(i)}"`:''}><div class="sech"><h2 class="sec"${i&&isHost()&&cs.length>1?' data-h="sec"':''}>${E(n)} <small>${l.length}개</small></h2>${(i||!cs.length)&&info.open?`<button data-a="add" data-c="${E(i)}" aria-label="${E(n)}에 작품 올리기">+ 작품 올리기</button>`:''}</div>`+ul(l,i)+'</section>':''}).join(''):v.length?ul(v,cat):'';
   if(C){fit();if(sc){w.scrollLeft=sc.x;w.querySelectorAll('.wall').forEach(u=>u.scrollTop=sc.y[u.dataset.c]||0)}}
   w.querySelectorAll('.cf textarea').forEach(t=>t.value&&grow(t));w.querySelectorAll('.cs').forEach(u=>u.scrollTop=u.scrollHeight);if(back)w.querySelector(`.cf[data-id="${back}"] textarea`)?.focus({preventScroll:true});
+  shoot();
   $('none').innerHTML=v.length||(C&&!k)||(cs.length&&!cat&&!k)?'':`<div class="empty"><h2>${k?'찾는 작품이 없어요':'아직 걸린 작품이 없어요'}</h2><p>${k?'닉네임이나 제목을 다시 확인해 보세요.':cat?'이 카테고리의 첫 번째 작품을 걸어 주세요!':'첫 번째 작품을 걸어 주세요!'}</p></div>`;
 }
 function frame(){
@@ -335,15 +358,15 @@ function add(t){
   <label>작품 제목<input id="title" maxlength="40" autocomplete="off"></label>
   ${info.cats?`<label>카테고리<select id="cat">${opts(info.cats,pre,'골라 주세요')}</select></label>`:''}
   <div class="seg" role="group" aria-label="올리는 방법"><button type="button" data-k="link" aria-pressed="true">링크 붙이기</button><button type="button" data-k="file" aria-pressed="false">파일 올리기</button></div>
-  <label id="pl">작품 주소<input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://"><span class="sub">엔트리, 스크래치, 유튜브, 캔바 등에서 복사한 주소를 붙여 넣어요. 공개된 작품이면 미리보기도 나와요.</span></label>
-  <div id="pi"><span class="lab">미리보기 그림 (안 넣어도 돼요)</span><div class="drop" style="padding:12px"><div id="li"><p class="sub">미리보기가 안 나오는 사이트라면 작품 화면을 찍어서 넣어 주세요. 누르거나 끌어다 놓아요.</p></div><input id="limg" type="file" accept="image/*" aria-label="미리보기 그림 고르기"></div></div>
+  <label id="pl">작품 주소<input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://"><span class="sub">엔트리, 스크래치, 유튜브, 캔바 등에서 복사한 주소를 붙여 넣어요. 누구나 볼 수 있는 사이트면 미리보기가 자동으로 나와요.</span></label>
+  <div id="pi"><span class="lab">미리보기 그림 (안 넣어도 돼요)</span><div class="drop" style="padding:12px"><div id="li"><p class="sub">로그인해야 보이는 사이트라면 화면을 찍어서 넣어 주세요. 눌러서 고르거나, 캡처한 뒤 Ctrl+V를 눌러요.</p></div><input id="limg" type="file" accept="image/*" aria-label="미리보기 그림 고르기"></div></div>
   <div id="pf" hidden><span class="lab">작품 파일</span><div class="drop"><div id="fi"><p class="j" style="font-size:20px">눌러서 파일 고르기</p><p class="sub">여기로 끌어다 놓아도 돼요. 파일 하나, 10MB까지.</p></div><input id="file" type="file" aria-label="작품 파일 고르기"></div></div>
   <label>작품 설명 (안 써도 돼요)<textarea id="desc" maxlength="300"></textarea></label>
   <div id="pg" hidden><p id="pt" class="sub" aria-live="polite"></p><div class="bar"><i id="pb"></i></div></div>
   <p class="err" id="ue" role="alert"></p><button class="go j" style="font-size:22px;min-height:56px" id="send">게시판에 걸기</button></form>`);
   $('up').onsubmit=e=>{e.preventDefault();send()};
   dlg.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;dlg.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('pl').hidden=$('pi').hidden=kind!=='link';$('pf').hidden=kind!=='file';$('ue').textContent=''});
-  shot='';$('limg').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('ue').textContent='';const o=await image(f);if(!$('li'))return;if(!o.thumb){e.target.value='';return $('ue').textContent='이 그림은 열 수 없어요. JPG나 PNG 파일로 골라 주세요.'}shot=o.thumb;$('li').innerHTML=`<img src="${shot}" alt="" style="max-height:110px"><p class="sub">다시 누르면 바꿀 수 있어요</p>`};
+  shot='';$('url').onchange=e=>{let u=e.target.value.trim();if(u&&!/^[a-z][a-z\d+.-]*:/i.test(u))u='https://'+u;if(shotable(u))new Image().src=mshot(u)};$('limg').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('ue').textContent='';const o=await image(f);if(!$('li'))return;if(!o.thumb){e.target.value='';return $('ue').textContent='이 그림은 열 수 없어요. JPG나 PNG 파일로 골라 주세요.'}shot=o.thumb;$('li').innerHTML=`<img src="${shot}" alt="" style="max-height:110px"><p class="sub">다시 누르면 바꿀 수 있어요</p>`};
   $('file').onchange=e=>pick(e.target.files[0]);
   $('title').focus();
 }
@@ -390,7 +413,10 @@ async function send(){
   const pr=n=>{$('pg').hidden=false;$('pb').style.width=n+'%';$('pt').textContent=`작품을 올리는 중이에요 ${Math.round(n)}%`};
   try{
     const p={uid:me().uid,nick,title,kind,at:TS};if(desc)p.desc=desc;if(ca&&info.cats?.[ca])p.cat=ca;
-    if(kind==='link'){p.url=u;if(shot)p.thumb=shot}else{
+    if(kind==='link'){p.url=u;if(shot)p.thumb=shot;else if(shots[u])p.thumb=shots[u];else if(shotable(u)&&!DEMO){
+      /* 잠깐만 기다려 보고, 아직이면 올린 뒤에 선생님 화면에서 채운다 */
+      $('pg').hidden=false;$('pt').textContent='사이트 화면을 찍는 중이에요…';$('pb').style.width='40%';
+      for(let i=0,t0=Date.now();i<4&&Date.now()-t0<8000;i++){const g=await Promise.race([grab(u,'u'+i+Date.now().toString(36)).catch(()=>''),new Promise(z=>setTimeout(()=>z(''),5000))]);if(g){p.thumb=shots[u]=g;break}await new Promise(z=>setTimeout(z,1800))}$('pb').style.width='90%'}}else{
       pr(2);const r=/^image\/(jpeg|png|gif|webp)$/.test(file.type)?await image(file):{f:file,name:file.name,...(PPT.test(file.name)?{thumb:await pptThumb(file)}:{})};
       if(r.f.size>MAX)throw'그림이 너무 커요. 10MB보다 작은 파일로 올려 주세요.';
       const x=ext(r.name);p.name=r.name.length>100?r.name.slice(0,90)+(x?'.'+x:''):r.name;p.size=r.f.size;if(r.thumb)p.thumb=r.thumb;
@@ -400,6 +426,9 @@ async function send(){
     keep(id);await slow(B.up({[bs]:p}));busy=false;shut();q='';if(cat&&cat!==ca)cat='';if($('q'))$('q').value='';draw();document.querySelector(`[data-p="${id}"]`)?.scrollIntoView({block:'center'});
   }catch(e){busy=false;if(put)B.up({[fs]:null}).catch(()=>{});els.forEach(x=>x.disabled=false);$('pg').hidden=true;er(why(e))}
 }
+
+/* 캡처한 그림 붙여 넣기 (Ctrl+V): 미리보기 그림 칸이 있을 때만 */
+document.addEventListener('paste',e=>{const i=dlg.open&&($('vimg')||(!$('pi')?.hidden&&$('limg'))),f=[...e.clipboardData?.files||[]].find(x=>/^image\//.test(x.type));if(!i||!f)return;e.preventDefault();const d=new DataTransfer();d.items.add(f);i.files=d.files;i.dispatchEvent(new Event('change'))});
 
 /* ---------- 작품 보기 ---------- */
 async function blobOf(id,type){
@@ -423,6 +452,10 @@ async function view(id){
   open(`<div class="dv">${head(p.title)}<div class="show" id="show"></div><p><b>${E(p.nick)}</b> <span class="sub">${when(p.at)}${p.kind==='file'?' · '+E(p.name)+' ('+mb(p.size)+')':''}</span></p>${p.desc?`<p class="desc">${E(p.desc)}</p>`:''}<p class="err" role="alert"></p><div class="row" id="act"></div>${info.cats?(isHost()?`<label class="row">카테고리 <select id="mv" style="width:auto">${opts(info.cats,cname(p)?p.cat:'','카테고리 없음')}</select></label>`:cname(p)?`<p class="sub">카테고리: ${E(cname(p))}</p>`:''):''}<section class="cmt" id="cm"></section></div>`,1);vid=id;delete picks.v;comments();if($('mv'))$('mv').onchange=async e=>{const t=e.target;t.disabled=true;try{await slow(B.up({['boards/'+code+'/posts/'+id+'/cat']:t.value||null}),20000)}catch(x){dlg.querySelector('.err').textContent=why(x)}t.disabled=false};
   const s=$('show'),a=$('act'),err=dlg.querySelector('.err'),d=del?`<button data-a="del" data-id="${E(id)}">작품 지우기</button>`:'';
   if(p.kind==='link'){
+    if(isHost()){a.insertAdjacentHTML('afterend',`<div class="row" id="vt"><label class="btn" style="position:relative;overflow:hidden">미리보기 그림 바꾸기<input id="vimg" type="file" accept="image/*" style="position:absolute;inset:0;opacity:0;height:100%;cursor:pointer" aria-label="미리보기 그림 고르기"></label>${p.thumb?'<button id="vdel">그림 빼기</button>':''}<span class="sub" style="flex:1 1 200px">화면을 캡처한 뒤 Ctrl+V를 눌러도 바뀌어요.</span></div>`);
+      const put=async t=>{err.textContent='';try{await slow(B.up({['boards/'+code+'/posts/'+id+'/thumb']:t}),20000);if(dlg.open&&vid===id)view(id)}catch(x){err.textContent=why(x)}};
+      $('vimg').onchange=async e=>{const f=e.target.files[0];if(!f)return;const o=await image(f);o.thumb?put(o.thumb):err.textContent='이 그림은 열 수 없어요. JPG나 PNG 파일로 골라 주세요.'};
+      if($('vdel'))$('vdel').onclick=()=>{delete shots[p.url];tries[p.url]={n:9};put(null)}}
     const k=INART?{}:peek(p.url),im=()=>{s.innerHTML=pic(p);s.style.position='relative';s.style.minHeight='300px';const g=s.querySelector('img');if(g){g.style.cssText='position:relative;width:min(100%,560px)';const l=s.querySelector('.site');g.onload=()=>l.remove();if(g.complete&&g.naturalWidth)l.remove()}};
     if(k.e)s.innerHTML=`<iframe src="${E(k.e)}" title="${E(p.title)}" style="aspect-ratio:${k.r};max-height:70vh" allow="fullscreen; encrypted-media; picture-in-picture; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     else if(k.big){s.innerHTML=`<img src="${E(k.big)}" alt="${E(p.title)}" referrerpolicy="no-referrer">`;s.firstChild.onerror=im}else im();
