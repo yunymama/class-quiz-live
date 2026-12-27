@@ -618,16 +618,14 @@ function drawC(){
 
 /* ---------- 배경: 'p:이름'(준비된 배경) 또는 줄인 JPEG ---------- */
 const svg=b=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">'+b+'</svg>')+'")';
-const dots=(n,f)=>Array.from({length:n},(_,i)=>f(i*617%1600,i*389%1000,i)).join('');
-const cloud=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 60a40 40 0 0 1 30-70 60 60 0 0 1 112-14 46 46 0 0 1 62 40 30 30 0 0 1 0 44z" fill="#fff"/>`;
-const tree=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-9 0h18v44h-18z" fill="#7a4a2a"/><path d="M0-190l62 100H34l48 90H-82l48-90h-28z" fill="${c}"/></g>`;
+/* 기본 배경: 작품이 돋보이게 옅은 색 + 큰 모양 한두 개만 */
 const PRE={
-  sky:['하늘',svg('<path fill="#9bd8f5" d="M0 0h1600v1000H0z"/>'+cloud(120,170,1.3)+cloud(640,90,.9)+cloud(1130,230,1.5)+cloud(330,500,1)+cloud(880,610,1.4)+cloud(1360,760,1)+cloud(60,850,1.2))],
-  night:['밤하늘',svg('<path fill="#232a63" d="M0 0h1600v1000H0z"/><circle cx="1330" cy="190" r="92" fill="#ffe89a"/><circle cx="1292" cy="166" r="84" fill="#232a63"/>'+dots(70,(x,y,i)=>`<circle cx="${x}" cy="${y}" r="${2+i%4}" fill="#fff3c4"/>`))],
-  sea:['바다',svg('<path fill="#7fd3ea" d="M0 0h1600v1000H0z"/><path fill="#4fb3dc" d="M0 420q100-60 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0v580H0z"/><path fill="#2c8fc7" d="M0 640q100-60 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0v360H0z"/><path fill="#f7dfa3" d="M0 900q400-70 800 0t800 0v100H0z"/>'+dots(24,(x,y,i)=>`<circle cx="${x}" cy="${450+y*.42}" r="${6+i%3*5}" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>`))],
-  forest:['숲',svg('<path fill="#d3efc6" d="M0 0h1600v1000H0z"/><path fill="#a5d891" d="M0 520q400-160 800 0t800 0v480H0z"/>'+[90,300,520,760,980,1210,1440].map((x,i)=>tree(x,600+i%2*50,1.3,'#4d9a55')).join('')+'<path fill="#74bb68" d="M0 780q400-120 800 0t800 0v220H0z"/>'+[200,640,1080,1520].map(x=>tree(x,900,1.6,'#2f7d45')).join(''))],
-  snow:['눈 오는 날',svg('<path fill="#b9d6f2" d="M0 0h1600v1000H0z"/><path fill="#e4f0fb" d="M0 720q400-140 800 0t800 0v280H0z"/><path fill="#fff" d="M0 860q400-100 800 0t800 0v140H0z"/>'+dots(80,(x,y,i)=>`<circle cx="${x}" cy="${y}" r="${4+i%4*2}" fill="#fff"/>`))],
-  yellow:['노란 물방울',svg('<path fill="#ffe27a" d="M0 0h1600v1000H0z"/>'+dots(48,(x,y,i)=>`<circle cx="${i%8*200+(i/8&1?100:0)+50}" cy="${(i/8|0)*170+80}" r="34" fill="#fff1b8"/>`))]};
+  sky:['하늘',svg('<path fill="#d3ebf8" d="M0 0h1600v1000H0z"/><g fill="#e6f5fc"><circle cx="1180" cy="800" r="150"/><circle cx="1370" cy="740" r="210"/><circle cx="1560" cy="810" r="160"/><path d="M1030 800h570v200h-570z"/><circle cx="1030" cy="890" r="110"/></g>')],
+  night:['밤하늘',svg('<path fill="#343b6b" d="M0 0h1600v1000H0z"/><path fill="#f3e3ae" d="M1290 600a120 120 0 1 0 110 170 100 100 0 0 1-110-170z"/>')],
+  sea:['바다',svg('<path fill="#d5eef2" d="M0 0h1600v1000H0z"/><path fill="#b9e0e9" d="M0 720q400-90 800 0t800 0v280H0z"/>')],
+  forest:['숲',svg('<path fill="#e3f0da" d="M0 0h1600v1000H0z"/><path fill="#cde3c0" d="M0 760q400-150 800-20t800-60v320H0z"/>')],
+  snow:['눈 덮인 언덕',svg('<path fill="#dde7f2" d="M0 0h1600v1000H0z"/><path fill="#f3f7fb" d="M0 800q500-130 1000-20t600-30v250H0z"/>')],
+  yellow:['노란 물방울',svg('<path fill="#fdefb9" d="M0 0h1600v1000H0z"/><g fill="#fff7d8"><circle cx="1380" cy="760" r="250"/><circle cx="960" cy="880" r="90"/></g>')]};
 function paint(v){
   bg=v;const pre=/^p:([a-z]+)$/.exec(v)?.[1],im=pre?PRE[pre]?.[1]:/^data:image\/jpeg;base64,[\w+\/=]+$/.test(v)?`url("${v}")`:'';
   $('bg').style.backgroundImage=im||'';document.body.classList.toggle('im',!!im);
