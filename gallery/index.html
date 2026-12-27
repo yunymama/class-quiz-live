@@ -49,7 +49,10 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .deckbox{width:100%;display:grid;justify-items:center;background:var(--pale)}.deck{width:min(100%,calc(60vh*var(--r,1.78)));min-height:160px;overflow:hidden}
 .pages{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px}.pages b{min-width:64px;text-align:center}
 .deckbox:fullscreen{align-content:center;background:var(--ink)}.deckbox:fullscreen .deck{width:min(100vw,calc((100vh - 74px)*var(--r,1.78)))}.deckbox:fullscreen b{color:#fff}
-.btn{white-space:nowrap}.act{width:100%;gap:7px;padding:6px 8px;border-radius:9px}.act svg,.btn svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn{white-space:nowrap}.th,.th:hover{display:block;position:relative;width:100%;min-height:0;padding:0;border:0;border-radius:0;background:none;color:inherit;text-decoration:none;cursor:pointer}
+.ico{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;transition:transform .15s}.ico svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.th:hover .ico{background:var(--yel);transform:scale(1.14)}.th.busy::after{content:"가져오는 중…";position:absolute;inset:0;display:grid;place-items:center;background:#ffffffd9;font-weight:600}.th:disabled{opacity:1}
+.more{font-size:14px;font-weight:600;color:var(--red);text-decoration:underline;text-underline-offset:3px;margin-top:6px}.btn svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .sech{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:30px 0 6px}.sech button{border-radius:24px;border-color:var(--red);color:var(--red);padding:6px 16px}.sec{font-size:27px;display:flex;align-items:baseline;gap:8px;width:fit-content}.sec small{font:600 15px "Noto Sans KR",sans-serif}.im .sec{background:#fff;border-radius:20px;padding:7px 18px}
 .wall:empty{display:block;margin-top:14px;border:3px dashed var(--ink);border-radius:12px;padding:22px;text-align:center;background:#ffffff80}.wall:empty::before{content:attr(data-e)}
 .card:hover{background:#fff;transform:rotate(-1.6deg)}
@@ -58,7 +61,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .doc{width:88px;height:108px;background:#fff;border:3px solid var(--c);border-radius:6px 26px 6px 6px;display:grid;place-items:end stretch}
 .doc i{font:400 21px/1.6 Jua,sans-serif;background:var(--c);color:#fff;text-align:center}
 .site{font:400 25px/1.2 Jua,sans-serif;color:#fff;background:var(--c);position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px}
-.card strong{display:block;font:400 20px/1.25 Jua,sans-serif;margin:11px 0 3px}
+.card strong{display:block;font:400 20px/1.25 Jua,sans-serif;margin:0 0 3px}
 .card span.by{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:14px;color:var(--sub)}
 .by>*{white-space:nowrap}.by b{color:var(--ink);font-weight:600}
 #bg{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat}
@@ -67,7 +70,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .im .card,.im .empty{box-shadow:0 5px 0 #0003}
 .me{margin-top:8px;display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center;background:#fff;border-radius:24px;padding:2px 6px 2px 16px}.im .me{background:var(--pale)}.me b{font:400 20px/1 Jua,sans-serif}
 .wall li{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.wall img{-webkit-user-drag:none}
-.mov .card,.mov .open{cursor:grab}.held .card{opacity:.25;transform:none}
+.mov .card{cursor:grab}.held .card{opacity:.25;transform:none}
 .ghost{position:fixed;z-index:9;pointer-events:none;left:0;top:0;margin:0;list-style:none;cursor:grabbing}.ghost .card{transform:rotate(-3deg);box-shadow:0 18px 30px #2d1b3d66}
 .dragging,.dragging *{cursor:grabbing!important}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.bgs button{display:grid;grid-template-columns:100%;text-align:center;gap:6px;padding:6px 6px 8px}.bgs i{display:block;height:74px;border-radius:7px;background:var(--wall) center/cover}.bgs [aria-pressed=true]{outline:4px solid var(--red)}
@@ -214,7 +217,8 @@ function pic(p){
 }
 const when=t=>{const d=new Date(t),n=new Date(),m=(Date.now()-t)/6e4;return m<1?'방금':m<60?(m|0)+'분 전':d.toDateString()===n.toDateString()?(m/60|0)+'시간 전':`${d.getMonth()+1}월 ${d.getDate()}일`};
 const IC=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,GO=IC('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'),DN=IC('M12 4v11M7 10.500l5 5 5-5M5 20h14');
-const act=(p,id)=>p.kind==='file'?`<button class="act" data-a="dl" data-id="${E(id)}" aria-label="${E(p.title)} 내려받기">${DN}내려받기</button>`:/^https?:\/\//.test(p.url)?`<a class="btn act" href="${E(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="${E(p.title)} 바로가기">${GO}바로가기</a>`:'';
+const thumb=(p,id)=>{const go=/^https?:\/\//.test(p.url||''),f=p.kind==='file',b=`<span class="pic">${pic(p)}<span class="ico">${f?DN:GO}</span></span>`;
+  return f?`<button class="th" data-a="dl" data-id="${E(id)}" title="내려받기" aria-label="${E(p.title)} 내려받기">${b}</button>`:go?`<a class="th" href="${E(p.url)}" target="_blank" rel="noopener noreferrer" title="바로가기" aria-label="${E(p.title)} 바로가기">${b}</a>`:`<div class="th">${b}</div>`};
 const cn=id=>Object.keys(cms[id]||{}).length;
 function draw(){
   const w=$('wall');if(!w)return;if(drag){late??=draw;return}
@@ -224,7 +228,7 @@ function draw(){
   $('tabs').innerHTML=cs.length?[['','전체'],...cs.map(([i,c])=>[i,c.name]),...(rest?[['-','카테고리 없음']]:[])].map(([i,n])=>`<button data-a="tab" data-id="${E(i)}" aria-pressed="${i===cat}">${E(n)} ${num(i)}</button>`).join(''):'';
   const v=all.filter(([,p])=>inC(p,cat)&&(!k||(p.nick+' '+p.title).toLowerCase().includes(k)));
   $('cnt').textContent=all.length?`작품 ${all.length}개가 걸려 있어요`+(isHost()&&all.length>1?'. 끌어서 자리를 바꿀 수 있어요.':''):'';$('find').hidden=!all.length;
-  const li=([id,p])=>`<li data-p="${E(id)}" class="${canMove(p,id)?'mov':''}"><div class="card"><button class="open" data-a="view" data-id="${E(id)}"><span class="pic">${pic(p)}</span><strong>${E(p.title)}</strong><span class="by"><b>${E(p.nick)}</b><span>${cn(id)?'댓글 '+cn(id)+' · ':''}${when(p.at)}</span></span></button>${act(p,id)}</div></li>`;
+  const li=([id,p])=>`<li data-p="${E(id)}" class="${canMove(p,id)?'mov':''}"><div class="card">${thumb(p,id)}<button class="open" data-a="view" data-id="${E(id)}"><strong>${E(p.title)}</strong><span class="by"><b>${E(p.nick)}</b><span>${when(p.at)}</span></span><span class="more">자세히 보기 · 댓글 ${cn(id)}</span></button></div></li>`;
   const ul=(l,c)=>`<ul class="wall" data-c="${E(c)}" data-e="아직 작품이 없어요. ${isHost()?'여기로 끌어다 놓을 수 있어요.':'첫 작품을 걸어 주세요!'}">${l.map(li).join('')}</ul>`;
   w.innerHTML=cs.length&&!cat?[...cs.map(([i,c])=>[i,c.name]),['','카테고리 없음']].map(([i,n])=>{const l=v.filter(([,p])=>i?p.cat===i:!cname(p));return l.length||(i&&!k)?`<div class="sech"><h2 class="sec">${E(n)} <small>${l.length}개</small></h2>${i&&info.open?`<button data-a="add" data-c="${E(i)}" aria-label="${E(n)}에 작품 올리기">+ 작품 올리기</button>`:''}</div>`+ul(l,i):''}).join(''):v.length?ul(v,cat):'';
   $('none').innerHTML=v.length||(cs.length&&!cat&&!k)?'':`<div class="empty"><h2>${k?'찾는 작품이 없어요':'아직 걸린 작품이 없어요'}</h2><p>${k?'닉네임이나 제목을 다시 확인해 보세요.':cat?'이 카테고리의 첫 번째 작품을 걸어 주세요!':'첫 번째 작품을 걸어 주세요!'}</p></div>`;
@@ -337,9 +341,9 @@ const tell=(t,m)=>open(`<div class="dv">${head(t)}<p>${E(m)}</p></div>`);
 async function fetchFile(t){
   const id=t.dataset.id,p=posts[id];if(!p)return;
   if(DEMO&&p.uid==='x')return tell('내려받기','예시 작품이라 내려받을 파일은 없어요.');if(INART)return tell('내려받기','미리보기에서는 파일을 받을 수 없어요. 실제 게시판에서는 바로 내려받아져요.');
-  const o=t.innerHTML;t.disabled=true;t.textContent='가져오는 중…';
+  t.disabled=true;t.classList.add('busy');
   try{const u=await load(id,MIME[ext(p.name)]||'application/octet-stream');urls=urls.filter(x=>x!==u);saveAs(u,p.name);setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){tell('내려받지 못했어요',why(e))}
-  t.disabled=false;t.innerHTML=o;
+  t.disabled=false;t.classList.remove('busy');
 }
 async function view(id){
   const p=posts[id];if(!p)return;const x=ext(p.name),t=MIME[x]||'',del=isHost()||mine(p,id),sample=DEMO&&p.uid==='x';
