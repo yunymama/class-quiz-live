@@ -1,0 +1,158 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "games": {
+      "$c": {
+        ".write": "auth != null && auth.provider != 'anonymous' && ((!data.exists() && newData.child('pub/host').val() == auth.uid) || data.child('pub/host').val() == auth.uid)",
+        "pub": {
+          ".read": "auth != null"
+        },
+        "score": {
+          ".read": "auth != null"
+        },
+        "kick": {
+          "$u": {
+            ".read": "auth != null && auth.uid == $u"
+          }
+        },
+        "players": {
+          ".read": "auth != null",
+          "$u": {
+            ".write": "auth != null && auth.uid == $u && newData.exists() && root.child('games/' + $c + '/pub/host').exists() && root.child('games/' + $c + '/pub/state').val() != 'end' && !root.child('games/' + $c + '/kick/' + $u).exists()",
+            ".validate": "newData.hasChildren(['name', 'at'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "ans": {
+          ".read": "auth != null && root.child('games/' + $c + '/pub/host').val() == auth.uid",
+          "$q": {
+            "$u": {
+              ".read": "auth != null && auth.uid == $u",
+              ".write": "auth != null && auth.uid == $u && !data.exists() && newData.exists() && root.child('games/' + $c + '/pub/state').val() == 'open' && root.child('games/' + $c + '/pub/qk').val() == $q && root.child('games/' + $c + '/players/' + $u).exists() && (root.child('games/' + $c + '/pub/time').val() == 0 || now < root.child('games/' + $c + '/pub/startAt').val() + root.child('games/' + $c + '/pub/time').val() * 1000 + 1500)",
+              ".validate": "newData.hasChildren(['v', 't'])",
+              "v": {
+                ".validate": "newData.isNumber() || (newData.isString() && newData.val().length <= 30)"
+              },
+              "t": {
+                ".validate": "newData.val() == now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "teachers": {
+      "$u": {
+        ".read": "auth != null && auth.uid == $u && auth.provider != 'anonymous'",
+        ".write": "auth != null && auth.uid == $u && auth.provider != 'anonymous'"
+      }
+    },
+    "boards": {
+      "$b": {
+        ".write": "auth != null && auth.provider != 'anonymous' && ((!data.exists() && newData.child('info/host').val() == auth.uid) || data.child('info/host').val() == auth.uid)",
+        ".validate": "$b.matches(/^[A-Z0-9]{6}$/) && newData.hasChild('info')",
+        "info": {
+          ".read": "auth != null",
+          ".validate": "newData.hasChildren(['title', 'host', 'open'])",
+          "title": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+          },
+          "host": {
+            ".validate": "newData.val() == auth.uid"
+          },
+          "open": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "posts": {
+          ".read": "auth != null",
+          "$p": {
+            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() == auth.uid && root.child('boards/' + $b + '/info/open').val() == true) || (data.child('uid').val() == auth.uid && !newData.exists()))",
+            ".validate": "newData.hasChildren(['uid', 'nick', 'title', 'kind', 'at']) && ((newData.child('kind').val() == 'link' && newData.hasChild('url')) || (newData.child('kind').val() == 'file' && newData.hasChildren(['name', 'size']) && root.child('files/' + $b + '/' + $p + '/u').val() == newData.child('uid').val()))",
+            "uid": {
+              ".validate": "newData.val() == auth.uid"
+            },
+            "nick": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+            },
+            "title": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+            },
+            "desc": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300"
+            },
+            "kind": {
+              ".validate": "newData.isString()"
+            },
+            "url": {
+              ".validate": "newData.isString() && newData.val().length <= 1000 && newData.val().matches(/^https?:\\/\\//)"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+            },
+            "size": {
+              ".validate": "newData.isNumber() && newData.val() <= 10485760"
+            },
+            "thumb": {
+              ".validate": "newData.isString() && newData.val().length <= 40000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+            },
+            "at": {
+              ".validate": "newData.val() == now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "files": {
+      "$b": {
+        ".write": "auth != null && !newData.exists() && root.child('boards/' + $b + '/info/host').val() == auth.uid",
+        "$p": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((!data.exists() && newData.child('u').val() == auth.uid && root.child('boards/' + $b + '/info/open').val() == true) || (data.child('u').val() == auth.uid && (!newData.exists() || root.child('boards/' + $b + '/info/open').val() == true)) || (!newData.exists() && root.child('boards/' + $b + '/info/host').val() == auth.uid))",
+          ".validate": "newData.hasChild('u')",
+          "u": {
+            ".validate": "newData.val() == auth.uid"
+          },
+          "c": {
+            "$n": {
+              ".validate": "$n.matches(/^1?[0-9]$/) && newData.isString() && newData.val().length <= 800000"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "boardTeachers": {
+      "$u": {
+        ".read": "auth != null && auth.uid == $u && auth.provider != 'anonymous'",
+        ".write": "auth != null && auth.uid == $u && auth.provider != 'anonymous'",
+        "$c": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+        }
+      }
+    }
+  }
+}
