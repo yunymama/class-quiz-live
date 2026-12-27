@@ -59,7 +59,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .ib{padding:0!important;width:44px;min-height:44px;border-color:var(--line);border-style:dashed}.ib.on{border-style:solid;border-color:var(--ink)}
 .pop{position:fixed;z-index:20;margin:0;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:10px;width:min(284px,calc(100vw - 16px));box-shadow:0 14px 34px #2d1b3d55;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .pop button{display:grid;justify-items:center;align-content:start;gap:2px;min-height:68px;padding:5px 1px;border-color:#0000;border-radius:12px;font-size:12px;line-height:1.2;font-weight:600}.pop button .emo{transition:transform .15s}.pop button:hover .emo{transform:scale(1.18) rotate(-6deg)}.pop [aria-pressed=true]{background:var(--yel)}.pop .no{grid-column:1/-1;min-height:40px;align-content:center;font-size:14px}
-.cf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px}.cf input{min-height:44px;padding:6px 10px;border-radius:9px}.cf button{padding:4px 10px;border-radius:9px;font-size:14px}.cc .err{font-size:13px}
+.cf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px;align-items:start}.cf textarea{min-height:44px;height:44px;max-height:132px;padding:9px 11px;border-radius:9px;line-height:1.45;resize:none;overflow-y:auto}.cc .err{font-size:13px}
 [data-h]{cursor:grab}.sorting,.sorting *{cursor:grabbing!important}.sorting.sct-on .wall,.sorting.sct-on .sech button{display:none}.lifted{opacity:.3}
 .sghost{position:fixed;left:0;top:0;z-index:9;margin:0!important;pointer-events:none;box-shadow:0 12px 24px #2d1b3d66}li.sghost{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px;list-style:none;background:#fff;border-radius:10px}li.sghost button{padding-inline:10px}.sorting{-webkit-user-select:none;user-select:none}.sghost.sec{background:#fff;border-radius:20px;padding:7px 18px}
 .grip{touch-action:none;border-color:#0000;background:none;padding:4px 8px!important}.grip svg{width:18px;height:22px;fill:var(--sub)}
@@ -138,7 +138,7 @@ dialog form,.dv{display:grid;gap:16px}
 .cmt{border-top:2px solid var(--line);padding-top:16px;display:grid;gap:12px}.cmt h3{font:400 21px/1.2 Jua,sans-serif;margin:0}
 .cmt ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cmt li{background:var(--pale);border-radius:10px;padding:9px 14px;display:flex;gap:10px;align-items:center}.cmt li p{flex:1}
 .cmt form{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
-@media(max-width:520px){.cmt form,.cf{grid-template-columns:auto minmax(0,1fr)}.cmt form .go,.cf button[type=submit]{grid-column:1/-1;min-height:40px}}
+@media(max-width:520px){.cmt form{grid-template-columns:auto minmax(0,1fr)}.cmt form .go{grid-column:1/-1;min-height:40px}}
 #qr svg{display:block;width:min(100%,320px);height:auto;margin:auto}
 .big{font:400 48px/1 Jua,sans-serif;letter-spacing:.1em;text-align:center;color:var(--red)}
 </style>
@@ -276,7 +276,7 @@ const IC1=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>
 const PEN=IC1('M4 20l1-4L16.500 4.500l3 3L8 19z'),XX=IC1('M6 6l12 12M18 6L6 18');
 const ib=(key)=>`<button type="button" class="ib ${picks[key]?'on':''}" data-a="ico" data-k="${E(key)}" aria-label="아이콘 고르기" title="아이콘 고르기">${picks[key]?icon(picks[key],32):'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#66566f" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="13" r="8"/><path d="M8 15q3 3 6 0M8.500 11v.01M13.500 11v.01M20 2v6M17 5h6"/></svg>'}</button>`;
 const inline=id=>{const l=Object.entries(cms[id]||{}).sort((a,b)=>a[1].at-b[1].at),on=info.comments!==false&&!cbad,h=isHost();
-  return l.length||on?`<div class="cc">${l.length?`<ul class="cs" aria-label="댓글 ${l.length}개">${l.map(([k,c])=>{const x=parseC(c.text),d=`data-q="${E(id)}" data-id="${E(k)}"`;return`<li>${icon(x.ic,26)}<span><b>${E(c.nick)}</b> ${E(x.tx)}</span>${h||mine(c,k)?`<span class="ctl" style="flex:none">${h?`<button class="mini" data-a="edc" ${d} aria-label="댓글 고치기" title="고치기">${PEN}</button>`:''}<button class="mini" data-a="rmc" ${d} aria-label="댓글 지우기" title="지우기">${XX}</button></span>`:''}</li>`}).join('')}</ul>`:''}${on?`<form class="cf" data-id="${E(id)}" novalidate>${ib(id)}<input maxlength="180" autocomplete="off" placeholder="댓글 쓰기" aria-label="댓글 쓰기" value="${E(drafts[id]||'')}"><button type="submit">등록</button></form><p class="err" role="alert"></p>`:''}</div>`:''};
+  return l.length||on?`<div class="cc">${l.length?`<ul class="cs" aria-label="댓글 ${l.length}개">${l.map(([k,c])=>{const x=parseC(c.text),d=`data-q="${E(id)}" data-id="${E(k)}"`;return`<li>${icon(x.ic,26)}<span><b>${E(c.nick)}</b> ${E(x.tx)}</span>${h||mine(c,k)?`<span class="ctl" style="flex:none">${h?`<button class="mini" data-a="edc" ${d} aria-label="댓글 고치기" title="고치기">${PEN}</button>`:''}<button class="mini" data-a="rmc" ${d} aria-label="댓글 지우기" title="지우기">${XX}</button></span>`:''}</li>`}).join('')}</ul>`:''}${on?`<form class="cf" data-id="${E(id)}" novalidate>${ib(id)}<textarea rows="1" maxlength="180" autocomplete="off" enterkeyhint="send" placeholder="댓글 쓰고 엔터" aria-label="댓글 쓰기, 엔터를 누르면 달려요">${E(drafts[id]||'')}</textarea></form><p class="err" role="alert"></p>`:''}</div>`:''};
 const thumb=(p,id)=>{const go=/^https?:\/\//.test(p.url||''),f=p.kind==='file',b=`<span class="pic">${pic(p)}<span class="ico">${f?DN:GO}</span></span>`;
   return f?`<button class="th" data-a="dl" data-id="${E(id)}" title="내려받기" aria-label="${E(p.title)} 내려받기">${b}</button>`:go?`<a class="th" href="${E(p.url)}" target="_blank" rel="noopener noreferrer" title="바로가기" aria-label="${E(p.title)} 바로가기">${b}</a>`:`<div class="th">${b}</div>`};
 /* 보기 형식: 'line'=빨랫줄(기본), 'cols'=세로 칸. 규칙을 바꾸지 않으려고 info/cats/_view 에 이름으로 저장한다 */
@@ -290,7 +290,7 @@ addEventListener('resize',fit);
 const cn=id=>Object.keys(cms[id]||{}).length;
 function draw(){
   const w=$('wall');if(!w)return;if(drag||S){late??=draw;return}
-  const ae=document.activeElement,ty=ae?.matches?.('.cf input')?ae:null;if(ty?.value){wait??=draw;return}const back=ty?.form.dataset.id,C=COL();if(C)cat='';snap();
+  const ae=document.activeElement,ty=ae?.matches?.('.cf textarea')?ae:null;if(ty?.value){wait??=draw;return}const back=ty?.form.dataset.id,C=COL();if(C)cat='';snap();
   const all=Object.entries(posts).sort((a,b)=>pos(b[1])-pos(a[1])),k=q.trim().toLowerCase(),cs=order(info.cats);
   if(cat&&cat!=='-'&&!info.cats?.[cat])cat='';
   const inC=(p,c)=>!c||(c==='-'?!cname(p):p.cat===c),num=c=>all.filter(([,p])=>inC(p,c)).length,rest=cs.length?num('-'):0;if(cat==='-'&&!rest)cat='';
@@ -301,12 +301,12 @@ function draw(){
   const ul=(l,c)=>`<ul class="wall" data-c="${E(c)}" data-e="아직 작품이 없어요. ${isHost()?'여기로 끌어다 놓을 수 있어요.':'첫 작품을 걸어 주세요!'}">${l.map(li).join('')}</ul>`;
   w.innerHTML=C||cs.length&&!cat?[...cs.map(([i,c])=>[i,c.name]),['',cs.length?'카테고리 없음':'전체 작품']].map(([i,n],j)=>{const l=v.filter(([,p])=>i?p.cat===i:!cname(p));return l.length||(i&&!k)||(C&&!cs.length)?`<section class="sct" style="--h:${i?HUE[j%6]:'#fff'}" ${i?`data-k="${E(i)}"`:''}><div class="sech"><h2 class="sec"${i&&isHost()&&cs.length>1?' data-h="sec"':''}>${E(n)} <small>${l.length}개</small></h2>${(i||!cs.length)&&info.open?`<button data-a="add" data-c="${E(i)}" aria-label="${E(n)}에 작품 올리기">+ 작품 올리기</button>`:''}</div>`+ul(l,i)+'</section>':''}).join(''):v.length?ul(v,cat):'';
   if(C){fit();if(sc){w.scrollLeft=sc.x;w.querySelectorAll('.wall').forEach(u=>u.scrollTop=sc.y[u.dataset.c]||0)}}
-  w.querySelectorAll('.cs').forEach(u=>u.scrollTop=u.scrollHeight);if(back)w.querySelector(`.cf[data-id="${back}"] input`)?.focus({preventScroll:true});
+  w.querySelectorAll('.cf textarea').forEach(t=>t.value&&grow(t));w.querySelectorAll('.cs').forEach(u=>u.scrollTop=u.scrollHeight);if(back)w.querySelector(`.cf[data-id="${back}"] textarea`)?.focus({preventScroll:true});
   $('none').innerHTML=v.length||(C&&!k)||(cs.length&&!cat&&!k)?'':`<div class="empty"><h2>${k?'찾는 작품이 없어요':'아직 걸린 작품이 없어요'}</h2><p>${k?'닉네임이나 제목을 다시 확인해 보세요.':cat?'이 카테고리의 첫 번째 작품을 걸어 주세요!':'첫 번째 작품을 걸어 주세요!'}</p></div>`;
 }
 function frame(){
   if(drag||S){late=frame;return}
-  {const ae=document.activeElement;if(ae?.matches?.('.cf input')&&ae.value){wait=frame;return}}
+  {const ae=document.activeElement;if(ae?.matches?.('.cf textarea')&&ae.value){wait=frame;return}}
   const h=isHost();snap();document.body.classList.toggle('cols',COL());
   app.innerHTML=(DEMO?`<div class="note row"><span style="flex:1 1 240px">미리보기예요. 걸려 있는 작품은 예시이고, 새로 올린 작품은 새로 고침하면 사라져요.</span>${h?'':'<button data-a="login">선생님 화면 보기</button>'}</div>`:'')+
   (h?`<section class="host row"><span class="s">게시판 코드 <b>${E(code)}</b></span><button data-a="copy" data-id="${E(code)}">링크 복사</button><button data-a="share">QR 보기</button><button data-a="toggle">${info.open?'올리기 닫기':'올리기 열기'}</button><button data-a="ctog">${info.comments===false?'댓글 열기':'댓글 닫기'}</button><button data-a="cats">카테고리 관리</button><button data-a="look">보기 바꾸기</button><button data-a="bg">배경 바꾸기</button><button data-a="rename">이름 바꾸기</button><button data-a="list">내 게시판 목록</button></section>`:'')+
@@ -465,13 +465,16 @@ async function deck(id,p,s,err){
 const sendC=(pid,text,ic)=>{const k=Date.now().toString(36)+rid(5);keep(k);return slow(B.up({['boards/'+code+'/comments/'+pid+'/'+k]:{uid:me().uid,nick:nickOf(),text:packC(ic,text),at:TS}}),20000)};
 const whyC=x=>cbad||(/permission/i.test(x?.code+' '+x?.message)?'댓글을 달 수 없어요. 댓글이 닫혔거나 작품이 지워졌어요.':why(x));
 const flush=()=>{const f=wait;wait=null;if(f&&info&&$('wall'))f()};
-document.addEventListener('input',e=>{const f=e.target.closest?.('.cf');if(f)drafts[f.dataset.id]=e.target.value});
-document.addEventListener('focusout',e=>{if(e.target.matches?.('.cf input')&&wait)setTimeout(()=>{if(!document.activeElement?.matches?.('.cf input')||!document.activeElement.value)flush()},250)});
+/* 엔터=등록. 한글 조합 중이거나 휴대폰 자판이라 keydown으로 못 잡으면, 줄바꿈이 들어온 순간 등록한다 */
+const grow=t=>{t.style.height='44px';t.style.height=Math.min(132,Math.max(44,t.scrollHeight+4))+'px'};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&e.target.matches?.('.cf textarea')){e.preventDefault();if(!e.repeat)e.target.form.requestSubmit()}});
+document.addEventListener('input',e=>{const t=e.target,f=t.closest?.('.cf');if(!f)return;const nl=/\n/.test(t.value),put=/Paste|Drop/.test(e.inputType||'');if(nl)t.value=t.value.replace(/\s*\n\s*/g,put?' ':'');drafts[f.dataset.id]=t.value;grow(t);if(nl&&!put)f.requestSubmit()});
+document.addEventListener('focusout',e=>{if(e.target.matches?.('.cf textarea')&&wait)setTimeout(()=>{if(!document.activeElement?.matches?.('.cf textarea')||!document.activeElement.value)flush()},250)});
 document.addEventListener('submit',async e=>{const f=e.target.closest?.('.cf');if(!f)return;e.preventDefault();
-  const id=f.dataset.id,i=f.querySelector('input'),b=f.querySelector('[type=submit]'),t=i.value.trim(),pk=picks[id];if(!t&&!pk)return i.focus();if(b.disabled)return;
-  b.disabled=true;f.nextElementSibling.textContent='';i.value='';delete drafts[id];delete picks[id];
-  try{await sendC(id,t,pk);const f=wait||draw;wait=null;b.disabled=false;f();if(document.activeElement===document.body)document.querySelector(`.cf[data-id="${id}"] input`)?.focus({preventScroll:true})}
-  catch(x){b.disabled=false;const g=document.querySelector(`.cf[data-id="${id}"]`);drafts[id]=t;if(pk)picks[id]=pk;if(g){if(pk)g.querySelector('.ib').outerHTML=ib(id);g.querySelector('input').value=t;g.nextElementSibling.textContent=whyC(x)}}
+  const id=f.dataset.id,i=f.querySelector('textarea'),t=i.value.trim(),pk=picks[id];if(!t&&!pk)return i.focus();if(f.dataset.busy)return;
+  f.dataset.busy=1;f.nextElementSibling.textContent='';i.value='';delete drafts[id];delete picks[id];
+  try{await sendC(id,t,pk);const f=wait||draw;wait=null;delete e.target.dataset.busy;f();if(document.activeElement===document.body)document.querySelector(`.cf[data-id="${id}"] textarea`)?.focus({preventScroll:true})}
+  catch(x){delete f.dataset.busy;const g=document.querySelector(`.cf[data-id="${id}"]`);drafts[id]=t;if(pk)picks[id]=pk;if(g){if(pk)g.querySelector('.ib').outerHTML=ib(id);g.querySelector('textarea').value=t;g.nextElementSibling.textContent=whyC(x)}}
 });
 
 /* ---------- 아이콘 고르기 창 ---------- */
