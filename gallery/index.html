@@ -66,7 +66,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .pop button{display:grid;justify-items:center;align-content:start;gap:2px;min-height:68px;padding:5px 1px;border-color:#0000;border-radius:12px;font-size:12px;line-height:1.2;font-weight:600}.pop button .emo{transition:transform .15s}.pop button:hover .emo{transform:scale(1.18) rotate(-6deg)}.pop [aria-pressed=true]{background:var(--yel)}.pop .no{grid-column:1/-1;min-height:40px;align-content:center;font-size:14px}
 .cf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px;align-items:start}.cf textarea{min-height:44px;height:44px;max-height:132px;padding:9px 11px;border-radius:9px;line-height:1.45;resize:none;overflow-x:hidden;overflow-y:auto;overflow-wrap:anywhere}.cc .err{font-size:13px}
 [data-h]{cursor:grab}.sorting,.sorting *{cursor:grabbing!important}.sorting.sct-on .wall,.sorting.sct-on .sech button{display:none}.lifted{opacity:.3}
-.sghost{position:fixed;left:0;top:0;z-index:9;margin:0!important;pointer-events:none;box-shadow:0 12px 24px #2d1b3d66}li.sghost{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px;list-style:none;background:#fff;border-radius:10px}li.sghost button{padding-inline:10px}.sorting{-webkit-user-select:none;user-select:none}.sghost.sec{background:#fff;border-radius:20px;padding:7px 18px}
+.sghost{position:fixed;left:0;top:0;z-index:9;margin:0!important;pointer-events:none;box-shadow:0 12px 24px #2d1b3d66}li.sghost[data-k]{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px;list-style:none;background:#fff;border-radius:10px}li.sghost button{padding-inline:10px}.sorting{-webkit-user-select:none;user-select:none}.sghost.sec{background:#fff;border-radius:20px;padding:7px 18px}
 .grip{touch-action:none;border-color:#0000;background:none;padding:4px 8px!important}.grip svg{width:18px;height:22px;fill:var(--sub)}
 .sec[data-h]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.sec[data-h]::before{content:"";width:12px;height:20px;align-self:center;background:radial-gradient(circle,var(--ink) 1.8px,#0000 2.2px) 0 0/6px 6.6px}
 #tabs [data-h]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -121,6 +121,10 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 @media(max-width:520px){.mg li{grid-template-columns:repeat(4,auto);justify-content:start;border-bottom:1px solid var(--line);padding-bottom:10px}.mg input{grid-column:1/-1}}
 .list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px}
 .list li{background:#fff;border-radius:6px;box-shadow:0 6px 0 var(--wall2);padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#ls{-webkit-user-select:none;user-select:none}.list:has(li[data-b]) .ph{display:none}.list .ph{justify-content:center;background:#ffffff80;box-shadow:none;border:3px dashed var(--ink)}
+.dg{flex:none;display:grid;margin:0 -2px 0 -6px}.dg svg{width:18px;height:22px;fill:var(--sub)}.grp{display:flex;align-items:center;gap:8px;width:fit-content}.grp .dg{margin:0}
+.sghost.grp{background:#fff;border-radius:20px;padding:7px 18px}li.sghost[data-b]{list-style:none;background:#fff;border-radius:6px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}li.sghost[data-b] div{flex:1 1 220px}li.sghost[data-b] strong{font:400 23px/1.2 Jua,sans-serif}li.sghost select{width:auto;max-width:180px;min-height:44px;padding:6px 10px}
+.sorting.grp-on .list{display:none}.sorting .gs{padding-block:1px}
 .list div{flex:1 1 220px}.list strong{font:400 23px/1.2 Jua,sans-serif;display:block}
 @media(max-width:520px){#app{padding-inline:14px}.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 14px}.card{padding:8px 8px 12px}.card strong{font-size:16px}.top .go{width:100%}.site{font-size:20px}}
 </style>
@@ -701,32 +705,46 @@ document.addEventListener('click',e=>{if(skip){e.stopPropagation();e.preventDefa
 
 /* ---------- 카테고리 순서를 끌어서 바꾸기: 위쪽 버튼(tab), 제목(sec), 관리 창 목록(row) ---------- */
 const DOTS='<svg viewBox="0 0 18 22">'+[4,11,18].map(y=>`<circle cx="6" cy="${y}" r="2"/><circle cx="12" cy="${y}" r="2"/>`).join('')+'</svg>';
-let hold=null;
-const ITEM={tab:'#tabs [data-k]',sec:'.sct[data-k]',row:'#ml [data-k]'};
+let hold=null,tshow=null;
+/* 선생님 목록에서 게시판이 어느 그룹 몇 번째인지. of/<게시판> = '그룹~순서' (순서가 없으면 이름순으로 뒤에) */
+const boardMap=()=>[...$('ls').querySelectorAll('.list')].map(u=>u.dataset.g+':'+[...u.querySelectorAll('li[data-b]')].map(e=>e.dataset.b)).join('|');
+const place=c=>{const[g,n]=String(G.of?.[c]??'').split('~');return{g:G.names?.[g]?g:'',n:+n||1e9}};
+const ITEM={tab:'#tabs [data-k]',sec:'.sct[data-k]',row:'#ml [data-k]',grp:'#ls .gs[data-k]',brd:'#ls li[data-b]'};
 function sortUp(){
-  const {h,x,y,t}=hold;hold=null;if(!h.isConnected)return;const it=t==='tab'?h:h.closest(ITEM[t]),g=(t==='row'?it:h).cloneNode(true),b=(t==='row'?it:h).getBoundingClientRect();
+  const {h,x,y,t}=hold;hold=null;if(!h.isConnected)return;const it=t==='tab'?h:h.closest(ITEM[t]),brd=t==='brd',g=(t==='row'||brd?it:h).cloneNode(true),b=(t==='row'||brd?it:h).getBoundingClientRect();
   if(t==='row'){g.querySelector('input').value=it.querySelector('input').value;document.activeElement?.blur?.()}
-  g.classList.add('sghost');g.removeAttribute('data-h');g.style.width=t==='sec'?'':b.width+'px';(t==='row'?dlg:document.body).append(g);
-  S={it,g,t,x,y,dx:Math.min(x-b.left,b.width),dy:y-b.top,box:it.parentNode,from:[...it.parentNode.querySelectorAll(ITEM[t])].map(e=>e.dataset.k).join()};late=null;
-  getSelection()?.removeAllRanges();document.body.classList.add('sorting');if(t==='sec'&&COL()){S.col=true;g.style.width=b.width+'px';g.style.setProperty('--h',getComputedStyle(it).getPropertyValue('--h'))}else if(t==='sec'){document.body.classList.add('sct-on');scrollBy(0,h.getBoundingClientRect().top-(y-S.dy))}
+  g.classList.add('sghost');g.removeAttribute('data-h');g.style.width=t==='sec'||t==='grp'?'':b.width+'px';(t==='row'?dlg:document.body).append(g);
+  S={it,g,t,x,y,dx:Math.min(x-b.left,b.width),dy:y-b.top,box:brd?$('ls'):it.parentNode,from:brd?boardMap():[...it.parentNode.querySelectorAll(ITEM[t])].map(e=>e.dataset.k).join()};late=null;
+  getSelection()?.removeAllRanges();document.body.classList.add('sorting');if(t==='sec'&&COL()){S.col=true;g.style.width=b.width+'px';g.style.setProperty('--h',getComputedStyle(it).getPropertyValue('--h'))}else if(t==='sec'||t==='grp'){document.body.classList.add(t==='sec'?'sct-on':'grp-on');scrollBy(0,h.getBoundingClientRect().top-(y-S.dy))}
   it.classList.add('lifted');sortMove();S.tm=setInterval(()=>{if(S.col)return edge(S,sortMove);const q=innerHeight,v=S.y<60?-10:S.y>q-60?10:0;if(v){(t==='row'?dlg:window).scrollBy(0,v);sortMove()}},16);
 }
 function sortMove(){
   const d=S;d.g.style.transform=`translate(${d.x-d.dx}px,${d.y-d.dy}px)`;
-  const o=[...d.box.querySelectorAll(ITEM[d.t])].find(e=>{const b=e.getBoundingClientRect();return(d.col||d.y>=b.top&&d.y<=b.bottom)&&(!d.col&&d.t!=='tab'||d.x>=b.left&&d.x<=b.right)});if(!o||o===d.it)return;
-  const b=o.getBoundingClientRect(),c=d.it.getBoundingClientRect(),l=[...d.box.querySelectorAll(ITEM[d.t])],after=l.indexOf(o)>l.indexOf(d.it);
+  const o=[...d.box.querySelectorAll(ITEM[d.t])].find(e=>{const b=e.getBoundingClientRect();return(d.col||d.y>=b.top&&d.y<=b.bottom)&&(!d.col&&d.t!=='tab'||d.x>=b.left&&d.x<=b.right)});
+  if(d.t==='brd'){
+    if(!o){const u=[...d.box.querySelectorAll('.list')].find(e=>{const b=e.getBoundingClientRect();return d.y>=b.top-4&&d.y<=b.bottom+4});if(u&&!u.querySelector('li[data-b]'))u.append(d.it);return}
+    if(o!==d.it&&o.parentNode!==d.it.parentNode){const b=o.getBoundingClientRect();o[d.y<b.top+b.height/2?'before':'after'](d.it);return}
+  }
+  if(!o||o===d.it)return;
+  const b=(d.t==='grp'?o.querySelector('.grp'):o).getBoundingClientRect(),c=d.it.getBoundingClientRect(),l=[...d.box.querySelectorAll(ITEM[d.t])],after=l.indexOf(o)>l.indexOf(d.it);
   const row=d.col||d.t==='tab'&&Math.abs(b.top-c.top)<8,pass=d.t!=='tab'&&!d.col?(after?d.y>b.top+b.height/2:d.y<b.top+b.height/2):!row||(after?d.x>b.left+b.width/2:d.x<b.left+b.width/2);
   if(pass)o[after?'after':'before'](d.it);
 }
 function sortEnd(ok){
   clearTimeout(hold?.tm);hold=null;if(!S)return;const d=S,o=[...d.box.querySelectorAll(ITEM[d.t])].map(e=>e.dataset.k),run=late;
-  clearInterval(d.tm);d.g.remove();d.it.classList.remove('lifted');document.body.classList.remove('sorting','sct-on');S=null;late=null;skip=true;setTimeout(()=>skip=false,50);
+  clearInterval(d.tm);d.g.remove();d.it.classList.remove('lifted');document.body.classList.remove('sorting','sct-on','grp-on');S=null;late=null;skip=true;setTimeout(()=>skip=false,50);
+  if(d.t==='brd'||d.t==='grp'){
+    const m={},T='boardGroups/'+me().uid+'/';
+    if(d.t==='grp'){if(ok&&o.join()!==d.from)o.forEach((k,i)=>{if(G.names?.[k]){G.names[k].n=i+1;m[T+'names/'+k+'/n']=i+1}})}
+    else if(ok&&boardMap()!==d.from){G.of??={};d.box.querySelectorAll('.list').forEach(u=>u.querySelectorAll('li[data-b]').forEach((e,i)=>{const v=u.dataset.g+'~'+(i+1);if(G.of[e.dataset.b]!==v){G.of[e.dataset.b]=v;m[T+'of/'+e.dataset.b]=v}}))}
+    tshow?.();if(Object.keys(m).length)slow(B.up(m),20000).catch(e=>{if($('te'))$('te').textContent='옮긴 자리를 저장하지 못했어요. '+why(e)});return;
+  }
   const ch=ok&&o.join()!==d.from;
   if(d.t==='row'){if(ch)$('ml')?.save(o);else mgr?.();if(info&&run)run();return}
   if(ch&&info?.cats){const c=code,m={};o.forEach((k,i)=>{if(info.cats[k]){info.cats[k].n=i+1;m['boards/'+c+'/info/cats/'+k+'/n']=i+1}});slow(B.up(m),20000).catch(e=>tell('옮기지 못했어요',why(e)))}
   if(info)(run===frame?frame:draw)();if(d.t==='sec'&&!d.col)document.querySelector(`.sct[data-k="${d.it.dataset.k}"]`)?.scrollIntoView({block:'center'});
 }
-addEventListener('pointerdown',e=>{const h=e.target.closest?.('[data-h]');if(!h||e.button||!e.isPrimary)return;clearTimeout(hold?.tm);const t=h.dataset.h;hold={h,t,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'&&t!=='row'};if(hold.touch)hold.tm=setTimeout(()=>hold&&sortUp(),350)});
+addEventListener('pointerdown',e=>{const h=e.target.closest?.('[data-h]');if(!h||e.target.closest('select')||e.button||!e.isPrimary)return;clearTimeout(hold?.tm);const t=h.dataset.h;hold={h,t,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'&&t!=='row'};if(hold.touch)hold.tm=setTimeout(()=>hold&&sortUp(),350)});
 addEventListener('pointermove',e=>{if(!e.isPrimary)return;if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>7){if(hold.touch){clearTimeout(hold.tm);hold=null}else sortUp()}if(S){S.x=e.clientX;S.y=e.clientY;sortMove()}});
 addEventListener('pointerup',()=>sortEnd(true));addEventListener('pointercancel',()=>sortEnd(false));addEventListener('blur',()=>sortEnd(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S){e.preventDefault();sortEnd(false)}},true);
@@ -759,13 +777,14 @@ function login(msg=''){
   app.innerHTML=`<div class="box"><h1>선생님 로그인</h1><p style="text-align:center">구글 계정으로 들어오면 게시판을 만들고 관리할 수 있어요.</p><p class="err" role="alert">${E(msg)}</p><button class="go" data-a="google">구글로 로그인</button><button class="txt" data-a="home">학생 화면으로</button></div>`;
 }
 function teacher(){
-  stop();info=null;paint('');code='';if(!me()?.teacher)return login();document.title='내 게시판';
-  app.innerHTML=`<header class="top"><h1>내 게시판</h1><div class="row"><button data-a="groups" style="min-height:56px">그룹 관리</button><button class="go" data-a="new">새 게시판 만들기</button></div></header><p class="err" id="te" role="alert"></p><div id="ls"><p style="margin-top:22px">불러오는 중이에요…</p></div><p style="margin-top:20px"><button class="txt" data-a="out">로그아웃</button></p>`;
+  stop();info=null;tshow=null;paint('');code='';if(!me()?.teacher)return login();document.title='내 게시판';
+  app.innerHTML=`<header class="top"><h1>내 게시판</h1><div class="row"><button data-a="groups" style="min-height:56px">그룹 관리</button><button class="go" data-a="new">새 게시판 만들기</button></div></header><p class="sub" style="color:var(--ink)">게시판이나 그룹 이름을 끌어서 자리를 바꿀 수 있어요.</p><p class="err" id="te" role="alert"></p><div id="ls"><p style="margin-top:22px">불러오는 중이에요…</p></div><p style="margin-top:20px"><button class="txt" data-a="out">로그아웃</button></p>`;
   let bs=null;G={};const id=me().uid;
-  const show=()=>{if(!bs||!$('ls'))return;const all=Object.entries(bs),gs=order(G.names),of=c=>G.names?.[G.of?.[c]]?G.of[c]:'';
-    const li=([c,t])=>`<li><div><button class="bn" data-a="enter" data-id="${E(c)}" title="게시판으로 들어가기"><strong>${E(t)}</strong></button><span class="sub" style="display:block">코드 ${E(c)}</span></div>${gs.length?`<select data-g="${E(c)}" aria-label="${E(t)} 그룹">${opts(G.names,of(c),'그룹 없음')}</select>`:''}<button data-a="enter" data-id="${E(c)}">들어가기</button><button data-a="copy" data-id="${E(c)}">링크 복사</button><button data-a="rmb" data-id="${E(c)}" data-t="${E(t)}">지우기</button></li>`;
-    const sec=(g,n)=>{const l=all.filter(([c])=>of(c)===g).sort((a,b)=>a[1].localeCompare(b[1],'ko'));return!l.length&&!g?'':(gs.length?`<h2 class="grp">${E(n)}</h2>`:'')+`<ul class="list">${l.map(li).join('')||'<li class="sub">이 그룹에는 아직 게시판이 없어요.</li>'}</ul>`};
-    $('ls').innerHTML=(gs.map(([g,x])=>sec(g,x.name)).join('')+sec('','그룹 없음'))||'<ul class="list"><li>아직 만든 게시판이 없어요. 반이나 수업마다 하나씩 만들어 보세요.</li></ul>'};
+  const show=tshow=()=>{if(!bs||!$('ls')||S)return;const all=Object.entries(bs),gs=order(G.names),of=c=>place(c).g,dg=`<span class="dg" aria-hidden="true">${DOTS}</span>`;
+    const li=([c,t])=>`<li data-b="${E(c)}" ${all.length>1||gs.length?'data-h="brd"':''}>${all.length>1||gs.length?dg:''}<div><button class="bn" data-a="enter" data-id="${E(c)}" title="게시판으로 들어가기"><strong>${E(t)}</strong></button><span class="sub" style="display:block">코드 ${E(c)}</span></div>${gs.length?`<select data-g="${E(c)}" aria-label="${E(t)} 그룹">${opts(G.names,of(c),'그룹 없음')}</select>`:''}<button data-a="enter" data-id="${E(c)}">들어가기</button><button data-a="copy" data-id="${E(c)}">링크 복사</button><button data-a="rmb" data-id="${E(c)}" data-t="${E(t)}">지우기</button></li>`;
+    const sec=(g,n)=>{const l=all.filter(([c])=>of(c)===g).sort((a,b)=>place(a[0]).n-place(b[0]).n||a[1].localeCompare(b[1],'ko'));
+      return`<section class="gs" ${g?`data-k="${E(g)}"`:''}>${gs.length?`<h2 class="grp" ${g&&gs.length>1?'data-h="grp"':''}>${g&&gs.length>1?dg:''}${E(n)}</h2>`:''}<ul class="list" data-g="${E(g)}">${l.map(li).join('')}${gs.length?'<li class="sub ph">여기로 게시판을 끌어다 놓을 수 있어요.</li>':''}</ul></section>`};
+    $('ls').innerHTML=all.length||gs.length?gs.map(([g,x])=>sec(g,x.name)).join('')+(all.length?sec('','그룹 없음'):''):'<ul class="list"><li>아직 만든 게시판이 없어요. 반이나 수업마다 하나씩 만들어 보세요.</li></ul>'};
   $('ls').onchange=async e=>{const c=e.target.dataset.g;if(!c)return;$('te').textContent='';try{await slow(B.up({['boardGroups/'+id+'/of/'+c]:e.target.value||null}),20000)}catch(x){$('te').textContent=why(x);show()}};
   offs.push(B.on('boardTeachers/'+id,v=>{bs=v||{};show()},e=>{$('te').textContent=why(e);$('ls').innerHTML=''}),
     B.on('boardGroups/'+id,v=>{G=v||{};show();mgr?.()},()=>{}));
