@@ -100,7 +100,8 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .who{display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.25}.who .ava{width:36px;height:36px;border-radius:50%;background:var(--pale);display:grid;place-items:center;flex:none}.who small{display:block;color:var(--sub);font-size:13px}
 .card.col .open{flex:none;min-height:0}.sct{-webkit-user-select:none;user-select:none}
 .bio{color:var(--sub);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.colghost{width:276px!important}
+/* 넓은 화면에서는 한 줄에 5개 */
+@media(min-width:1000px){.wall{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:18px}.cols .sct{flex-basis:calc((100% - 56px)/5)}}
 .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.vs button{display:grid;gap:8px;justify-items:stretch;text-align:left;padding:10px;font-weight:400}.vs svg{width:100%;height:auto;border-radius:8px;display:block}.vs b{font:400 20px/1.2 Jua,sans-serif}.vs [aria-pressed=true]{outline:4px solid var(--red)}
 @media(max-width:520px){.cols #wall{margin-inline:-14px;padding-inline:14px;scroll-snap-type:x proximity}.cols .sct{flex-basis:min(276px,82vw);scroll-snap-align:center}}
 .empty{background:#fff;border-radius:4px;box-shadow:0 7px 0 var(--wall2);max-width:430px;margin:40px auto;padding:34px 26px;text-align:center;display:grid;gap:12px;justify-items:center}
@@ -628,7 +629,7 @@ function sortUp(){
   if(t==='row'){g.querySelector('input').value=it.querySelector('input').value;document.activeElement?.blur?.()}
   g.classList.add('sghost');g.removeAttribute('data-h');g.style.width=t==='sec'?'':b.width+'px';(t==='row'?dlg:document.body).append(g);
   S={it,g,t,x,y,dx:Math.min(x-b.left,b.width),dy:y-b.top,box:it.parentNode,from:[...it.parentNode.querySelectorAll(ITEM[t])].map(e=>e.dataset.k).join()};late=null;
-  getSelection()?.removeAllRanges();document.body.classList.add('sorting');if(t==='sec'&&COL()){S.col=true;g.classList.add('colghost');g.style.setProperty('--h',getComputedStyle(it).getPropertyValue('--h'))}else if(t==='sec'){document.body.classList.add('sct-on');scrollBy(0,h.getBoundingClientRect().top-(y-S.dy))}
+  getSelection()?.removeAllRanges();document.body.classList.add('sorting');if(t==='sec'&&COL()){S.col=true;g.style.width=b.width+'px';g.style.setProperty('--h',getComputedStyle(it).getPropertyValue('--h'))}else if(t==='sec'){document.body.classList.add('sct-on');scrollBy(0,h.getBoundingClientRect().top-(y-S.dy))}
   it.classList.add('lifted');sortMove();S.tm=setInterval(()=>{if(S.col)return edge(S,sortMove);const q=innerHeight,v=S.y<60?-10:S.y>q-60?10:0;if(v){(t==='row'?dlg:window).scrollBy(0,v);sortMove()}},16);
 }
 function sortMove(){
