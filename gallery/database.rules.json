@@ -136,6 +136,10 @@
             },
             "cat": {
               ".validate": "newData.isString() && root.child('boards/' + $b + '/info/cats/' + newData.val()).exists()"
+            },
+            "pos": {
+              ".write": "auth != null && newData.exists() && root.child('boards/' + $b + '/posts/' + $p + '/uid').val() == auth.uid",
+              ".validate": "newData.isNumber()"
             }
           }
         },
@@ -163,6 +167,10 @@
               }
             }
           }
+        },
+        "bg": {
+          ".read": "auth != null",
+          ".validate": "newData.isString() && newData.val().length <= 600000 && (newData.val().beginsWith('data:image/jpeg;base64,') || newData.val().matches(/^p:[a-z]+$/))"
         },
         "$other": {
           ".validate": false
