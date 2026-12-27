@@ -735,7 +735,7 @@ function sortEnd(ok){
   clearInterval(d.tm);d.g.remove();d.it.classList.remove('lifted');document.body.classList.remove('sorting','sct-on','grp-on');S=null;late=null;skip=true;setTimeout(()=>skip=false,50);
   if(d.t==='brd'||d.t==='grp'){
     const m={},T='boardGroups/'+me().uid+'/';
-    if(d.t==='grp'){if(ok&&o.join()!==d.from)o.forEach((k,i)=>{if(G.names?.[k]){G.names[k].n=i+1;m[T+'names/'+k+'/n']=i+1}})}
+    if(d.t==='grp'){if(ok&&o.join()!==d.from)o.forEach((k,i)=>{if(k==='_none'){G.nn=i+1;m[T+'names/_none']={name:'그룹 없음',n:i+1}}else if(G.names?.[k]){G.names[k].n=i+1;m[T+'names/'+k+'/n']=i+1}})}
     else if(ok&&boardMap()!==d.from){G.of??={};d.box.querySelectorAll('.list').forEach(u=>u.querySelectorAll('li[data-b]').forEach((e,i)=>{const v=u.dataset.g+'~'+(i+1);if(G.of[e.dataset.b]!==v){G.of[e.dataset.b]=v;m[T+'of/'+e.dataset.b]=v}}))}
     tshow?.();if(Object.keys(m).length)slow(B.up(m),20000).catch(e=>{if($('te'))$('te').textContent='옮긴 자리를 저장하지 못했어요. '+why(e)});return;
   }
@@ -782,12 +782,14 @@ function teacher(){
   let bs=null;G={};const id=me().uid;
   const show=tshow=()=>{if(!bs||!$('ls')||S)return;const all=Object.entries(bs),gs=order(G.names),of=c=>place(c).g,dg=`<span class="dg" aria-hidden="true">${DOTS}</span>`;
     const li=([c,t])=>`<li data-b="${E(c)}" ${all.length>1||gs.length?'data-h="brd"':''}>${all.length>1||gs.length?dg:''}<div><button class="bn" data-a="enter" data-id="${E(c)}" title="게시판으로 들어가기"><strong>${E(t)}</strong></button><span class="sub" style="display:block">코드 ${E(c)}</span></div>${gs.length?`<select data-g="${E(c)}" aria-label="${E(t)} 그룹">${opts(G.names,of(c),'그룹 없음')}</select>`:''}<button data-a="enter" data-id="${E(c)}">들어가기</button><button data-a="copy" data-id="${E(c)}">링크 복사</button><button data-a="rmb" data-id="${E(c)}" data-t="${E(t)}">지우기</button></li>`;
+    const ss2=[...gs.map(([g,x])=>[g,x.name,x.n]),...(all.length?[['','그룹 없음',G.nn??1e15]]:[])].sort((a,b)=>a[2]-b[2]),many=ss2.length>1;
     const sec=(g,n)=>{const l=all.filter(([c])=>of(c)===g).sort((a,b)=>place(a[0]).n-place(b[0]).n||a[1].localeCompare(b[1],'ko'));
-      return`<section class="gs" ${g?`data-k="${E(g)}"`:''}>${gs.length?`<h2 class="grp" ${g&&gs.length>1?'data-h="grp"':''}>${g&&gs.length>1?dg:''}${E(n)}</h2>`:''}<ul class="list" data-g="${E(g)}">${l.map(li).join('')}${gs.length?'<li class="sub ph">여기로 게시판을 끌어다 놓을 수 있어요.</li>':''}</ul></section>`};
-    $('ls').innerHTML=all.length||gs.length?gs.map(([g,x])=>sec(g,x.name)).join('')+(all.length?sec('','그룹 없음'):''):'<ul class="list"><li>아직 만든 게시판이 없어요. 반이나 수업마다 하나씩 만들어 보세요.</li></ul>'};
+      return`<section class="gs" data-k="${E(g||'_none')}">${gs.length?`<h2 class="grp" ${many?'data-h="grp"':''}>${many?dg:''}${E(n)}</h2>`:''}<ul class="list" data-g="${E(g)}">${l.map(li).join('')}${gs.length?'<li class="sub ph">여기로 게시판을 끌어다 놓을 수 있어요.</li>':''}</ul></section>`};
+    $('ls').innerHTML=all.length||gs.length?ss2.map(([g,n])=>sec(g,n)).join(''):'<ul class="list"><li>아직 만든 게시판이 없어요. 반이나 수업마다 하나씩 만들어 보세요.</li></ul>'};
   $('ls').onchange=async e=>{const c=e.target.dataset.g;if(!c)return;$('te').textContent='';try{await slow(B.up({['boardGroups/'+id+'/of/'+c]:e.target.value||null}),20000)}catch(x){$('te').textContent=why(x);show()}};
   offs.push(B.on('boardTeachers/'+id,v=>{bs=v||{};show()},e=>{$('te').textContent=why(e);$('ls').innerHTML=''}),
-    B.on('boardGroups/'+id,v=>{G=v||{};show();mgr?.()},()=>{}));
+    B.on('boardGroups/'+id,v=>{G=v||{};/* '그룹 없음'의 자리는 names/_none 에 둔다 */
+      const z=G.names?._none;G.nn=z?z.n:1e15;if(z){delete G.names._none;if(!Object.keys(G.names).length)delete G.names}show();mgr?.()},()=>{}));
 }
 function name(t,val,btn,fn,ex=''){
   open(`<form>${head(t)}<label>게시판 이름<input id="bt" maxlength="30" autocomplete="off" placeholder="예: 화요일 컴퓨터반" value="${E(val)}"></label>${ex}<p class="err" role="alert"></p><button class="go">${btn}</button></form>`);$('bt').focus();
