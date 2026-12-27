@@ -55,7 +55,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .bd{position:relative;flex:none;display:flex;flex-direction:column}.bd .open{flex:none;min-height:0}.wall .cc{margin-top:auto}
 .like{min-height:36px;padding:2px 11px 2px 8px;gap:5px;border:2px solid var(--line);border-radius:20px;background:#fff;font-size:14px;line-height:1}.like svg{width:20px;height:20px;fill:#fff;stroke:#c98aa3;stroke-width:2.2;stroke-linejoin:round;transition:transform .15s}.like:hover svg{transform:scale(1.15)}
 .like[aria-pressed=true]{border-color:#ff8fab;background:#fff0f4}.like[aria-pressed=true] svg{fill:#ff6f91;stroke:#e8557d}.like.pop1 svg{animation:beat .38s}@keyframes beat{40%{transform:scale(1.5) rotate(-10deg)}70%{transform:scale(.9)}}.like:disabled{opacity:.75}
-.ed{position:absolute;right:-5px;top:-5px;z-index:1}.card.col{position:relative}.card.col .ed{right:8px;top:12px}.mov .bd strong{padding-right:26px}.card.col .who{padding-right:30px}
+.ed{display:flex;position:absolute;right:-5px;top:-5px;z-index:1}.card.col{position:relative}.card.col .ed{right:8px;top:12px}.mov .bd strong{padding-right:56px}.card.col .who{padding-right:60px}
 .bd .like{position:absolute;right:0;bottom:-7px}
 .cc{-webkit-user-select:text;user-select:text;cursor:auto;border-top:2px solid var(--line);padding-top:8px;display:grid;gap:7px;margin-top:-4px}
 .cs{list-style:none;margin:-5px 0;padding:5px 0;max-height:160px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;overflow-wrap:anywhere;scrollbar-width:thin;font-size:14px;line-height:1.4}
@@ -310,7 +310,8 @@ const thumb=(p,id)=>{const go=/^https?:\/\//.test(p.url||''),f=p.kind==='file',b
 /* 보기 형식: 'line'=빨랫줄(기본), 'cols'=세로 칸. 규칙을 바꾸지 않으려고 info/cats/_view 에 이름으로 저장한다 */
 const COL=()=>info?.view==='cols',HUE=['#ffd98a','#ffc2d6','#bfe6ff','#cdeec0','#dccfff','#ffcdb0'];
 const ava=p=>{if(p.nick==='선생님')return icon('crown',28);const k=Object.keys(IC);let h=7;for(const c of p.nick)h=(h*31+c.charCodeAt(0))>>>0;return icon(k[h%k.length],28)};
-const edB=(p,id)=>canMove(p,id)?`<button class="mini ed" data-a="editP" data-id="${E(id)}" aria-label="${E(p.title)} 고치기" title="작품 고치기">${PEN}</button>`:'';
+const BIN=IC1('M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500');
+const edB=(p,id)=>canMove(p,id)?`<span class="ed"><button class="mini" data-a="editP" data-id="${E(id)}" aria-label="${E(p.title)} 고치기" title="작품 고치기">${PEN}</button><button class="mini" data-a="del" data-id="${E(id)}" aria-label="${E(p.title)} 지우기" title="작품 지우기">${BIN}</button></span>`:'';
 const colCard=(p,id)=>`<div class="card col">${edB(p,id)}<button class="open" data-a="view" data-id="${E(id)}"><span class="who"><span class="ava">${ava(p)}</span><span><b>${E(p.nick)}</b><small>${when(p.at)}</small></span></span><strong>${E(p.title)}</strong></button>${thumb(p,id)}<div class="bd"><button class="open" data-a="view" data-id="${E(id)}">${p.desc?`<span class="bio">${E(p.desc)}</span>`:''}<span class="more" style="margin-top:${p.desc?11:6}px">자세히 보기</span></button>${likeB(id)}</div>${inline(id)}</div>`;
 /* 다시 그려도 스크롤 위치를 지킨다 */
 const snap=()=>{const w=$('wall');if(w&&COL()&&w.querySelector('.wall')){sc={x:w.scrollLeft,y:{}};w.querySelectorAll('.wall').forEach(u=>sc.y[u.dataset.c]=u.scrollTop)}};
