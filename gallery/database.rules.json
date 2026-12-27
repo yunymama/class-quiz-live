@@ -77,6 +77,9 @@
           },
           "$other": {
             ".validate": false
+          },
+          "comments": {
+            ".validate": "newData.isBoolean()"
           }
         },
         "posts": {
@@ -116,6 +119,31 @@
             },
             "$other": {
               ".validate": false
+            }
+          }
+        },
+        "comments": {
+          ".read": "auth != null",
+          "$p": {
+            ".write": "auth != null && !newData.exists() && root.child('boards/' + $b + '/posts/' + $p + '/uid').val() == auth.uid",
+            "$c": {
+              ".write": "auth != null && ((!data.exists() && newData.child('uid').val() == auth.uid && root.child('boards/' + $b + '/posts/' + $p).exists() && root.child('boards/' + $b + '/info/comments').val() != false) || (data.child('uid').val() == auth.uid && !newData.exists()))",
+              ".validate": "newData.hasChildren(['uid', 'nick', 'text', 'at'])",
+              "uid": {
+                ".validate": "newData.val() == auth.uid"
+              },
+              "nick": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "at": {
+                ".validate": "newData.val() == now"
+              },
+              "$other": {
+                ".validate": false
+              }
             }
           }
         },
