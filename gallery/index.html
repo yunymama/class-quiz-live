@@ -108,7 +108,9 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .card.col .open{flex:none;min-height:0}.sct{-webkit-user-select:none;user-select:none}
 .bio{color:var(--sub);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* 넓은 화면에서는 한 줄에 5개 */
-@media(min-width:1000px){.wall{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:18px}.cols .sct{flex-basis:calc((100% - 56px)/5)}}
+/* 큰 화면: 한 줄에 5개 이상, 카드 너비는 240px 안팎까지만 커진다 */
+@media(min-width:1000px){.wall{grid-template-columns:repeat(auto-fill,minmax(min(205px,(100% - 72px)/5),1fr));column-gap:18px}.cols .sct{flex-basis:min(244px,(100% - 56px)/5)}}
+@media(min-width:521px){.wall{row-gap:36px}.card{gap:8px;padding:10px 10px 11px}.cols .card,.ghost .card.col{padding:10px;gap:7px}.cs{max-height:104px}.card .rx{margin-top:7px;gap:4px}.card .rx .like,.card .rx .chip,.card .rx .rxadd{min-height:32px;padding-block:0}.card .rx .like{padding-inline:7px 9px}.card .rx .chip{padding-inline:4px 7px}.card .rx .rxadd{padding-inline:6px}}
 .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.vs button{display:grid;gap:8px;justify-items:stretch;text-align:left;padding:10px;font-weight:400}.vs svg{width:100%;height:auto;border-radius:8px;display:block}.vs b{font:400 20px/1.2 Jua,sans-serif}.vs [aria-pressed=true]{outline:4px solid var(--red)}
 @media(max-width:520px){.cols #wall{margin-inline:-14px;padding-inline:14px;scroll-snap-type:x proximity}.cols .sct{flex-basis:min(276px,82vw);scroll-snap-align:center}}
 .empty{background:#fff;border-radius:4px;box-shadow:0 7px 0 var(--wall2);max-width:430px;margin:40px auto;padding:34px 26px;text-align:center;display:grid;gap:12px;justify-items:center}
