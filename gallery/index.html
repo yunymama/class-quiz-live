@@ -49,7 +49,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .deckbox{width:100%;display:grid;justify-items:center;background:var(--pale)}.deck{width:min(100%,calc(60vh*var(--r,1.78)));min-height:160px;overflow:hidden}
 .pages{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px}.pages b{min-width:64px;text-align:center}
 .deckbox:fullscreen{align-content:center;background:var(--ink)}.deckbox:fullscreen .deck{width:min(100vw,calc((100vh - 74px)*var(--r,1.78)))}.deckbox:fullscreen b{color:#fff}
-.act{width:100%;gap:7px;padding:6px 8px;border-radius:9px}.act svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn{white-space:nowrap}.act{width:100%;gap:7px;padding:6px 8px;border-radius:9px}.act svg,.btn svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .sech{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:30px 0 6px}.sech button{border-radius:24px;border-color:var(--red);color:var(--red);padding:6px 16px}.sec{font-size:27px;display:flex;align-items:baseline;gap:8px;width:fit-content}.sec small{font:600 15px "Noto Sans KR",sans-serif}.im .sec{background:#fff;border-radius:20px;padding:7px 18px}
 .wall:empty{display:block;margin-top:14px;border:3px dashed var(--ink);border-radius:12px;padding:22px;text-align:center;background:#ffffff80}.wall:empty::before{content:attr(data-e)}
 .card:hover{background:#fff;transform:rotate(-1.6deg)}
@@ -188,12 +188,27 @@ function ask(t,msg,yes,fn){
 
 /* ---------- 게시판 ---------- */
 const ytId=u=>/^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/.exec(u||'')?.[1];
+/* 링크 미리보기: 끼워 넣기를 공식으로 허용하는 곳만. e=작품 창에 넣을 주소, i=카드 그림, r=화면 비율 */
+function peek(u){
+  let x;try{x=new URL(u)}catch{return{}}if(x.protocol!=='https:'&&x.protocol!=='http:')return{};
+  const h=x.hostname.replace(/^www\./,''),t=x.pathname;let m;const y=ytId(u);
+  if(y)return{e:`https://www.youtube-nocookie.com/embed/${y}`,i:`https://img.youtube.com/vi/${y}/mqdefault.jpg`,r:'16/9'};
+  if(h==='playentry.org'&&(m=/^\/(?:project|iframe|ws)\/([a-f\d]{24})/i.exec(t)))return{e:`https://playentry.org/iframe/${m[1]}`,i:`https://playentry.org/uploads/thumb/${m[1].slice(0,4)}/${m[1]}.png`,r:'16/10'};
+  if(h==='scratch.mit.edu'&&(m=/^\/projects\/(\d+)/.exec(t)))return{e:`https://scratch.mit.edu/projects/${m[1]}/embed`,i:`https://uploads.scratch.mit.edu/get_image/project/${m[1]}_480x360.png`,r:'485/402'};
+  if(h==='docs.google.com'&&(m=/^\/(document|presentation|spreadsheets)\/(?:u\/\d+\/)?d\/(?!e\/)([\w-]{20,})/.exec(t)))return{e:`https://docs.google.com/${m[1]}/d/${m[2]}/preview`,i:`https://drive.google.com/thumbnail?id=${m[2]}&sz=w480`,r:m[1]==='presentation'?'16/10':'4/3'};
+  if(h==='drive.google.com'&&(m=/^\/file\/(?:u\/\d+\/)?d\/([\w-]{20,})/.exec(t)||/^()()/.exec(t)&&/^([\w-]{20,})$/.exec(x.searchParams.get('id')||'')))return{e:`https://drive.google.com/file/d/${m[1]}/preview`,i:`https://drive.google.com/thumbnail?id=${m[1]}&sz=w480`,r:'4/3'};
+  if(h==='canva.com'&&(m=/^\/design\/([\w-]+)\/([\w-]{10,})\//.exec(t)))return{e:`https://www.canva.com/design/${m[1]}/${m[2]}/view?embed`,i:`https://www.canva.com/design/${m[1]}/${m[2]}/screen`,r:'16/10'};
+  if(h==='padlet.com'&&(m=/^\/[^/]+\/(?:[^/]*-)?([a-z\d]{12,})$/i.exec(t)))return{e:`https://padlet.com/embed/${m[1]}`,r:'4/3'};
+  if(x.protocol==='https:'&&/\.(png|jpe?g|gif|webp)$/i.test(t))return{i:x.href,big:x.href};
+  return{};
+}
 const SITE=[[/(^|\.)playentry\.org$/,'엔트리','#0a7f59'],[/(^|\.)scratch\.mit\.edu$/,'스크래치','#b35c00'],[/(^|\.)youtu(be\.com|\.be)$/,'유튜브','#c4161c'],[/(^|\.)canva\.(com|link)$/,'캔바','#6a2fd0'],[/(^|\.)padlet\.com$/,'패들렛','#a8246c'],[/(^|\.)(docs|drive|sites)\.google\.com$/,'구글 문서','#1f5fc4'],[/(^|\.)miricanvas\.com$/,'미리캔버스','#0b6d8f']];
 const site=u=>{let h='';try{h=new URL(u).hostname}catch{}const s=SITE.find(x=>x[0].test(h));return s?[s[1],s[2]]:[h.replace(/^www\./,'')||'링크','#4a3560']};
 const PPT=/\.(pptx|ppsx)$/i;
 const DC={ppt:'#c2410c',pptx:'#c2410c',hwp:'#1668b8',hwpx:'#1668b8',doc:'#2456a8',docx:'#2456a8',xls:'#0a7f59',xlsx:'#0a7f59',pdf:'#c4161c',ent:'#0a7f59',sb3:'#b35c00',mp4:'#6a2fd0',webm:'#6a2fd0',mp3:'#a8246c',wav:'#a8246c'};
 function pic(p){
-  if(p.kind==='link'){const[n,c]=site(p.url),y=ytId(p.url);return`<span class="site" style="--c:${c}">${E(n)}</span>${y&&!INART?`<img src="https://img.youtube.com/vi/${y}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}`}
+  if(p.kind==='link'){const[n,c]=site(p.url),own=/^data:image\/jpeg;/.test(p.thumb||''),i=own?p.thumb:INART?'':peek(p.url).i;
+    return`<span class="site" style="--c:${c}">${E(n)}</span>${i?`<img src="${E(i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.nextElementSibling?.remove();this.remove()"><span class="tag">${E(n)}</span>`:''}`}
   if(/^data:image\/(jpeg|svg\+xml)[;,]/.test(p.thumb||''))return PPT.test(p.name||'')?`<img class="fit" src="${E(p.thumb)}" alt=""><span class="tag">PPT</span>`:`<img src="${E(p.thumb)}" alt="">`;
   const x=ext(p.name);return`<span class="doc" style="--c:${DC[x]||'#4a3560'}"><i>${E((x||'파일').toUpperCase())}</i></span>`;
 }
@@ -234,7 +249,7 @@ async function board(c){
 }
 
 /* ---------- 작품 올리기 ---------- */
-let kind='link',file=null;
+let kind='link',file=null,shot='';
 function add(t){
   const pre=t?.dataset?.c||cat;
   kind='link';file=null;
@@ -243,13 +258,15 @@ function add(t){
   <label>작품 제목<input id="title" maxlength="40" autocomplete="off"></label>
   ${info.cats?`<label>카테고리<select id="cat">${opts(info.cats,pre,'골라 주세요')}</select></label>`:''}
   <div class="seg" role="group" aria-label="올리는 방법"><button type="button" data-k="link" aria-pressed="true">링크 붙이기</button><button type="button" data-k="file" aria-pressed="false">파일 올리기</button></div>
-  <label id="pl">작품 주소<input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://"><span class="sub">엔트리, 스크래치, 유튜브, 캔바 등에서 복사한 주소를 붙여 넣어요.</span></label>
+  <label id="pl">작품 주소<input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://"><span class="sub">엔트리, 스크래치, 유튜브, 캔바 등에서 복사한 주소를 붙여 넣어요. 공개된 작품이면 미리보기도 나와요.</span></label>
+  <div id="pi"><span class="lab">미리보기 그림 (안 넣어도 돼요)</span><div class="drop" style="padding:12px"><div id="li"><p class="sub">미리보기가 안 나오는 사이트라면 작품 화면을 찍어서 넣어 주세요. 누르거나 끌어다 놓아요.</p></div><input id="limg" type="file" accept="image/*" aria-label="미리보기 그림 고르기"></div></div>
   <div id="pf" hidden><span class="lab">작품 파일</span><div class="drop"><div id="fi"><p class="j" style="font-size:20px">눌러서 파일 고르기</p><p class="sub">여기로 끌어다 놓아도 돼요. 파일 하나, 10MB까지.</p></div><input id="file" type="file" aria-label="작품 파일 고르기"></div></div>
   <label>작품 설명 (안 써도 돼요)<textarea id="desc" maxlength="300"></textarea></label>
   <div id="pg" hidden><p id="pt" class="sub" aria-live="polite"></p><div class="bar"><i id="pb"></i></div></div>
   <p class="err" id="ue" role="alert"></p><button class="go j" style="font-size:22px;min-height:56px" id="send">게시판에 걸기</button></form>`);
   $('up').onsubmit=e=>{e.preventDefault();send()};
-  dlg.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;dlg.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('pl').hidden=kind!=='link';$('pf').hidden=kind!=='file';$('ue').textContent=''});
+  dlg.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;dlg.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('pl').hidden=$('pi').hidden=kind!=='link';$('pf').hidden=kind!=='file';$('ue').textContent=''});
+  shot='';$('limg').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('ue').textContent='';const o=await image(f);if(!$('li'))return;if(!o.thumb){e.target.value='';return $('ue').textContent='이 그림은 열 수 없어요. JPG나 PNG 파일로 골라 주세요.'}shot=o.thumb;$('li').innerHTML=`<img src="${shot}" alt="" style="max-height:110px"><p class="sub">다시 누르면 바꿀 수 있어요</p>`};
   $('file').onchange=e=>pick(e.target.files[0]);
   $('title').focus();
 }
@@ -296,7 +313,7 @@ async function send(){
   const pr=n=>{$('pg').hidden=false;$('pb').style.width=n+'%';$('pt').textContent=`작품을 올리는 중이에요 ${Math.round(n)}%`};
   try{
     const p={uid:me().uid,nick,title,kind,at:TS};if(desc)p.desc=desc;if(ca&&info.cats?.[ca])p.cat=ca;
-    if(kind==='link')p.url=u;else{
+    if(kind==='link'){p.url=u;if(shot)p.thumb=shot}else{
       pr(2);const r=/^image\/(jpeg|png|gif|webp)$/.test(file.type)?await image(file):{f:file,name:file.name,...(PPT.test(file.name)?{thumb:await pptThumb(file)}:{})};
       if(r.f.size>MAX)throw'그림이 너무 커요. 10MB보다 작은 파일로 올려 주세요.';
       const x=ext(r.name);p.name=r.name.length>100?r.name.slice(0,90)+(x?'.'+x:''):r.name;p.size=r.f.size;if(r.thumb)p.thumb=r.thumb;
@@ -325,12 +342,14 @@ async function fetchFile(t){
   t.disabled=false;t.innerHTML=o;
 }
 async function view(id){
-  const p=posts[id];if(!p)return;const x=ext(p.name),t=MIME[x]||'',y=ytId(p.url),del=isHost()||mine(p,id),sample=DEMO&&p.uid==='x';
+  const p=posts[id];if(!p)return;const x=ext(p.name),t=MIME[x]||'',del=isHost()||mine(p,id),sample=DEMO&&p.uid==='x';
   open(`<div class="dv">${head(p.title)}<div class="show" id="show"></div><p><b>${E(p.nick)}</b> <span class="sub">${when(p.at)}${p.kind==='file'?' · '+E(p.name)+' ('+mb(p.size)+')':''}</span></p>${p.desc?`<p class="desc">${E(p.desc)}</p>`:''}<p class="err" role="alert"></p><div class="row" id="act"></div>${info.cats?(isHost()?`<label class="row">카테고리 <select id="mv" style="width:auto">${opts(info.cats,cname(p)?p.cat:'','카테고리 없음')}</select></label>`:cname(p)?`<p class="sub">카테고리: ${E(cname(p))}</p>`:''):''}<section class="cmt" id="cm"></section></div>`,1);vid=id;comments();if($('mv'))$('mv').onchange=async e=>{const t=e.target;t.disabled=true;try{await slow(B.up({['boards/'+code+'/posts/'+id+'/cat']:t.value||null}),20000)}catch(x){dlg.querySelector('.err').textContent=why(x)}t.disabled=false};
   const s=$('show'),a=$('act'),err=dlg.querySelector('.err'),d=del?`<button data-a="del" data-id="${E(id)}">작품 지우기</button>`:'';
   if(p.kind==='link'){
-    if(y&&!INART)s.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}" title="${E(p.title)}" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-    else{s.innerHTML=pic(p);s.style.position='relative'}
+    const k=INART?{}:peek(p.url),im=()=>{s.innerHTML=pic(p);s.style.position='relative';s.style.minHeight='300px';const g=s.querySelector('img');if(g){g.style.cssText='position:relative;width:min(100%,560px)';const l=s.querySelector('.site');g.onload=()=>l.remove();if(g.complete&&g.naturalWidth)l.remove()}};
+    if(k.e)s.innerHTML=`<iframe src="${E(k.e)}" title="${E(p.title)}" style="aspect-ratio:${k.r};max-height:70vh" allow="fullscreen; encrypted-media; picture-in-picture; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    else if(k.big){s.innerHTML=`<img src="${E(k.big)}" alt="${E(p.title)}" referrerpolicy="no-referrer">`;s.firstChild.onerror=im}else im();
+    if(k.e)err.insertAdjacentHTML('beforebegin','<p class="sub">화면이 비어 있거나 로그인하라고 나오면 ‘바로가기’를 눌러 주세요. 작품이 공개로 되어 있어야 여기에서 보여요.</p>');
     a.innerHTML=(/^https?:\/\//.test(p.url)?`<a class="btn go" style="gap:7px" href="${E(p.url)}" target="_blank" rel="noopener noreferrer">${GO}바로가기</a>`:'')+d+`<span class="sub" style="flex:1 1 200px">${E(p.url)}</span>`;return}
   if(sample&&!PPT.test(p.name)){s.innerHTML=p.thumb?`<img src="${E(p.thumb)}" alt="${E(p.title)}" style="width:560px">`:pic(p);a.innerHTML=d+'<span class="sub">예시 작품이라 내려받을 파일은 없어요.</span>';return}
   s.innerHTML=(/^image/.test(t)||PPT.test(p.name))&&p.thumb?`<img src="${E(p.thumb)}" alt="">`:pic(p);
