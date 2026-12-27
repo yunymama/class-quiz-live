@@ -114,6 +114,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .box h1{font-size:38px;text-align:center}
 .tabs{margin:16px 0 0}.tabs button{border-color:#fff;border-radius:24px}.tabs [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .tag{position:absolute;left:0;bottom:0;max-width:100%;background:var(--yel);font-size:13px;font-weight:600;padding:2px 10px;border-radius:0 8px 0 0}
+.bn,.bn:hover{border:0;background:none;padding:0;min-height:34px;text-align:left;justify-content:flex-start}.bn:hover strong{color:var(--red);text-decoration:underline;text-underline-offset:4px}
 .grp{font-size:26px;margin:30px 0 -10px}.list select{width:auto;max-width:180px;min-height:44px;padding:6px 10px}
 .mg{list-style:none;margin:0;padding:0;display:grid;gap:8px}.mg li{background:#fff;border-radius:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px}.mg button{padding-inline:10px}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -762,7 +763,7 @@ function teacher(){
   app.innerHTML=`<header class="top"><h1>내 게시판</h1><div class="row"><button data-a="groups" style="min-height:56px">그룹 관리</button><button class="go" data-a="new">새 게시판 만들기</button></div></header><p class="err" id="te" role="alert"></p><div id="ls"><p style="margin-top:22px">불러오는 중이에요…</p></div><p style="margin-top:20px"><button class="txt" data-a="out">로그아웃</button></p>`;
   let bs=null;G={};const id=me().uid;
   const show=()=>{if(!bs||!$('ls'))return;const all=Object.entries(bs),gs=order(G.names),of=c=>G.names?.[G.of?.[c]]?G.of[c]:'';
-    const li=([c,t])=>`<li><div><strong>${E(t)}</strong><span class="sub">코드 ${E(c)}</span></div>${gs.length?`<select data-g="${E(c)}" aria-label="${E(t)} 그룹">${opts(G.names,of(c),'그룹 없음')}</select>`:''}<button data-a="enter" data-id="${E(c)}">들어가기</button><button data-a="copy" data-id="${E(c)}">링크 복사</button><button data-a="rmb" data-id="${E(c)}" data-t="${E(t)}">지우기</button></li>`;
+    const li=([c,t])=>`<li><div><button class="bn" data-a="enter" data-id="${E(c)}" title="게시판으로 들어가기"><strong>${E(t)}</strong></button><span class="sub" style="display:block">코드 ${E(c)}</span></div>${gs.length?`<select data-g="${E(c)}" aria-label="${E(t)} 그룹">${opts(G.names,of(c),'그룹 없음')}</select>`:''}<button data-a="enter" data-id="${E(c)}">들어가기</button><button data-a="copy" data-id="${E(c)}">링크 복사</button><button data-a="rmb" data-id="${E(c)}" data-t="${E(t)}">지우기</button></li>`;
     const sec=(g,n)=>{const l=all.filter(([c])=>of(c)===g).sort((a,b)=>a[1].localeCompare(b[1],'ko'));return!l.length&&!g?'':(gs.length?`<h2 class="grp">${E(n)}</h2>`:'')+`<ul class="list">${l.map(li).join('')||'<li class="sub">이 그룹에는 아직 게시판이 없어요.</li>'}</ul>`};
     $('ls').innerHTML=(gs.map(([g,x])=>sec(g,x.name)).join('')+sec('','그룹 없음'))||'<ul class="list"><li>아직 만든 게시판이 없어요. 반이나 수업마다 하나씩 만들어 보세요.</li></ul>'};
   $('ls').onchange=async e=>{const c=e.target.dataset.g;if(!c)return;$('te').textContent='';try{await slow(B.up({['boardGroups/'+id+'/of/'+c]:e.target.value||null}),20000)}catch(x){$('te').textContent=why(x);show()}};
