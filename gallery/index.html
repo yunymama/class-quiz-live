@@ -88,7 +88,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .im .top{background:#fffffff0;border-radius:16px;padding:16px 20px}.im .tabs button{border-color:var(--ink)}.im .tools input{border-color:var(--ink)}
 .im .wall>li::before{box-shadow:0 0 0 1.5px #ffffffb0}
 .im .card,.im .empty{box-shadow:0 5px 0 #0003}
-.me{margin-top:8px;display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center;background:#fff;border-radius:24px;padding:2px 6px 2px 16px}.im .me{background:var(--pale)}.me b{font:700 20px/1 var(--f)}
+.me{margin:0;align-self:center;display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center;background:#fff;border-radius:24px;padding:2px 6px 2px 16px}.im .me{background:var(--pale)}.me b{font:700 20px/1 var(--f)}
 .wall>li{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.wall img{-webkit-user-drag:none}
 .mov .card{cursor:grab}.held .card{opacity:.25;transform:none}
 .ghost{position:fixed;z-index:9;pointer-events:none;left:0;top:0;margin:0;list-style:none;cursor:grabbing}.ghost .card{transform:rotate(-3deg);box-shadow:0 18px 30px #2d1b3d66}
@@ -373,7 +373,7 @@ function frame(){
   const h=isHost();snap();document.body.classList.toggle('cols',COL());
   app.innerHTML=(DEMO?`<div class="note row"><span style="flex:1 1 240px">미리보기예요. 걸려 있는 작품은 예시이고, 새로 올린 작품은 새로 고침하면 사라져요.</span>${h?'':'<button data-a="login">선생님 화면 보기</button>'}</div>`:'')+
   (h?`<section class="host row"><span class="s">게시판 코드 <b>${E(code)}</b></span><button data-a="copy" data-id="${E(code)}">링크 복사</button><button data-a="share">QR 보기</button><button data-a="toggle">${info.open?'올리기 닫기':'올리기 열기'}</button><button data-a="ctog">${info.comments===false?'댓글·반응 열기':'댓글·반응 닫기'}</button><button data-a="cats">카테고리 관리</button><button data-a="look">보기 바꾸기</button><button data-a="bg">배경 바꾸기</button><button data-a="rename">이름 바꾸기</button><button data-a="list">내 게시판 목록</button></section>`:'')+
-  `<header class="top"><div><h1>${E(info.title)}</h1>${h?'':`<p class="me">내 닉네임 <b>${E(nickOf())}</b><button class="txt" data-a="nick">바꾸기</button></p>`}</div>${info.open||h?`<button class="go fab" data-a="add" ${info.open?'':'disabled'}>${info.open?'작품 올리기':'올리기가 닫혀 있어요'}</button>`:'<p class="j" style="font-size:20px">지금은 구경만 할 수 있어요</p>'}</header>
+  `<header class="top"><h1>${E(info.title)}</h1>${h?'':`<p class="me">내 닉네임 <b>${E(nickOf())}</b><button class="txt" data-a="nick">바꾸기</button></p>`}${info.open||h?`<button class="go fab" data-a="add" ${info.open?'':'disabled'}>${info.open?'작품 올리기':'올리기가 닫혀 있어요'}</button>`:'<p class="j" style="font-size:18px;flex-basis:100%">지금은 구경만 할 수 있어요</p>'}</header>
   <div class="tabs row" id="tabs" role="group" aria-label="카테고리"></div><div class="tools" id="find" hidden><input id="q" type="search" placeholder="닉네임이나 제목으로 찾기" aria-label="작품 찾기" value="${E(q)}"></div><div id="wall"></div><div id="none"></div>`;
   $('q').oninput=e=>{q=e.target.value;draw()};draw();
 }
