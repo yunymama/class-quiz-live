@@ -43,7 +43,11 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .wall li{position:relative}
 .wall li::before{content:"";position:absolute;top:-14px;left:-100vw;right:-100vw;height:3px;background:var(--ink)}
 .wall li::after{content:"";position:absolute;top:-24px;left:50%;margin-left:-7px;width:14px;height:36px;border-radius:4px 4px 7px 7px;background:linear-gradient(#0000 14px,#a9640f 14px 17px,#0000 17px),#f5b031;border:2px solid var(--ink)}
-.card{display:block;width:100%;height:100%;text-align:left;background:#fff;border:0;border-radius:4px;padding:12px 12px 14px;box-shadow:0 7px 0 var(--wall2);transition:transform .2s;transform-origin:50% -14px;font-weight:400}
+.card{display:flex;flex-direction:column;gap:12px;width:100%;height:100%;background:#fff;border:0;border-radius:4px;padding:12px 12px 14px;box-shadow:0 7px 0 var(--wall2);transition:transform .2s;transform-origin:50% -14px;font-weight:400}
+.open,.open:hover{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;flex:1;text-align:left;background:none;border:0;border-radius:4px;padding:0;font-weight:400}
+.act{width:100%;gap:7px;padding:6px 8px;border-radius:9px}.act svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sec{font-size:27px;margin:30px 0 6px;display:flex;align-items:baseline;gap:8px;width:fit-content}.sec small{font:600 15px "Noto Sans KR",sans-serif}.im .sec{background:#fff;border-radius:20px;padding:7px 18px}
+.wall:empty{display:block;margin-top:14px;border:3px dashed var(--ink);border-radius:12px;padding:22px;text-align:center;background:#ffffff80}.wall:empty::before{content:"아직 작품이 없어요. 여기로 끌어다 놓을 수 있어요."}
 .card:hover{background:#fff;transform:rotate(-1.6deg)}
 .pic{display:grid;place-items:center;aspect-ratio:4/3;background:var(--pale);overflow:hidden;position:relative}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -59,7 +63,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .im .card,.im .empty{box-shadow:0 5px 0 #0003}
 .me{margin-top:8px;display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center;background:#fff;border-radius:24px;padding:2px 6px 2px 16px}.im .me{background:var(--pale)}.me b{font:400 20px/1 Jua,sans-serif}
 .wall li{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.wall img{-webkit-user-drag:none}
-.mov .card{cursor:grab}.held .card{opacity:.25;transform:none}
+.mov .card,.mov .open{cursor:grab}.held .card{opacity:.25;transform:none}
 .ghost{position:fixed;z-index:9;pointer-events:none;left:0;top:0;margin:0;list-style:none;cursor:grabbing}.ghost .card{transform:rotate(-3deg);box-shadow:0 18px 30px #2d1b3d66}
 .dragging,.dragging *{cursor:grabbing!important}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.bgs button{display:grid;grid-template-columns:100%;text-align:center;gap:6px;padding:6px 6px 8px}.bgs i{display:block;height:74px;border-radius:7px;background:var(--wall) center/cover}.bgs [aria-pressed=true]{outline:4px solid var(--red)}
@@ -75,7 +79,7 @@ label,.lab{display:block;font-size:15px;font-weight:600}
 .list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px}
 .list li{background:#fff;border-radius:6px;box-shadow:0 6px 0 var(--wall2);padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .list div{flex:1 1 220px}.list strong{font:400 23px/1.2 Jua,sans-serif;display:block}
-@media(max-width:520px){#app{padding-inline:14px}.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 14px}.card{padding:8px 8px 12px}.card strong{font-size:18px}.card span.by{display:block}.top .go{width:100%}.site{font-size:20px}}
+@media(max-width:520px){#app{padding-inline:14px}.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 14px}.card{padding:8px 8px 12px}.card strong{font-size:18px}.top .go{width:100%}.site{font-size:20px}}
 </style>
 <div id="bg"></div><main id="app"><p class="j" style="font-size:24px;text-align:center;margin-top:20vh">게시판을 여는 중이에요…</p></main>
 <style>
@@ -189,6 +193,8 @@ function pic(p){
   const x=ext(p.name);return`<span class="doc" style="--c:${DC[x]||'#4a3560'}"><i>${E((x||'파일').toUpperCase())}</i></span>`;
 }
 const when=t=>{const d=new Date(t),n=new Date(),m=(Date.now()-t)/6e4;return m<1?'방금':m<60?(m|0)+'분 전':d.toDateString()===n.toDateString()?(m/60|0)+'시간 전':`${d.getMonth()+1}월 ${d.getDate()}일`};
+const IC=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,GO=IC('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'),DN=IC('M12 4v11M7 10.500l5 5 5-5M5 20h14');
+const act=(p,id)=>p.kind==='file'?`<button class="act" data-a="dl" data-id="${E(id)}" aria-label="${E(p.title)} 내려받기">${DN}내려받기</button>`:/^https?:\/\//.test(p.url)?`<a class="btn act" href="${E(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="${E(p.title)} 바로가기">${GO}바로가기</a>`:'';
 const cn=id=>Object.keys(cms[id]||{}).length;
 function draw(){
   const w=$('wall');if(!w)return;if(drag){late??=draw;return}
@@ -198,7 +204,9 @@ function draw(){
   $('tabs').innerHTML=cs.length?[['','전체'],...cs.map(([i,c])=>[i,c.name]),...(rest?[['-','카테고리 없음']]:[])].map(([i,n])=>`<button data-a="tab" data-id="${E(i)}" aria-pressed="${i===cat}">${E(n)} ${num(i)}</button>`).join(''):'';
   const v=all.filter(([,p])=>inC(p,cat)&&(!k||(p.nick+' '+p.title).toLowerCase().includes(k)));
   $('cnt').textContent=all.length?`작품 ${all.length}개가 걸려 있어요`+(isHost()&&all.length>1?'. 끌어서 자리를 바꿀 수 있어요.':''):'';$('find').hidden=!all.length;
-  w.innerHTML=v.map(([id,p])=>`<li data-p="${E(id)}" class="${canMove(p,id)?'mov':''}"><button class="card" data-a="view" data-id="${E(id)}"><span class="pic">${pic(p)}${cname(p)&&!cat?`<span class="tag">${E(cname(p))}</span>`:''}</span><strong>${E(p.title)}</strong><span class="by"><b>${E(p.nick)}</b><span>${cn(id)?'댓글 '+cn(id)+' · ':''}${when(p.at)}</span></span></button></li>`).join('');
+  const li=([id,p])=>`<li data-p="${E(id)}" class="${canMove(p,id)?'mov':''}"><div class="card"><button class="open" data-a="view" data-id="${E(id)}"><span class="pic">${pic(p)}</span><strong>${E(p.title)}</strong><span class="by"><b>${E(p.nick)}</b><span>${cn(id)?'댓글 '+cn(id)+' · ':''}${when(p.at)}</span></span></button>${act(p,id)}</div></li>`;
+  const ul=(l,c)=>`<ul class="wall" data-c="${E(c)}">${l.map(li).join('')}</ul>`;
+  w.innerHTML=cs.length&&!cat?[...cs.map(([i,c])=>[i,c.name]),['','카테고리 없음']].map(([i,n])=>{const l=v.filter(([,p])=>i?p.cat===i:!cname(p));return l.length||(i&&!k&&isHost()&&all.length)?`<h2 class="sec">${E(n)} <small>${l.length}개</small></h2>`+ul(l,i):''}).join(''):v.length?ul(v,cat):'';
   $('none').innerHTML=v.length?'':`<div class="empty"><h2>${k?'찾는 작품이 없어요':'아직 걸린 작품이 없어요'}</h2><p>${k?'닉네임이나 제목을 다시 확인해 보세요.':cat?'이 카테고리의 첫 번째 작품을 걸어 주세요!':'첫 번째 작품을 걸어 주세요!'}</p></div>`;
 }
 function frame(){
@@ -207,7 +215,7 @@ function frame(){
   app.innerHTML=(DEMO?`<div class="note row"><span style="flex:1 1 240px">미리보기예요. 걸려 있는 작품은 예시이고, 새로 올린 작품은 새로 고침하면 사라져요.</span>${h?'':'<button data-a="login">선생님 화면 보기</button>'}</div>`:'')+
   (h?`<section class="host row"><span class="s">게시판 코드 <b>${E(code)}</b></span><button data-a="copy" data-id="${E(code)}">링크 복사</button><button data-a="share">QR 보기</button><button data-a="toggle">${info.open?'올리기 닫기':'올리기 열기'}</button><button data-a="ctog">${info.comments===false?'댓글 열기':'댓글 닫기'}</button><button data-a="cats">카테고리 관리</button><button data-a="bg">배경 바꾸기</button><button data-a="rename">이름 바꾸기</button><button data-a="list">내 게시판 목록</button></section>`:'')+
   `<header class="top"><div><h1>${E(info.title)}</h1><p id="cnt"></p>${h?'':`<p class="me">내 닉네임 <b>${E(nickOf())}</b><button class="txt" data-a="nick">바꾸기</button></p>`}</div>${info.open||h?`<button class="go" data-a="add" ${info.open?'':'disabled'}>${info.open?'작품 올리기':'올리기가 닫혀 있어요'}</button>`:'<p class="j" style="font-size:20px">지금은 구경만 할 수 있어요</p>'}</header>
-  <div class="tabs row" id="tabs" role="group" aria-label="카테고리"></div><div class="tools" id="find" hidden><input id="q" type="search" placeholder="닉네임이나 제목으로 찾기" aria-label="작품 찾기" value="${E(q)}"></div><ul class="wall" id="wall"></ul><div id="none"></div>`;
+  <div class="tabs row" id="tabs" role="group" aria-label="카테고리"></div><div class="tools" id="find" hidden><input id="q" type="search" placeholder="닉네임이나 제목으로 찾기" aria-label="작품 찾기" value="${E(q)}"></div><div id="wall"></div><div id="none"></div>`;
   $('q').oninput=e=>{q=e.target.value;draw()};draw();
 }
 async function board(c){
@@ -285,6 +293,15 @@ async function load(id,type){
   const parts=(Array.isArray(v)?v:Object.keys(v).sort((a,b)=>a-b).map(k=>v[k])).map(s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
   const u=URL.createObjectURL(new Blob(parts,{type}));urls.push(u);return u;
 }
+const saveAs=(u,n)=>{const l=document.createElement('a');l.href=u;l.download=n;l.click()};
+const tell=(t,m)=>open(`<div class="dv">${head(t)}<p>${E(m)}</p></div>`);
+async function fetchFile(t){
+  const id=t.dataset.id,p=posts[id];if(!p)return;
+  if(DEMO&&p.uid==='x')return tell('내려받기','예시 작품이라 내려받을 파일은 없어요.');if(INART)return tell('내려받기','미리보기에서는 파일을 받을 수 없어요. 실제 게시판에서는 바로 내려받아져요.');
+  const o=t.innerHTML;t.disabled=true;t.textContent='가져오는 중…';
+  try{const u=await load(id,MIME[ext(p.name)]||'application/octet-stream');urls=urls.filter(x=>x!==u);saveAs(u,p.name);setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){tell('내려받지 못했어요',why(e))}
+  t.disabled=false;t.innerHTML=o;
+}
 async function view(id){
   const p=posts[id];if(!p)return;const x=ext(p.name),t=MIME[x]||'',y=ytId(p.url),del=isHost()||mine(p,id),sample=DEMO&&p.uid==='x';
   open(`<div class="dv">${head(p.title)}<div class="show" id="show"></div><p><b>${E(p.nick)}</b> <span class="sub">${when(p.at)}${p.kind==='file'?' · '+E(p.name)+' ('+mb(p.size)+')':''}</span></p>${p.desc?`<p class="desc">${E(p.desc)}</p>`:''}<p class="err" role="alert"></p><div class="row" id="act"></div>${info.cats?(isHost()?`<label class="row">카테고리 <select id="mv" style="width:auto">${opts(info.cats,cname(p)?p.cat:'','카테고리 없음')}</select></label>`:cname(p)?`<p class="sub">카테고리: ${E(cname(p))}</p>`:''):''}<section class="cmt" id="cm"></section></div>`,1);vid=id;comments();if($('mv'))$('mv').onchange=async e=>{const t=e.target;t.disabled=true;try{await slow(B.up({['boards/'+code+'/posts/'+id+'/cat']:t.value||null}),20000)}catch(x){dlg.querySelector('.err').textContent=why(x)}t.disabled=false};
@@ -292,11 +309,11 @@ async function view(id){
   if(p.kind==='link'){
     if(y&&!INART)s.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}" title="${E(p.title)}" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     else{s.innerHTML=pic(p);s.style.position='relative'}
-    a.innerHTML=(/^https?:\/\//.test(p.url)?`<a class="btn go" href="${E(p.url)}" target="_blank" rel="noopener noreferrer">작품 열기</a>`:'')+d+`<span class="sub" style="flex:1 1 200px">${E(p.url)}</span>`;return}
+    a.innerHTML=(/^https?:\/\//.test(p.url)?`<a class="btn go" style="gap:7px" href="${E(p.url)}" target="_blank" rel="noopener noreferrer">${GO}바로가기</a>`:'')+d+`<span class="sub" style="flex:1 1 200px">${E(p.url)}</span>`;return}
   if(sample){s.innerHTML=p.thumb?`<img src="${E(p.thumb)}" alt="${E(p.title)}" style="width:560px">`:pic(p);a.innerHTML=d+'<span class="sub">예시 작품이라 내려받을 파일은 없어요.</span>';return}
   s.innerHTML=/^image/.test(t)&&p.thumb?`<img src="${E(p.thumb)}" alt="">`:pic(p);
   const get=async()=>{const u=await load(id,t||'application/octet-stream');return dlg.open&&$('show')===s?u:null};
-  const save=u=>{const l=document.createElement('a');l.href=u;l.download=p.name;l.click()};
+  const save=u=>saveAs(u,p.name);
   a.innerHTML=(INART?'<span class="sub">내려받기는 실제 게시판에서 할 수 있어요.</span>':(t==='application/pdf'?'<button class="go" id="see">PDF 보기</button>':'')+`<button id="dl" class="${t?'':'go'}">내려받기</button>`)+d;
   let cur;const once=()=>cur??=get().catch(e=>{cur=null;throw e});
   const run=async(b,fn)=>{const o=b.textContent;b.disabled=true;b.textContent='가져오는 중…';err.textContent='';try{const u=await once();if(u)fn(u)}catch(e){err.textContent=why(e)}b.disabled=false;b.textContent=o};
@@ -360,22 +377,23 @@ function nickBox(){
 let press=null,skip=false;
 function lift(){
   const {li,x,y}=press,b=li.getBoundingClientRect(),g=li.cloneNode(true);g.className='ghost';g.style.width=b.width+'px';g.style.height=b.height+'px';
-  drag={li,id:li.dataset.p,g,dx:x-b.left,dy:y-b.top,x,y,from:[...li.parentNode.children].indexOf(li)};late=null;press=null;
+  drag={li,id:li.dataset.p,g,dx:x-b.left,dy:y-b.top,x,y,pa:li.parentNode,from:[...li.parentNode.children].indexOf(li)};late=null;press=null;
   document.body.append(g);li.classList.add('held');document.body.classList.add('dragging');carry();drag.t=setInterval(()=>{const h=innerHeight,s=drag.y<70?-14:drag.y>h-70?14:0;if(s){scrollBy(0,s);carry()}},16);
 }
 function carry(){
   const d=drag;d.g.style.transform=`translate(${d.x-d.dx}px,${d.y-d.dy}px)`;
-  const o=document.elementFromPoint(d.x,d.y)?.closest?.('.wall li');if(!o||o===d.li||o.parentNode!==d.li.parentNode)return;
-  const b=o.getBoundingClientRect(),l=[...o.parentNode.children],after=l.indexOf(o)>l.indexOf(d.li);
-  if(after?d.x>b.left+b.width*.35:d.x<b.right-b.width*.35)o[after?'after':'before'](d.li);
+  const e=document.elementFromPoint(d.x,d.y),u=e?.closest?.('#wall .wall'),o=e?.closest?.('.wall li');if(!u||o===d.li||(u!==d.pa&&!isHost()))return;
+  if(!o){if(u!==d.li.parentNode)u.append(d.li);return}
+  const b=o.getBoundingClientRect(),l=[...u.children],here=d.li.parentNode===u,after=here?l.indexOf(o)>l.indexOf(d.li):d.x>b.left+b.width/2;
+  if(!here||(after?d.x>b.left+b.width*.35:d.x<b.right-b.width*.35))o[after?'after':'before'](d.li);
 }
 function drop(ok){
-  clearTimeout(press?.t);press=null;if(!drag)return;const d=drag,l=[...d.li.parentNode?.children||[]],i=l.indexOf(d.li),run=late;
+  clearTimeout(press?.t);press=null;if(!drag)return;const d=drag,u=d.li.parentNode,l=[...u?.children||[]],i=l.indexOf(d.li),run=late;
   clearInterval(d.t);d.g.remove();document.body.classList.remove('dragging');drag=null;late=null;skip=true;setTimeout(()=>skip=false,50);
   const p=posts[d.id];
-  if(ok&&p&&i>=0&&i!==d.from){
-    const v=e=>e&&posts[e.dataset.p]?pos(posts[e.dataset.p]):null,a=v(l[i-1]),b=v(l[i+1]),old=p.pos,n=a===null?(b??p.at)+1000:b===null?a-1000:(a+b)/2,c=code;p.pos=n;
-    slow(B.up({['boards/'+c+'/posts/'+d.id+'/pos']:n}),20000).catch(e=>{if(c!==code||!posts[d.id])return;if(old===undefined)delete posts[d.id].pos;else posts[d.id].pos=old;draw();ask('옮기지 못했어요',/permission/i.test(e?.code+' '+e?.message)?'새 데이터베이스 규칙이 아직 게시되지 않아서 자리를 저장할 수 없어요.':why(e),'확인',async()=>{})});
+  if(ok&&p&&i>=0&&(u!==d.pa||i!==d.from)){
+    const v=e=>e&&posts[e.dataset.p]?pos(posts[e.dataset.p]):null,a=v(l[i-1]),b=v(l[i+1]),old={...p},mv=u!==d.pa,to=u.dataset.c,n=a===null?(b??p.at)+1000:b===null?a-1000:(a+b)/2,c=code;p.pos=n;if(mv){if(to)p.cat=to;else delete p.cat}
+    slow(B.up({['boards/'+c+'/posts/'+d.id+'/pos']:n,...(mv?{['boards/'+c+'/posts/'+d.id+'/cat']:to||null}:{})}),20000).catch(e=>{if(c!==code||!posts[d.id])return;posts[d.id]=old;draw();ask('옮기지 못했어요',/permission/i.test(e?.code+' '+e?.message)?'새 데이터베이스 규칙이 아직 게시되지 않아서 자리를 저장할 수 없어요.':why(e),'확인',async()=>{})});
   }
   if(info)(run===frame?frame:draw)();
 }
@@ -450,7 +468,7 @@ const ACT={
   new:()=>name('새 게시판 만들기','','만들기',async v=>{const c=rid(6);await B.up({['boards/'+c+'/info']:{title:v,host:me().uid,open:true},['boardTeachers/'+me().uid+'/'+c]:v,...($('gsel')?.value?{['boardGroups/'+me().uid+'/of/'+c]:$('gsel').value}:{})});url('?b='+c);board(c)},G.names?`<label>그룹<select id="gsel">${opts(G.names,'','그룹 없음')}</select></label>`:''),
   groups:()=>manage('그룹 관리','그룹','학교, 요일, 반처럼 게시판을 묶어 두는 이름이에요. 학생에게는 보이지 않아요. 그룹을 지워도 게시판은 남아요.','boardGroups/'+me().uid+'/names',()=>G.names),
   cats:()=>manage('카테고리 관리','카테고리','학생이 작품을 올릴 때 하나를 골라요. 이름을 고치면 바로 저장돼요. 카테고리를 지워도 작품은 남아요.','boards/'+code+'/info/cats',()=>info.cats),
-  bg:backdrop,nick:nickBox,
+  bg:backdrop,dl:fetchFile,nick:nickBox,
   tab:t=>{cat=t.dataset.id;draw()},
   enter:t=>{url('?b='+t.dataset.id);board(t.dataset.id)},
   rmb:t=>{const c=t.dataset.id;ask('게시판 지우기',`‘${t.dataset.t}’ 게시판과 그 안의 작품을 모두 지울까요? 되돌릴 수 없어요.`,'모두 지우기',()=>B.up({['files/'+c]:null,['boards/'+c]:null,['boardTeachers/'+me().uid+'/'+c]:null,...(G.of?.[c]?{['boardGroups/'+me().uid+'/of/'+c]:null}:{})}))},
